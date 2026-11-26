@@ -4,34 +4,34 @@
   "note": "All U.S. market and S&P 500 aggregate ICC series.",
   "latest": [
     {
-      "date": "2026-11-20",
+      "date": "2026-11-25",
       "family": "all_market",
-      "daily_icc": 0.08968526007046672,
-      "ew_icc": 0.12093665193332946,
-      "n_firms": 3949,
+      "daily_icc": 0.10102100632040757,
+      "ew_icc": 0.1167137678443604,
+      "n_firms": 1871,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_usall_2026_1120_r1.csv"
+      "source_file": "data/202611/icc_live_usall_2026_1125_r1.csv"
     },
     {
-      "date": "2026-11-20",
+      "date": "2026-11-25",
       "family": "sp500",
-      "daily_icc": 0.08355959578789281,
-      "ew_icc": 0.08272668580133617,
-      "n_firms": 501,
+      "daily_icc": 0.07068008497136709,
+      "ew_icc": 0.08066354201185798,
+      "n_firms": 204,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_sp500_2026_1120_r1.csv"
+      "source_file": "data/202611/icc_live_sp500_2026_1125_r1.csv"
     }
   ],
   "monthly": [
     {
       "family": "all_market",
       "month": "2026-11",
-      "month_end_date": "2026-11-20",
-      "daily_icc": 0.08968526007046672,
-      "ew_icc": 0.12093665193332946,
-      "n_firms": 3949,
+      "month_end_date": "2026-11-25",
+      "daily_icc": 0.10102100632040757,
+      "ew_icc": 0.1167137678443604,
+      "n_firms": 1871,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_usall_2026_1120_r1.csv"
+      "source_file": "data/202611/icc_live_usall_2026_1125_r1.csv"
     },
     {
       "family": "all_market",
@@ -56,12 +56,12 @@
     {
       "family": "sp500",
       "month": "2026-11",
-      "month_end_date": "2026-11-20",
-      "daily_icc": 0.08355959578789281,
-      "ew_icc": 0.08272668580133617,
-      "n_firms": 501,
+      "month_end_date": "2026-11-25",
+      "daily_icc": 0.07068008497136709,
+      "ew_icc": 0.08066354201185798,
+      "n_firms": 204,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_sp500_2026_1120_r1.csv"
+      "source_file": "data/202611/icc_live_sp500_2026_1125_r1.csv"
     },
     {
       "family": "sp500",
@@ -95,14 +95,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 221,
+        "n_files": 222,
         "download_all_zip": "./data/downloads/families/marketwide/archive/marketwide_2026_all.zip",
         "months": [
           {
             "month": "2026-11",
-            "n_files": 11,
+            "n_files": 12,
             "download_all_zip": "./data/downloads/families/marketwide/archive/2026/marketwide_2026_11_all.zip",
             "days": [
+              {
+                "date": "2026-11-25",
+                "n_rows": 2,
+                "csv": "./data/downloads/families/marketwide/archive/2026/11/marketwide_2026-11-25.csv"
+              },
               {
                 "date": "2026-11-20",
                 "n_rows": 2,
