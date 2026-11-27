@@ -4,25 +4,25 @@
   "note": "Value, growth, and implied value premium series built from firm-level ICC snapshots.",
   "latest": [
     {
-      "date": "2026-11-25",
-      "value_icc": 0.1477741866938459,
-      "growth_icc": 0.093918641596028,
-      "ivp": 0.0538555450978179,
-      "n_firms": 1687,
+      "date": "2026-11-26",
+      "value_icc": 0.12931395243231478,
+      "growth_icc": 0.0951064147617511,
+      "ivp": 0.03420753767056367,
+      "n_firms": 3498,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_usall_2026_1125_r1.csv"
+      "source_file": "data/202611/icc_live_usall_2026_1126_r1.csv"
     }
   ],
   "monthly": [
     {
       "month": "2026-11",
-      "month_end_date": "2026-11-25",
-      "value_icc": 0.1477741866938459,
-      "growth_icc": 0.093918641596028,
-      "ivp": 0.0538555450978179,
-      "n_firms": 1687,
+      "month_end_date": "2026-11-26",
+      "value_icc": 0.12931395243231478,
+      "growth_icc": 0.0951064147617511,
+      "ivp": 0.03420753767056367,
+      "n_firms": 3498,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_usall_2026_1125_r1.csv"
+      "source_file": "data/202611/icc_live_usall_2026_1126_r1.csv"
     },
     {
       "month": "2026-10",
@@ -56,14 +56,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 220,
+        "n_files": 221,
         "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
         "months": [
           {
             "month": "2026-11",
-            "n_files": 12,
+            "n_files": 13,
             "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_11_all.zip",
             "days": [
+              {
+                "date": "2026-11-26",
+                "n_rows": 1,
+                "csv": "./data/downloads/families/value/archive/2026/11/value_2026-11-26.csv"
+              },
               {
                 "date": "2026-11-25",
                 "n_rows": 1,
