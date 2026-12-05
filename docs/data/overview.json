@@ -3,35 +3,35 @@
   "rows": [
     {
       "dataset": "All market",
-      "latest_daily": 0.08695676718956387,
+      "latest_daily": 0.08694139444909216,
       "method": "ICC calculation",
-      "month_1": 0.08695676718956387,
-      "month_2": 0.08633490035466386,
-      "month_3": 0.08556204234438713
+      "month_1": 0.08694139444909216,
+      "month_2": 0.08695676718956387,
+      "month_3": 0.08633490035466386
     },
     {
       "dataset": "S&P 500",
-      "latest_daily": 0.08149818318383388,
+      "latest_daily": 0.0815183354190389,
       "method": "ICC calculation",
-      "month_1": 0.08149818318383388,
-      "month_2": 0.07907557400394014,
-      "month_3": 0.08021642184120353
+      "month_1": 0.0815183354190389,
+      "month_2": 0.08149818318383388,
+      "month_3": 0.07907557400394014
     },
     {
       "dataset": "Value premium ICC",
-      "latest_daily": 0.03427737074905063,
+      "latest_daily": 0.03359843074576557,
       "method": "ICC calculation",
-      "month_1": 0.03427737074905063,
-      "month_2": 0.06597943787228239,
-      "month_3": 0.04361612854021499
+      "month_1": 0.03359843074576557,
+      "month_2": 0.03427737074905063,
+      "month_3": 0.06597943787228239
     },
     {
       "dataset": "Industry ICC",
-      "latest_daily": 0.08726607843772707,
+      "latest_daily": 0.08642193856329665,
       "method": "ICC calculation",
-      "month_1": 0.08726607843772707,
-      "month_2": 0.08644662629047725,
-      "month_3": 0.08938496400807688
+      "month_1": 0.08642193856329665,
+      "month_2": 0.08726607843772707,
+      "month_3": 0.08644662629047725
     },
     {
       "dataset": "Index ICC",
@@ -43,19 +43,19 @@
     },
     {
       "dataset": "ETF ICC",
-      "latest_daily": 0.07947720955180125,
+      "latest_daily": 0.07047099517087044,
       "method": "ICC calculation",
-      "month_1": 0.07947720955180125,
-      "month_2": 0.06873415036697386,
-      "month_3": 0.0707540492315013
+      "month_1": 0.07047099517087044,
+      "month_2": 0.07947720955180125,
+      "month_3": 0.06873415036697386
     },
     {
       "dataset": "Country / Region Level ICC",
-      "latest_daily": 0.20542840805968848,
+      "latest_daily": 0.1910677361226967,
       "method": "ADR Top-10 ICC calculation",
-      "month_1": 0.20542840805968848,
-      "month_2": 0.1730589411405056,
-      "month_3": 0.1621991974812288
+      "month_1": 0.1910677361226967,
+      "month_2": 0.20542840805968848,
+      "month_3": 0.1730589411405056
     }
   ],
   "families": {
@@ -70,9 +70,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 224,
+          "n_files": 225,
           "download_all_zip": "./data/downloads/families/marketwide/archive/marketwide_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/marketwide/archive/2026/marketwide_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 2,
+                  "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -1538,9 +1550,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 222,
+          "n_files": 223,
           "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 1,
+                  "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -2996,9 +3020,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 222,
+          "n_files": 223,
           "download_all_zip": "./data/downloads/families/industry/archive/industry_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/industry/archive/2026/industry_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 12,
+                  "csv": "./data/downloads/families/industry/archive/2026/12/industry_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -4454,9 +4490,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 224,
+          "n_files": 225,
           "download_all_zip": "./data/downloads/families/indices/archive/indices_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 4,
+                  "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -5922,9 +5970,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 130,
+          "n_files": 131,
           "download_all_zip": "./data/downloads/families/etf/archive/etf_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/etf/archive/2026/etf_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 26,
+                  "csv": "./data/downloads/families/etf/archive/2026/12/etf_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -6639,9 +6699,21 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 130,
+          "n_files": 131,
           "download_all_zip": "./data/downloads/families/country/archive/country_2026_all.zip",
           "months": [
+            {
+              "month": "2026-12",
+              "n_files": 1,
+              "download_all_zip": "./data/downloads/families/country/archive/2026/country_2026_12_all.zip",
+              "days": [
+                {
+                  "date": "2026-12-04",
+                  "n_rows": 47,
+                  "csv": "./data/downloads/families/country/archive/2026/12/country_2026-12-04.csv"
+                }
+              ]
+            },
             {
               "month": "2026-11",
               "n_files": 14,
@@ -6649,7 +6721,7 @@
               "days": [
                 {
                   "date": "2026-11-27",
-                  "n_rows": 38,
+                  "n_rows": 31,
                   "csv": "./data/downloads/families/country/archive/2026/11/country_2026-11-27.csv"
                 },
                 {

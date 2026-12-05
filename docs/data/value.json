@@ -4,16 +4,26 @@
   "note": "Value, growth, and implied value premium series built from firm-level ICC snapshots.",
   "latest": [
     {
-      "date": "2026-11-27",
-      "value_icc": 0.12805186270967364,
-      "growth_icc": 0.09377449196062301,
-      "ivp": 0.03427737074905063,
-      "n_firms": 3498,
+      "date": "2026-12-04",
+      "value_icc": 0.12753670313280333,
+      "growth_icc": 0.09393827238703775,
+      "ivp": 0.03359843074576557,
+      "n_firms": 3548,
       "method": "ICC calculation",
-      "source_file": "data/202611/icc_live_usall_2026_1127_r1.csv"
+      "source_file": "data/202612/icc_live_usall_2026_1204_r1.csv"
     }
   ],
   "monthly": [
+    {
+      "month": "2026-12",
+      "month_end_date": "2026-12-04",
+      "value_icc": 0.12753670313280333,
+      "growth_icc": 0.09393827238703775,
+      "ivp": 0.03359843074576557,
+      "n_firms": 3548,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1204_r1.csv"
+    },
     {
       "month": "2026-11",
       "month_end_date": "2026-11-27",
@@ -33,16 +43,6 @@
       "n_firms": 3484,
       "method": "ICC calculation",
       "source_file": "data/202610/icc_live_usall_2026_1030_r1.csv"
-    },
-    {
-      "month": "2026-09",
-      "month_end_date": "2026-09-30",
-      "value_icc": 0.13286195082260033,
-      "growth_icc": 0.08924582228238534,
-      "ivp": 0.04361612854021499,
-      "n_firms": 3479,
-      "method": "ICC calculation",
-      "source_file": "data/202609/icc_live_usall_2026_0930_r1.csv"
     }
   ],
   "downloads": {
@@ -56,9 +56,21 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 222,
+        "n_files": 223,
         "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
         "months": [
+          {
+            "month": "2026-12",
+            "n_files": 1,
+            "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
+            "days": [
+              {
+                "date": "2026-12-04",
+                "n_rows": 1,
+                "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-04.csv"
+              }
+            ]
+          },
           {
             "month": "2026-11",
             "n_files": 14,
