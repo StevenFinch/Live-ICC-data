@@ -418,7 +418,11 @@ def run(
                 if seed_path not in seed_row_counts:
                     seed_file = REPO / seed_path if seed_path else None
                     try:
-                        seed_row_counts[seed_path] = len(pd.read_csv(seed_file)) if seed_file and seed_file.is_file() else None
+                        if seed_file and seed_file.is_file():
+                            seed_frame = pd.read_csv(seed_file)
+                            seed_row_counts[seed_path] = len(validate_raw(seed_frame, seed_date))
+                        else:
+                            seed_row_counts[seed_path] = None
                     except Exception:
                         seed_row_counts[seed_path] = None
                 seed_rows = seed_row_counts[seed_path]
