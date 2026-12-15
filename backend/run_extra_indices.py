@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import os
 import pathlib
 import re
 import sys
@@ -16,7 +17,9 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from backend.icc_market_live import get_live_panel  # type: ignore
+from backend.icc_market_live import get_live_panel
+from backend.market_calendar import require_live_session, get_asof_date
+from backend.snapshot_store import find_raw, save_raw
 
 BAD_SYM = re.compile(r"[^A-Z\.\-]")
 USER_AGENT = (
@@ -42,7 +45,7 @@ def today_et() -> datetime:
 
 def month_dir() -> pathlib.Path:
     """Return current month output directory."""
-    now = today_et()
+    now = get_asof_date()
     out = REPO / "data" / f"{now.year}{now.month:02d}"
     out.mkdir(parents=True, exist_ok=True)
     return out
@@ -50,19 +53,14 @@ def month_dir() -> pathlib.Path:
 
 def date_tag() -> str:
     """Return date tag used by raw ICC filenames."""
-    now = today_et()
+    now = get_asof_date()
     return f"{now.year}_{now.month:02d}{now.day:02d}"
 
 
 def existing_nonempty_file(universe: str) -> pathlib.Path | None:
     """Return existing non-empty output file for today's index universe."""
-    for p in sorted(month_dir().glob(f"icc_live_{universe}_{date_tag()}*.csv")):
-        try:
-            if p.stat().st_size > 0:
-                return p
-        except FileNotFoundError:
-            continue
-    return None
+    result = find_raw(REPO / "data", universe, get_asof_date().isoformat())
+    return result[0] if result else None
 
 
 def get_text(url: str, timeout: int = 30, retries: int = 3) -> str:
@@ -105,40 +103,29 @@ def find_table_by_columns(tables: list[pd.DataFrame], required_cols: list[str], 
     raise RuntimeError(f"Could not find table with columns {required_cols}")
 
 
-def fetch_sp100() -> list[str]:
-    """Fetch S&P 100 constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["sp100"]), ["Symbol", "Name", "Sector"], 90)
-    return normalize_symbols(df["Symbol"])
+def fetch_constituents(universe: str, minimum: int, maximum: int) -> list[str]:
+    """Find an actual constituent table using symbol aliases and plausible counts."""
+    candidates = []
+    for table in read_html_tables(INDEX_URLS[universe]):
+        for col in table.columns:
+            label = " ".join(str(x) for x in col) if isinstance(col, tuple) else str(col)
+            label = re.sub(r"\[.*?\]", "", label).strip().lower()
+            if label not in {"symbol", "ticker", "ticker symbol", "stock symbol"}:
+                continue
+            tickers = list(dict.fromkeys(normalize_symbols(table[col].dropna())))
+            if minimum <= len(tickers) <= maximum:
+                candidates.append(tickers)
+    if not candidates:
+        raise RuntimeError(f"No plausible constituent table for {universe}")
+    return max(candidates, key=len)
 
 
-def fetch_dow30() -> list[str]:
-    """Fetch Dow Jones Industrial Average constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["dow30"]), ["Company", "Exchange", "Symbol", "Sector"], 30)
-    return normalize_symbols(df["Symbol"])[:30]
-
-
-def fetch_ndx100() -> list[str]:
-    """Fetch Nasdaq-100 constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["ndx100"]), ["Ticker", "Company"], 90)
-    return normalize_symbols(df["Ticker"])
-
-
-def fetch_sp400() -> list[str]:
-    """Fetch S&P 400 constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["sp400"]), ["Symbol", "Security"], 350)
-    return normalize_symbols(df["Symbol"])
-
-
-def fetch_sp600() -> list[str]:
-    """Fetch S&P 600 constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["sp600"]), ["Symbol", "Security"], 500)
-    return normalize_symbols(df["Symbol"])
-
-
-def fetch_rut1000() -> list[str]:
-    """Fetch Russell 1000 constituents."""
-    df = find_table_by_columns(read_html_tables(INDEX_URLS["rut1000"]), ["Company", "Symbol"], 800)
-    return normalize_symbols(df["Symbol"])
+def fetch_sp100(): return fetch_constituents("sp100", 90, 110)
+def fetch_dow30(): return fetch_constituents("dow30", 30, 30)
+def fetch_ndx100(): return fetch_constituents("ndx100", 90, 115)
+def fetch_sp400(): return fetch_constituents("sp400", 350, 450)
+def fetch_sp600(): return fetch_constituents("sp600", 500, 650)
+def fetch_rut1000(): return fetch_constituents("rut1000", 800, 1100)
 
 
 FETCHERS: dict[str, Callable[[], list[str]]] = {
@@ -158,16 +145,25 @@ def run_one(universe: str) -> tuple[bool, str]:
         return True, f"skip existing {existing.name}"
     tickers = FETCHERS[universe]()
     deduped = list(dict.fromkeys(tickers))
-    panel = get_live_panel(deduped)
-    if panel is None or panel.empty:
-        raise RuntimeError(f"ICC panel is empty for {universe}")
-    out = month_dir() / f"icc_live_{universe}_{date_tag()}.csv"
-    panel.to_csv(out, index=False)
+    asof = get_asof_date().isoformat()
+    base = find_raw(REPO / "data", "usall", asof)
+    if base is None:
+        raise RuntimeError(f"US-all input missing for {asof}")
+    panel = base[1][base[1]["ticker"].isin(deduped)].copy()
+    missing = sorted(set(deduped) - set(panel["ticker"]))
+    if missing:
+        extra = get_live_panel(missing)
+        if extra is not None and not extra.empty:
+            panel = pd.concat([panel, extra], ignore_index=True)
+    if len(panel) < max(5, int(len(deduped) * 0.4)):
+        raise RuntimeError(f"Too few valid ICC firms for {universe}: {len(panel)}/{len(deduped)}")
+    out = save_raw(REPO / "data", universe, asof, panel)
     return True, f"saved {out.name} with {len(panel)} rows"
 
 
 def main() -> None:
     """Run all extra index jobs."""
+    os.environ["ICC_ASOF_DATE"] = require_live_session().isoformat()
     ok, bad = [], []
     for universe in RUN_ORDER:
         try:
@@ -179,9 +175,10 @@ def main() -> None:
             bad.append(universe)
     print(f"[run_extra_indices] success={ok}")
     print(f"[run_extra_indices] failed={bad}")
-    if not ok:
-        raise RuntimeError(f"All extra index runs failed: {bad}")
+    if bad:
+        print(f"::warning::Unavailable optional indices for this session: {', '.join(bad)}. Earlier observations retain their original dates.")
 
 
 if __name__ == "__main__":
     main()
+

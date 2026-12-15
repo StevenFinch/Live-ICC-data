@@ -33,6 +33,9 @@ import requests
 import yfinance as yf
 from yfinance import exceptions as yfexc
 
+if str(pathlib.Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
 try:
     from backend.us_universe_sources import get_us_common_tickers
 except Exception:
@@ -49,10 +52,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(mes
 
 
 def _today_et() -> dt.date:
-    """Return today in America/New_York for consistent file naming."""
-    if ZoneInfo is None:
-        return dt.datetime.utcnow().date()
-    return dt.datetime.now(dt.timezone.utc).astimezone(ZoneInfo("America/New_York")).date()
+    """Use the pipeline's frozen session for every file and row."""
+    from backend.market_calendar import get_asof_date
+    return get_asof_date()
 
 
 _DATAHUB = {
@@ -222,7 +224,7 @@ def _trailing_fallback_enabled() -> bool:
     return os.environ.get("ICC_ALLOW_TRAILING_EPS_FALLBACK", "1").strip() not in {"0", "false", "False"}
 
 
-def _fetch(sym: str) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
     """Fetch one ticker and return both the ICC record and diagnostics."""
     diag: Dict[str, Any] = {
         "ticker": sym,
@@ -325,8 +327,12 @@ def _fetch(sym: str) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
         return rec, diag
 
     except yfexc.YFRateLimitError:
-        time.sleep(1.5)
-        return _fetch(sym)
+        if attempt < 2:
+            time.sleep(2 ** attempt)
+            return _fetch(sym, attempt + 1)
+        diag["fetch_status"] = "failed"
+        diag["unavailable_reason"] = "rate_limit"
+        return None, diag
     except Exception as exc:
         diag["fetch_status"] = "failed"
         diag["unavailable_reason"] = f"exception:{type(exc).__name__}"
@@ -357,6 +363,8 @@ def get_live_panel_with_diagnostics(symbols: List[str]) -> Tuple[pd.DataFrame, p
         if col not in df.columns:
             df[col] = np.nan
 
+    for col in ("bvps", "shares", "mktcap"):
+        df[col] = pd.to_numeric(df[col], errors="coerce")
     df["bm"] = np.where(
         (df.bvps > 0) & (df.shares > 0) & (df.mktcap > 0),
         (df.bvps * df.shares) / df.mktcap,
@@ -424,14 +432,9 @@ def _save_outputs(universe_name: str, panel: pd.DataFrame) -> pathlib.Path:
     out_dir = ROOT / "data" / yyyymm
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    out = out_dir / f"icc_live_{universe_name}_{tag}.csv"
-    panel.to_csv(out, index=False)
-
-    sample = ROOT / "icc_live_sample.csv"
-    panel.to_csv(sample, index=False)
-
+    from backend.snapshot_store import save_raw
+    out = save_raw(ROOT / "data", universe_name, d_et.isoformat(), panel)
     logging.info("saved %s (%d rows)", out, len(panel))
-    logging.info("saved %s (%d rows)", sample, len(panel))
     return out
 
 
@@ -440,6 +443,8 @@ if __name__ == "__main__":
         print("usage: icc_market_live.py {usall|sp500|sp100|dow30|ndx100|TICKERS…}")
         sys.exit(0)
 
+    from backend.market_calendar import require_live_session
+    os.environ["ICC_ASOF_DATE"] = require_live_session().isoformat()
     arg = sys.argv[1].lower()
     if arg == "usall":
         universe = get_us_tickers()
@@ -455,3 +460,4 @@ if __name__ == "__main__":
     _write_coverage(universe_name, universe, panel, diag)
 
     print(panel.head())
+

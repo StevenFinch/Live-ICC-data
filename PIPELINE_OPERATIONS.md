@@ -1,0 +1,35 @@
+# ICC pipeline operations
+
+The scheduler collects only after the current NYSE session has completed, in
+New York time. It cannot reconstruct a missed historical session from today's
+Yahoo data. Missing historical dates remain missing rather than fabricated.
+
+- The two required raw universes are US-all and S&P 500, with conservative
+  minimum usable firm counts (1,000 and 250 respectively). Existing valid raw
+  snapshots are preserved, and invalid files are never silently overwritten.
+- Extra indices remain optional when a source is unavailable. Their last
+  actual observation date is displayed. New panels use matching same-session
+  US-all observations and request only missing constituent estimates.
+- ETF and country data are collected once using the former website-build
+  methodology, validated and archived with constituent files. The build stage
+  never requests live holdings, ADRs or quotes.
+- A manual run with `rebuild_only` rebuilds the last complete archived session
+  from local input files, independent of the market hours. Before today's
+  close, a standard manual run also falls back to this safe offline mode.
+- Source data are committed before site generation. The site catalog links raw
+  files to that immutable commit, and `docs/data/source_manifest.json` records
+  input checksums. Month and year ZIPs use canonical data; ZIPs are cached by
+  source digest and a ZIP larger than 80 MiB is replaced by individual download
+  links. A generated site larger than 850 MiB is stopped, not published.
+- The three obsolete generated download directories under docs are pruned
+  during the published build. The canonical `data/YYYYMM` and
+  `data/derived` archives and their git history remain untouched.
+- Workflow test job and full archive regression must pass; production data
+  validation and site validation must pass before Pages deployment. Raw
+  source data may be checkpointed before a later stage fails; retry preserves
+  valid raw snapshots and completes missing same-day derived data.
+
+This is an incremental storage optimization inside the existing public
+repository. A separate archival repository/object store is a potential future
+migration, not a prerequisite for the current repair. Do not delete the
+canonical archives or rewrite git history during that migration.

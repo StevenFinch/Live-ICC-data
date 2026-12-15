@@ -153,6 +153,7 @@ def build_country_region_icc_panel(
                         elif n_icc >= 2:
                             method, status = "Partial ADR estimate", "partial_adr_estimate"
                         else:
+                            icc = np.nan
                             method, status = "Unavailable", "too_few_adr_icc"
                     for _, m in merged.iterrows():
                         members.append({"date": asof_date, "country": country, "ticker": m.get("ticker"), "name": m.get("name"), "mktcap": m.get("mktcap"), "icc": m.get("ICC"), "selected": True})
@@ -170,3 +171,4 @@ def build_country_region_icc_panel(
         if not members_df.empty:
             members_df.to_csv(out_dir / f"country_adr_constituents_{tag}.csv", index=False)
     return panel, members_df
+

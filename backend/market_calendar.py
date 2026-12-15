@@ -78,3 +78,12 @@ def get_asof_date(now: datetime | None = None) -> date:
     if schedule.empty:
         raise ValueError(f"ICC_ASOF_DATE is not an NYSE trading session: {override}")
     return requested
+
+
+def require_live_session(now: datetime | None = None) -> date:
+    """Reject any attempt to label today's live quotes with a different session."""
+    eastern = _as_eastern(now)
+    target = get_asof_date(eastern)
+    if target != eastern.date() or target != latest_completed_session_date(eastern):
+        raise RuntimeError(f"Live collection is only allowed after today's session closes: {target}")
+    return target

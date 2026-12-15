@@ -9,7 +9,6 @@ from backend.country_region_cleaner import clean_country_json, clean_country_reg
 REPO = Path(__file__).resolve().parents[1]
 
 CSV_PATTERNS = [
-    "data/derived/country_adr/**/*.csv",
     "docs/data/downloads/families/country/**/*.csv",
 ]
 
@@ -37,3 +36,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
