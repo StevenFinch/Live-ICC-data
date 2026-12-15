@@ -335,6 +335,379 @@ function familyColumns(family, monthly = false) {
   return [];
 }
 
+const TREND_COLORS = [
+  "#2563eb", "#0f766e", "#7c3aed", "#d97706", "#dc2626", "#0891b2",
+  "#4f46e5", "#65a30d", "#c026d3", "#ea580c", "#475569", "#14b8a6"
+];
+
+function trendDateMs(value) {
+  const time = Date.parse(String(value) + "T00:00:00Z");
+  return Number.isFinite(time) ? time : null;
+}
+
+function trendDisplayName(value) {
+  const key = fmtText(value).toLowerCase();
+  const names = {
+    all_market: "All market", sp500: "S&P 500", sp100: "S&P 100",
+    sp400: "S&P 400", sp600: "S&P 600", dow30: "Dow 30",
+    ndx100: "Nasdaq 100", rut1000: "Russell 1000", sp1500: "S&P 1500",
+    "value icc": "Value ICC", "growth icc": "Growth ICC", ivp: "IVP"
+  };
+  return names[key] || (value === "Unknown" ? "Unclassified" : fmtText(value));
+}
+
+function trendRowsFromPayload(trend) {
+  return (trend && Array.isArray(trend.rows) ? trend.rows : [])
+    .map(row => ({
+      date: String(row[0] || "").slice(0, 10),
+      time: trendDateMs(row[0]),
+      series: fmtText(row[1]),
+      value: Number(row[2]),
+      method: fmtText(row[3] || "ICC calculation"),
+      metric: fmtText(row[4] || "ICC")
+    }))
+    .filter(row => row.time !== null && row.series && Number.isFinite(row.value))
+    .sort((a, b) => a.time - b.time || a.series.localeCompare(b.series));
+}
+
+function trendDefaultSelection(family, series, bySeries) {
+  if (family === "overview" || family === "marketwide") {
+    return series.filter(name => name === "all_market" || name === "sp500");
+  }
+  if (family === "value" || family === "industry" || family === "indices") return series.slice();
+  return series.slice().sort((a, b) => {
+    const aRows = bySeries.get(a) || [];
+    const bRows = bySeries.get(b) || [];
+    const av = aRows.length ? aRows[aRows.length - 1].value : -Infinity;
+    const bv = bRows.length ? bRows[bRows.length - 1].value : -Infinity;
+    return bv - av;
+  }).slice(0, 6);
+}
+
+function trendFormatBps(value) {
+  if (!Number.isFinite(value)) return "—";
+  const rounded = Math.round(value);
+  return (rounded > 0 ? "+" : "") + rounded.toLocaleString() + " bps";
+}
+
+function renderTrendChart(trend, family) {
+  const controls = $("trend-controls");
+  const chart = $("trend-chart");
+  const stats = $("trend-stats");
+  const note = $("trend-note");
+  if (!controls || !chart || !stats) return;
+
+  const rows = trendRowsFromPayload(trend);
+  const bySeries = new Map();
+  rows.forEach(row => {
+    if (!bySeries.has(row.series)) bySeries.set(row.series, []);
+    bySeries.get(row.series).push(row);
+  });
+  const series = (trend && Array.isArray(trend.series) && trend.series.length
+    ? trend.series
+    : Array.from(bySeries.keys())).filter(name => bySeries.has(name));
+  if (!rows.length || !series.length) {
+    controls.innerHTML = "";
+    chart.innerHTML = '<div class="empty">No historical observations are available for this dataset yet.</div>';
+    stats.innerHTML = "";
+    if (note) note.textContent = "Historical chart will appear when archived daily observations are available.";
+    return;
+  }
+
+  const allTimes = rows.map(row => row.time);
+  const minTime = Math.min(...allTimes);
+  const maxTime = Math.max(...allTimes);
+  const startDate = new Date(minTime).toISOString().slice(0, 10);
+  const endDate = new Date(maxTime).toISOString().slice(0, 10);
+  const selected = new Set(trendDefaultSelection(family, series, bySeries));
+  let activeRange = "3Y";
+  let customStart = "";
+  let customEnd = "";
+  let searchText = "";
+
+  controls.innerHTML =
+    '<div class="trend-toolbar">' +
+      '<div class="range-control" role="group" aria-label="Historical time range">' +
+        ["1Y", "3Y", "5Y", "ALL"].map(range =>
+          '<button type="button" class="range-button' + (range === activeRange ? ' active' : '') +
+          '" data-trend-range="' + range + '">' + range + '</button>'
+        ).join("") +
+      '</div>' +
+      '<div class="custom-date-control">' +
+        '<label>From <input id="trend-start-date" type="date" min="' + startDate + '" max="' + endDate + '" value=""></label>' +
+        '<label>To <input id="trend-end-date" type="date" min="' + startDate + '" max="' + endDate + '" value=""></label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="series-filter">' +
+      '<div class="series-filter-heading">' +
+        '<div><strong>Compare series</strong><span id="trend-selection-count"></span></div>' +
+        '<div class="series-filter-actions"><button type="button" id="trend-select-all">Select all</button><button type="button" id="trend-clear-all">Clear</button></div>' +
+      '</div>' +
+      '<input id="trend-series-search" class="series-search" type="search" placeholder="Search sectors, indices, ETFs or countries…" aria-label="Search series">' +
+      '<div id="trend-series-options" class="series-options"></div>' +
+    '</div>';
+
+  const options = $("trend-series-options");
+  const search = $("trend-series-search");
+  const startInput = $("trend-start-date");
+  const endInput = $("trend-end-date");
+  const countLabel = $("trend-selection-count");
+
+  function renderSeriesOptions() {
+    if (!options) return;
+    const filtered = series.filter(name => trendDisplayName(name).toLowerCase().includes(searchText));
+    options.innerHTML = filtered.map(name => {
+      const checked = selected.has(name) ? " checked" : "";
+      const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
+      return '<label class="series-option"><input type="checkbox" data-trend-series="' +
+        escapeHTML(name) + '"' + checked + '><span class="series-color" style="--series-color:' +
+        color + '"></span><span>' + escapeHTML(trendDisplayName(name)) + '</span></label>';
+    }).join("") || '<span class="empty">No series match your search.</span>';
+    if (countLabel) countLabel.textContent = selected.size + " of " + series.length + " selected";
+  }
+
+  function visibleRows() {
+    let cutoff = minTime;
+    if (activeRange !== "ALL" && activeRange !== "CUSTOM") {
+      const years = Number(activeRange.replace("Y", ""));
+      cutoff = maxTime - years * 365.25 * 24 * 60 * 60 * 1000;
+    }
+    if (activeRange === "CUSTOM" && customStart) {
+      const customTime = trendDateMs(customStart);
+      if (customTime !== null) cutoff = customTime;
+    }
+    let upper = maxTime;
+    if (activeRange === "CUSTOM" && customEnd) {
+      const customTime = trendDateMs(customEnd);
+      if (customTime !== null) upper = customTime + 24 * 60 * 60 * 1000 - 1;
+    }
+    return rows.filter(row => selected.has(row.series) && row.time >= cutoff && row.time <= upper);
+  }
+
+  function renderStats(filteredRows) {
+    if (!filteredRows.length) {
+      stats.innerHTML = '<div class="empty">Select at least one series with observations in this date range.</div>';
+      return;
+    }
+    const grouped = new Map();
+    filteredRows.forEach(row => {
+      if (!grouped.has(row.series)) grouped.set(row.series, []);
+      grouped.get(row.series).push(row);
+    });
+    stats.innerHTML = Array.from(grouped.entries()).map(([name, points]) => {
+      points.sort((a, b) => a.time - b.time);
+      const first = points[0];
+      const last = points[points.length - 1];
+      const values = points.map(point => point.value);
+      const low = Math.min(...values);
+      const high = Math.max(...values);
+      const change = (last.value - first.value) * 10000;
+      const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
+      return '<div class="trend-stat-card"><span class="trend-stat-name"><i style="--series-color:' +
+        color + '"></i>' + escapeHTML(trendDisplayName(name)) + '</span><strong>' +
+        fmtPct(last.value) + '</strong><small>' +
+        (points.length > 1 ? trendFormatBps(change) + " over period" : "One archived observation") +
+        ' · Range ' + fmtPct(low) + '–' + fmtPct(high) +
+        '</small></div>';
+    }).join("");
+  }
+
+  function renderSvg(filteredRows) {
+    if (!filteredRows.length) {
+      chart.innerHTML = '<div class="empty">No observations in the selected time window.</div>';
+      return;
+    }
+    const width = 1000;
+    const height = 360;
+    const margin = { left: 76, right: 24, top: 22, bottom: 48 };
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+    const times = filteredRows.map(row => row.time);
+    let xMin = Math.min(...times);
+    let xMax = Math.max(...times);
+    if (xMin === xMax) {
+      xMin -= 12 * 60 * 60 * 1000;
+      xMax += 12 * 60 * 60 * 1000;
+    }
+    const values = filteredRows.map(row => row.value);
+    let yMin = Math.min(...values);
+    let yMax = Math.max(...values);
+    if (yMin === yMax) {
+      const pad = Math.max(Math.abs(yMin) * 0.08, 0.005);
+      yMin -= pad;
+      yMax += pad;
+    } else {
+      const pad = (yMax - yMin) * 0.12;
+      yMin -= pad;
+      yMax += pad;
+    }
+    const x = time => margin.left + ((time - xMin) / (xMax - xMin)) * plotWidth;
+    const y = value => margin.top + ((yMax - value) / (yMax - yMin)) * plotHeight;
+    const ticks = [];
+    for (let i = 0; i <= 4; i++) {
+      const value = yMax - (yMax - yMin) * i / 4;
+      const yy = y(value);
+      ticks.push('<line x1="' + margin.left + '" y1="' + yy + '" x2="' +
+        (width - margin.right) + '" y2="' + yy + '" class="chart-grid-line"></line>' +
+        '<text x="' + (margin.left - 12) + '" y="' + (yy + 4) +
+        '" text-anchor="end" class="chart-axis-label">' + fmtPct(value) + '</text>');
+    }
+    const xTicks = [];
+    for (let i = 0; i <= 4; i++) {
+      const time = xMin + (xMax - xMin) * i / 4;
+      const label = new Date(time).toISOString().slice(0, 7);
+      const xx = x(time);
+      xTicks.push('<line x1="' + xx + '" y1="' + margin.top + '" x2="' + xx +
+        '" y2="' + (height - margin.bottom) + '" class="chart-grid-vertical"></line>' +
+        '<text x="' + xx + '" y="' + (height - 16) +
+        '" text-anchor="middle" class="chart-axis-label">' + label + '</text>');
+    }
+
+    const selectedNames = series.filter(name => selected.has(name));
+    const paths = selectedNames.map(name => {
+      const points = filteredRows.filter(row => row.series === name).sort((a, b) => a.time - b.time);
+      if (!points.length) return "";
+      const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
+      const path = points.map((point, index) =>
+        (index === 0 ? "M" : "L") + x(point.time).toFixed(2) + "," + y(point.value).toFixed(2)
+      ).join(" ");
+      const last = points[points.length - 1];
+      const title = escapeHTML(trendDisplayName(name) + " · " + last.date + " · " + fmtPct(last.value));
+      const point = '<circle cx="' + x(last.time) + '" cy="' + y(last.value) +
+        '" r="4" fill="' + color + '" stroke="#fff" stroke-width="2"><title>' + title + '</title></circle>';
+      return '<path d="' + path + '" fill="none" stroke="' + color +
+        '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"></path>' + point;
+    }).join("");
+
+    chart.innerHTML = '<div class="trend-chart-wrap"><svg class="trend-svg" viewBox="0 0 ' +
+      width + ' ' + height + '" role="img" aria-label="Historical ICC time series">' +
+      ticks.join("") + xTicks.join("") + paths +
+      '<line id="trend-crosshair" x1="' + margin.left + '" y1="' + margin.top +
+      '" x2="' + margin.left + '" y2="' + (height - margin.bottom) +
+      '" class="chart-crosshair" visibility="hidden"></line>' +
+      '</svg><div id="trend-tooltip" class="trend-tooltip" hidden></div></div>' +
+      '<div class="trend-chart-footer"><span>' + filteredRows.length.toLocaleString() +
+      ' observations shown</span><span>' + escapeHTML(new Date(Math.min(...times)).toISOString().slice(0, 10)) +
+      ' to ' + escapeHTML(new Date(Math.max(...times)).toISOString().slice(0, 10)) + '</span></div>';
+
+    const svg = chart.querySelector(".trend-svg");
+    const tooltip = $("trend-tooltip");
+    const crosshair = $("trend-crosshair");
+    const wrap = chart.querySelector(".trend-chart-wrap");
+    if (!svg || !tooltip || !crosshair || !wrap) return;
+    const uniqueTimes = Array.from(new Set(times)).sort((a, b) => a - b);
+    svg.addEventListener("pointermove", event => {
+      const rect = svg.getBoundingClientRect();
+      const relativeX = (event.clientX - rect.left) / rect.width * width;
+      const boundedX = Math.max(margin.left, Math.min(width - margin.right, relativeX));
+      const targetTime = xMin + ((boundedX - margin.left) / plotWidth) * (xMax - xMin);
+      let nearestTime = uniqueTimes[0];
+      for (const candidate of uniqueTimes) {
+        if (Math.abs(candidate - targetTime) < Math.abs(nearestTime - targetTime)) nearestTime = candidate;
+      }
+      const crossX = x(nearestTime);
+      crosshair.setAttribute("x1", crossX);
+      crosshair.setAttribute("x2", crossX);
+      crosshair.setAttribute("visibility", "visible");
+      const date = new Date(nearestTime).toISOString().slice(0, 10);
+      const tooltipRows = selectedNames.map(name => {
+        const points = filteredRows.filter(row => row.series === name);
+        if (!points.length) return "";
+        let nearest = points[0];
+        for (const point of points) {
+          if (Math.abs(point.time - nearestTime) < Math.abs(nearest.time - nearestTime)) nearest = point;
+        }
+        const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
+        return '<div class="tooltip-row"><i style="--series-color:' + color +
+          '"></i><span>' + escapeHTML(trendDisplayName(name)) + '</span><strong>' +
+          fmtPct(nearest.value) + '</strong></div>';
+      }).join("");
+      const methods = selectedNames.map(name => {
+        const points = filteredRows.filter(row => row.series === name);
+        if (!points.length) return null;
+        let nearest = points[0];
+        for (const point of points) {
+          if (Math.abs(point.time - nearestTime) < Math.abs(nearest.time - nearestTime)) nearest = point;
+        }
+        return nearest.method;
+      }).filter(Boolean);
+      const uniqueMethods = Array.from(new Set(methods));
+      tooltip.innerHTML = '<strong class="tooltip-date">' + date + '</strong>' + tooltipRows +
+        '<small>' + escapeHTML(uniqueMethods.join(" · ")) + '</small>';
+      const wrapRect = wrap.getBoundingClientRect();
+      const left = Math.max(8, Math.min(event.clientX - wrapRect.left + 12, wrapRect.width - 270));
+      tooltip.style.left = left + "px";
+      tooltip.style.top = "14px";
+      tooltip.hidden = false;
+    });
+    svg.addEventListener("pointerleave", () => {
+      tooltip.hidden = true;
+      crosshair.setAttribute("visibility", "hidden");
+    });
+  }
+
+  function update() {
+    renderSeriesOptions();
+    const filteredRows = visibleRows();
+    renderSvg(filteredRows);
+    renderStats(filteredRows);
+    if (note) {
+      const dateLabel = filteredRows.length
+        ? new Date(Math.min(...filteredRows.map(row => row.time))).toISOString().slice(0, 10) +
+          " to " + new Date(Math.max(...filteredRows.map(row => row.time))).toISOString().slice(0, 10)
+        : "No observations in selected range";
+      note.textContent = dateLabel + " · " + filteredRows.length.toLocaleString() +
+        " daily observations · " + selected.size + " selected series. Hover over the chart for date-level values and methodology.";
+    }
+  }
+
+  controls.querySelectorAll("[data-trend-range]").forEach(button => {
+    button.addEventListener("click", () => {
+      activeRange = button.dataset.trendRange;
+      customStart = "";
+      customEnd = "";
+      if (startInput) startInput.value = "";
+      if (endInput) endInput.value = "";
+      controls.querySelectorAll("[data-trend-range]").forEach(item => item.classList.toggle("active", item === button));
+      update();
+    });
+  });
+  if (startInput) startInput.addEventListener("change", () => {
+    customStart = startInput.value;
+    activeRange = "CUSTOM";
+    controls.querySelectorAll("[data-trend-range]").forEach(item => item.classList.remove("active"));
+    update();
+  });
+  if (endInput) endInput.addEventListener("change", () => {
+    customEnd = endInput.value;
+    activeRange = "CUSTOM";
+    controls.querySelectorAll("[data-trend-range]").forEach(item => item.classList.remove("active"));
+    update();
+  });
+  if (search) search.addEventListener("input", () => {
+    searchText = search.value.trim().toLowerCase();
+    renderSeriesOptions();
+  });
+  if (options) options.addEventListener("change", event => {
+    const input = event.target.closest("[data-trend-series]");
+    if (!input) return;
+    if (input.checked) selected.add(input.dataset.trendSeries);
+    else selected.delete(input.dataset.trendSeries);
+    update();
+  });
+  const selectAll = $("trend-select-all");
+  const clearAll = $("trend-clear-all");
+  if (selectAll) selectAll.addEventListener("click", () => {
+    series.forEach(name => selected.add(name));
+    update();
+  });
+  if (clearAll) clearAll.addEventListener("click", () => {
+    selected.clear();
+    update();
+  });
+  update();
+}
+
 function renderFamilyDownloadPanel(data) {
   downloadCards("family-downloads", data.downloads);
   archiveTree("family-archive-tree", data.downloads ? data.downloads.tree : []);
@@ -379,6 +752,7 @@ function renderOverviewStats(rows) {
 
 async function renderOverview() {
   const data = await fetchJson("./data/overview.json");
+  renderTrendChart(data.trend, "overview");
   const rows = data.rows || [];
   renderOverviewStats(rows);
   const asof = $("overview-asof");
@@ -417,6 +791,7 @@ async function renderFamily(family) {
   const note = $("family-note");
   if (title) title.textContent = data.label || "";
   if (note) note.textContent = data.note || "";
+  renderTrendChart(data.trend, family);
 
   let latestRows = data.latest || [];
   let monthlyRows = data.monthly || [];
