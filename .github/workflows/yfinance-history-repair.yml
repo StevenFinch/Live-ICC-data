@@ -67,10 +67,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
-          python -m backend.repair_yfinance_history \
-            --end-date "${{ inputs.end_date }}" \
-            --universes "${{ inputs.universes || 'usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000' }}" \
-            --max-seed-age-sessions "${{ inputs.max_seed_age_sessions || '10' }}" \\\n            --batch-size "100"
+          python -m backend.repair_yfinance_history --end-date "${{ inputs.end_date }}" --universes "${{ inputs.universes || 'usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000' }}" --max-seed-age-sessions "${{ inputs.max_seed_age_sessions || '10' }}" --batch-size 100
 
       - name: Commit immutable reconstructed raw snapshots
         id: archive
