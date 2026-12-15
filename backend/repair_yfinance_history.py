@@ -396,12 +396,67 @@ def run(
         })
 
     if not jobs:
-        return {
+        # Idempotent retry path: the prior attempt may have committed raw files
+        # before failing later in the site-build stage. Preserve and re-index
+        # those backcasts so the manifest and GITHUB_OUTPUT remain complete.
+        existing_backcasts = []
+        requested = set(universes)
+        for path in DATA_DIR.glob("*/*.csv"):
+            meta = raw_meta(path)
+            if not meta or meta["universe"] not in requested or meta["date"] > end_date.isoformat():
+                continue
+            try:
+                frame = pd.read_csv(path)
+                if "data_status" not in frame.columns:
+                    continue
+                status = frame["data_status"].fillna("").astype(str)
+                if frame.empty or not status.eq("reconstructed_backcast").all():
+                    continue
+                seed_date = str(frame["fundamentals_asof"].dropna().iloc[0]) if "fundamentals_asof" in frame.columns and frame["fundamentals_asof"].notna().any() else ""
+                seed_path = str(frame["source_snapshot"].dropna().iloc[0]) if "source_snapshot" in frame.columns and frame["source_snapshot"].notna().any() else ""
+                existing_backcasts.append({
+                    "universe": meta["universe"],
+                    "date": meta["date"],
+                    "path": path.relative_to(REPO).as_posix(),
+                    "rows": len(frame),
+                    "coverage": 1.0,
+                    "seed_date": seed_date,
+                    "seed_snapshot": seed_path,
+                    "sha256": file_sha256(path),
+                    "price_source": "yfinance:daily_close",
+                    "fundamentals_policy": "frozen_seed_snapshot",
+                })
+            except Exception as exc:
+                print(f"[backfill] could not index existing backcast {path}: {exc}")
+
+        payload = {
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "end_date": end_date.isoformat(),
-            "saved": [],
+            "source": "Yahoo Finance via yfinance",
+            "price_field": "Close",
+            "method": BACKCAST_METHOD,
+            "limitations": [
+                "Only missing sessions after the most recent valid original snapshot are reconstructed.",
+                "FE1, g2, dividend, shares, book value and universe membership are frozen at seed_date.",
+                "The result is a historical-price backcast, not point-in-time historical analyst consensus.",
+                "Existing valid snapshots and the frozen legacy archive through 2026-12-04 are never overwritten.",
+                "Seeds older than max_seed_age_sessions are skipped rather than silently carried forward.",
+            ],
+            "max_seed_age_sessions": max_seed_age_sessions,
+            "minimum_seed_coverage": min_coverage,
+            "saved": existing_backcasts,
             "skipped": skipped,
-            "note": "No eligible historical gaps found; no files were changed.",
+            "note": "No new gaps required reconstruction; existing backcasts were re-indexed.",
         }
+        manifest_path = write_manifest(end_date, payload)
+        payload["manifest_path"] = manifest_path.relative_to(REPO).as_posix()
+        github_output = os.environ.get("GITHUB_OUTPUT")
+        if github_output:
+            with open(github_output, "a", encoding="utf-8") as output:
+                output.write(f"end_date={end_date.isoformat()}\\n")
+                output.write(f"saved_count={len(existing_backcasts)}\\n")
+        print(json.dumps(payload, indent=2))
+        return payload
 
     all_tickers = sorted({
         normalize_ticker(ticker)
