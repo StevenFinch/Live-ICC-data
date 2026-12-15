@@ -796,6 +796,74 @@ def trim_display_months(df: pd.DataFrame, group_col: str | None = None, n: int =
     return drop_duplicate_columns(df.sort_values(sort_col, ascending=False).head(n).reset_index(drop=True))
 
 
+def build_trend_payload(family: str, daily: pd.DataFrame) -> dict[str, Any]:
+    """Serialize the full daily history into compact, chart-ready observations."""
+    daily = drop_duplicate_columns(daily)
+    if daily.empty or "date" not in daily.columns:
+        return {"series": [], "rows": [], "metric_label": "ICC"}
+
+    group_columns = {
+        "marketwide": "family",
+        "industry": "group",
+        "indices": "family",
+        "etf": "ticker",
+        "country": "country",
+    }
+    metric_specs = {
+        "marketwide": [("daily_icc", "ICC")],
+        "value": [
+            ("value_icc", "ICC"),
+            ("growth_icc", "ICC"),
+            ("ivp", "IVP"),
+        ],
+        "industry": [("daily_icc", "ICC")],
+        "indices": [("daily_icc", "ICC")],
+        "etf": [("icc", "ICC")],
+        "country": [("icc", "ICC")],
+    }
+    if family not in metric_specs:
+        raise ValueError(f"Unknown ICC trend family: {family}")
+
+    group_column = group_columns.get(family)
+    rows: list[list[Any]] = []
+    for record in daily.to_dict(orient="records"):
+        date_value = record.get("date")
+        if date_value is None or pd.isna(date_value):
+            continue
+        date = str(date_value)[:10]
+        if len(date) != 10:
+            continue
+        for value_column, metric_label in metric_specs[family]:
+            if value_column not in record:
+                continue
+            value = pd.to_numeric(pd.Series([record.get(value_column)]), errors="coerce").iloc[0]
+            if pd.isna(value) or not np.isfinite(float(value)):
+                continue
+            if family == "value":
+                series = {
+                    "value_icc": "Value ICC",
+                    "growth_icc": "Growth ICC",
+                    "ivp": "IVP",
+                }[value_column]
+            else:
+                series = str(record.get(group_column, "")).strip() if group_column else family
+            if not series:
+                continue
+            method = str(record.get("method") or "ICC calculation")
+            rows.append([date, series, float(value), method, metric_label])
+
+    rows.sort(key=lambda row: (row[0], row[1]))
+    series_names = sorted({row[1] for row in rows})
+    return {
+        "series": series_names,
+        "rows": rows,
+        "metric_label": "ICC and IVP" if family == "value" else "ICC",
+        "date_start": rows[0][0] if rows else None,
+        "date_end": rows[-1][0] if rows else None,
+        "observation_count": len(rows),
+    }
+
+
 def write_family_json(family: str, latest: pd.DataFrame, daily: pd.DataFrame, monthly: pd.DataFrame, downloads: dict[str, Any]) -> None:
     """Write page JSON for one family."""
     group_map = {"marketwide": "family", "industry": "group", "indices": "family", "etf": "ticker", "country": "country"}
@@ -803,7 +871,8 @@ def write_family_json(family: str, latest: pd.DataFrame, daily: pd.DataFrame, mo
     daily = drop_duplicate_columns(daily)
     monthly = drop_duplicate_columns(monthly)
     display_monthly = trim_display_months(monthly, group_map.get(family), 3)
-    write_json(DOCS_DATA / f"{family}.json", {"family": family, "label": FAMILY_LABELS[family], "note": FAMILY_NOTES[family], "latest": latest.to_dict(orient="records"), "monthly": display_monthly.to_dict(orient="records"), "downloads": downloads})
+    trend = build_trend_payload(family, daily)
+    write_json(DOCS_DATA / f"{family}.json", {"family": family, "label": FAMILY_LABELS[family], "note": FAMILY_NOTES[family], "latest": latest.to_dict(orient="records"), "monthly": display_monthly.to_dict(orient="records"), "trend": trend, "downloads": downloads})
 
 
 def write_legacy_compatibility_files(
@@ -1015,7 +1084,7 @@ def main() -> None:
     derived_manifest = [{"source_file": p.relative_to(REPO).as_posix(), "sha256": file_sha256(p)} for p in sorted((DATA_DIR / "derived").glob("*/*/*.csv"))]
     write_json(DOCS_DATA / "source_manifest.json", {"asof_date": latest_usall.date, "source_commit": os.environ.get("ICC_SOURCE_COMMIT"), "raw": raw_records, "derived": derived_manifest})
     overview_rows = build_overview_rows(family_data)
-    write_json(DOCS_DATA / "overview.json", {"title": "Live ICC data library", "rows": overview_rows, "families": family_catalog})
+    write_json(DOCS_DATA / "overview.json", {"title": "Live ICC data library", "rows": overview_rows, "trend": build_trend_payload("marketwide", daily_mkt), "families": family_catalog})
     print(f"[build_docs_data] valid raw snapshots = {len(snapshots)}")
     print("[build_docs_data] wrote JSON pages, organized downloads, and zip archives")
 
