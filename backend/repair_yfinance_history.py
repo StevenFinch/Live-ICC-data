@@ -401,6 +401,7 @@ def run(
         # those backcasts so the manifest and GITHUB_OUTPUT remain complete.
         existing_backcasts = []
         requested = set(universes)
+        seed_row_counts: dict[str, int | None] = {}
         for path in DATA_DIR.glob("*/*.csv"):
             meta = raw_meta(path)
             if not meta or meta["universe"] not in requested or meta["date"] > end_date.isoformat():
@@ -414,12 +415,21 @@ def run(
                     continue
                 seed_date = str(frame["fundamentals_asof"].dropna().iloc[0]) if "fundamentals_asof" in frame.columns and frame["fundamentals_asof"].notna().any() else ""
                 seed_path = str(frame["source_snapshot"].dropna().iloc[0]) if "source_snapshot" in frame.columns and frame["source_snapshot"].notna().any() else ""
+                if seed_path not in seed_row_counts:
+                    seed_file = REPO / seed_path if seed_path else None
+                    try:
+                        seed_row_counts[seed_path] = len(pd.read_csv(seed_file)) if seed_file and seed_file.is_file() else None
+                    except Exception:
+                        seed_row_counts[seed_path] = None
+                seed_rows = seed_row_counts[seed_path]
+                coverage = round(len(frame) / seed_rows, 4) if seed_rows else None
                 existing_backcasts.append({
                     "universe": meta["universe"],
                     "date": meta["date"],
                     "path": path.relative_to(REPO).as_posix(),
                     "rows": len(frame),
-                    "coverage": 1.0,
+                    "seed_rows": seed_rows,
+                    "coverage": coverage,
                     "seed_date": seed_date,
                     "seed_snapshot": seed_path,
                     "sha256": file_sha256(path),
