@@ -685,7 +685,7 @@ def write_legacy_compatibility_files(
     })
 
 
-def main() ->
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", default="usall")
     _args = parser.parse_args()
