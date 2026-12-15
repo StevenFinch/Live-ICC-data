@@ -6,10 +6,15 @@ on:
     paths:
       - "backend/**"
       - "tests/**"
+      - "data/**"
+      - "config/**"
       - "docs/app.js"
+      - "docs/data/**"
       - "run_daily_icc.py"
       - "requirements.txt"
+      - "FILES.md"
       - ".github/workflows/site-build-deploy.yml"
+      - ".github/workflows/yfinance-history-repair.yml"
   workflow_dispatch:
     inputs:
       rebuild_only:

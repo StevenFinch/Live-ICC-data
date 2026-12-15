@@ -22,8 +22,18 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
             raise ValueError(f"Empty latest family {family}")
         if any(r["date"] > target for r in latest):
             raise ValueError(f"Future rows in {family}")
-        if family != "indices" and {r["date"] for r in latest} != {target}:
-            raise ValueError(f"Wrong latest session in {family}: {set(r['date'] for r in latest)}")
+        latest_dates = {r["date"] for r in latest}
+        allow_stale_derived = (
+            family in {"etf", "country"}
+            and os.environ.get("ICC_ALLOW_STALE_DERIVED", "false").lower() == "true"
+        )
+        if allow_stale_derived:
+            # Historical yfinance repair does not fabricate point-in-time ETF
+            # holdings or ADR universes. Keep their actual last observation date.
+            if any(value > target for value in latest_dates):
+                raise ValueError(f"Future derived observations in {family}: {latest_dates}")
+        elif family != "indices" and latest_dates != {target}:
+            raise ValueError(f"Wrong latest session in {family}: {latest_dates}")
         if family == "indices" and not any(r.get("family") == "sp500" and r["date"] == target for r in latest):
             raise ValueError("S&P 500 index is missing for publication session")
         if family == "marketwide" and {r["family"] for r in latest} != {"all_market", "sp500"}:

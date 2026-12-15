@@ -66,6 +66,24 @@ class Snapshot:
     df: pd.DataFrame
 
 
+def snapshot_method(snap: Snapshot) -> str:
+    """Describe original ICC snapshots separately from yfinance backcasts."""
+    df = snap.df
+    if "data_status" not in df.columns:
+        return "ICC calculation"
+    status = df["data_status"].fillna("").astype(str)
+    if not status.eq("reconstructed_backcast").all():
+        return "ICC calculation" if not status.ne("").any() else "Mixed source methods"
+    seed_dates = sorted(
+        df.get("fundamentals_asof", pd.Series(dtype=str))
+        .dropna()
+        .astype(str)
+        .unique()
+    )
+    seed_label = seed_dates[0] if len(seed_dates) == 1 else "multiple seed dates"
+    return f"YFinance historical-close backcast; frozen fundamentals as of {seed_label}"
+
+
 def ensure_dirs() -> None:
     """Create docs data and download directories."""
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
@@ -221,7 +239,14 @@ def discover_snapshots() -> list[Snapshot]:
             print(f"[build_docs_data] skip invalid raw snapshot {path}: {type(exc).__name__}: {exc}")
             continue
         seen.add(relative)
-        df = df[["ticker", "date", "mktcap", "ICC", "bm", "sector"]].copy()
+        core_columns = ["ticker", "date", "mktcap", "ICC", "bm", "sector"]
+        audit_columns = [
+            "icc_method", "data_status", "reconstruction_type", "price_source",
+            "fundamentals_asof", "membership_asof", "source_snapshot",
+            "source_icc_method", "g2_defaulted", "reconstruction_note",
+        ]
+        keep_columns = [column for column in core_columns + audit_columns if column in df.columns]
+        df = df[keep_columns].copy()
         df["sector"] = df["sector"].astype("category")
         snap = Snapshot(path, meta["universe"], actual_date, actual_date[:7].replace("-", ""), actual_date[:4], actual_date[5:7], int(meta["rerun"]), df)
         candidates.append(((snap.universe, snap.date, snap.rerun, snap.path.name), snap))
@@ -287,7 +312,7 @@ def build_marketwide(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFr
             continue
         family = "all_market" if snap.universe == "usall" else "sp500"
         df = snap.df
-        rows.append({"date": snap.date, "family": family, "daily_icc": weighted_mean(df["ICC"], df["mktcap"]), "ew_icc": float(df["ICC"].mean()), "n_firms": int(len(df)), "method": "ICC calculation", "source_file": str(snap.path.relative_to(REPO))})
+        rows.append({"date": snap.date, "family": family, "daily_icc": weighted_mean(df["ICC"], df["mktcap"]), "ew_icc": float(df["ICC"].mean()), "n_firms": int(len(df)), "method": snapshot_method(snap), "source_file": str(snap.path.relative_to(REPO))})
     daily = pd.DataFrame(rows).sort_values(["family", "date"]).reset_index(drop=True) if rows else pd.DataFrame()
     monthly = month_end_rows(daily, ["family"], ["daily_icc", "ew_icc", "n_firms", "method", "source_file"]) if not daily.empty else pd.DataFrame()
     latest = latest_by_group(daily, ["family"])
@@ -320,7 +345,7 @@ def build_value(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFrame, 
         growth = float((d["S/L"] + d["B/L"]) / 2.0) if pd.notna(d.get("S/L")) and pd.notna(d.get("B/L")) else np.nan
         value = float((d["S/H"] + d["B/H"]) / 2.0) if pd.notna(d.get("S/H")) and pd.notna(d.get("B/H")) else np.nan
         ivp = value - growth if pd.notna(value) and pd.notna(growth) else np.nan
-        rows.append({"date": snap.date, "value_icc": value, "growth_icc": growth, "ivp": ivp, "n_firms": int(len(df)), "method": "ICC calculation", "source_file": str(snap.path.relative_to(REPO))})
+        rows.append({"date": snap.date, "value_icc": value, "growth_icc": growth, "ivp": ivp, "n_firms": int(len(df)), "method": snapshot_method(snap), "source_file": str(snap.path.relative_to(REPO))})
     daily = pd.DataFrame(rows).sort_values("date").reset_index(drop=True) if rows else pd.DataFrame()
     monthly = month_end_rows(daily, [], ["value_icc", "growth_icc", "ivp", "n_firms", "method", "source_file"]) if not daily.empty else pd.DataFrame()
     latest = latest_by_group(daily, [])
@@ -336,7 +361,7 @@ def build_industry(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFram
         df = snap.df.copy()
         df["sector"] = df["sector"].astype("string").fillna("Unknown")
         for sector, g in df.groupby("sector", dropna=False):
-            rows.append({"date": snap.date, "group": sector, "daily_icc": weighted_mean(g["ICC"], g["mktcap"]), "ew_icc": float(g["ICC"].mean()), "n_firms": int(len(g)), "method": "ICC calculation", "source_file": str(snap.path.relative_to(REPO))})
+            rows.append({"date": snap.date, "group": sector, "daily_icc": weighted_mean(g["ICC"], g["mktcap"]), "ew_icc": float(g["ICC"].mean()), "n_firms": int(len(g)), "method": snapshot_method(snap), "source_file": str(snap.path.relative_to(REPO))})
     daily = pd.DataFrame(rows).sort_values(["group", "date"]).reset_index(drop=True) if rows else pd.DataFrame()
     monthly = month_end_rows(daily, ["group"], ["daily_icc", "ew_icc", "n_firms", "method", "source_file"]) if not daily.empty else pd.DataFrame()
     latest = latest_by_group(daily[daily["date"] == daily["date"].max()], ["group"]) if not daily.empty else daily
@@ -350,7 +375,7 @@ def build_indices(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFrame
         if snap.universe not in INDEX_UNIVERSES:
             continue
         df = snap.df
-        rows.append({"date": snap.date, "family": snap.universe, "daily_icc": weighted_mean(df["ICC"], df["mktcap"]), "ew_icc": float(df["ICC"].mean()), "n_firms": int(len(df)), "method": "ICC calculation", "source_file": str(snap.path.relative_to(REPO))})
+        rows.append({"date": snap.date, "family": snap.universe, "daily_icc": weighted_mean(df["ICC"], df["mktcap"]), "ew_icc": float(df["ICC"].mean()), "n_firms": int(len(df)), "method": snapshot_method(snap), "source_file": str(snap.path.relative_to(REPO))})
     daily = pd.DataFrame(rows).sort_values(["family", "date"]).reset_index(drop=True) if rows else pd.DataFrame()
     monthly = month_end_rows(daily, ["family"], ["daily_icc", "ew_icc", "n_firms", "method", "source_file"]) if not daily.empty else pd.DataFrame()
     latest = latest_by_group(daily, ["family"])
@@ -522,7 +547,34 @@ def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(snap.path, out_path)
             csv_url = to_web_path(out_path)
-        records.append({"raw_group": group, "date": snap.date, "year": snap.year, "month": snap.month, "universe": snap.universe, "n_firms": int(len(snap.df)), "csv": csv_url, "source_file": source, "sha256": file_sha256(snap.path), "filename_date": parse_snapshot_path(snap.path)["date"]})
+        records.append({
+            "raw_group": group,
+            "date": snap.date,
+            "year": snap.year,
+            "month": snap.month,
+            "universe": snap.universe,
+            "n_firms": int(len(snap.df)),
+            "csv": csv_url,
+            "source_file": source,
+            "sha256": file_sha256(snap.path),
+            "filename_date": parse_snapshot_path(snap.path)["date"],
+            "method": snapshot_method(snap),
+            "data_status": (
+                str(snap.df["data_status"].iloc[0])
+                if "data_status" in snap.df.columns and not snap.df.empty
+                else "original"
+            ),
+            "fundamentals_asof": (
+                str(snap.df["fundamentals_asof"].dropna().iloc[0])
+                if "fundamentals_asof" in snap.df.columns and snap.df["fundamentals_asof"].notna().any()
+                else ""
+            ),
+            "membership_asof": (
+                str(snap.df["membership_asof"].dropna().iloc[0])
+                if "membership_asof" in snap.df.columns and snap.df["membership_asof"].notna().any()
+                else ""
+            ),
+        })
     return records
 
 

@@ -135,7 +135,16 @@ function table(id, rows, columns) {
 function methodBadge(method) {
   const m = fmtText(method);
   if (!m) return "";
-  const cls = m.includes("P/E") ? "badge estimate" : m.includes("Partial") ? "badge partial" : m.includes("Unavailable") ? "badge unavailable" : "badge icc";
+  const lower = m.toLowerCase();
+  const cls = lower.includes("yfinance")
+    ? "badge estimate"
+    : m.includes("P/E")
+      ? "badge estimate"
+      : m.includes("Partial")
+        ? "badge partial"
+        : m.includes("Unavailable")
+          ? "badge unavailable"
+          : "badge icc";
   return `<span class="${cls}">${m}</span>`;
 }
 

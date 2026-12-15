@@ -13,7 +13,7 @@ import pandas as pd
 
 RAW_RE = re.compile(r"^icc_live_(?P<universe>[A-Za-z0-9_]+)_(?P<year>\d{4})_(?P<mmdd>\d{4})(?:_r(?P<rerun>\d+))?\.csv$")
 # Conservative minimums: the most recent healthy run had 3,920 US-all firms.
-MIN_ROWS = {"usall": 1000, "sp500": 250}
+MIN_ROWS = {"usall": 1000, "sp500": 250, "sp100": 80, "dow30": 25, "ndx100": 80, "sp400": 300, "sp600": 450, "rut1000": 750}
 
 
 def raw_meta(path: Path) -> dict | None:
@@ -76,12 +76,13 @@ def atomic_csv(path: Path, df: pd.DataFrame) -> None:
         Path(name).unlink(missing_ok=True)
 
 
-def save_raw(root: Path, universe: str, asof: str, df: pd.DataFrame) -> Path:
+def save_raw(root: Path, universe: str, asof: str, df: pd.DataFrame, *, minimum: int | None = None) -> Path:
     """Preserve every pre-existing file; never overwrite a valid published snapshot."""
-    current = find_raw(root, universe, asof)
+    required = MIN_ROWS.get(universe, 1) if minimum is None else minimum
+    current = find_raw(root, universe, asof, minimum=required)
     if current is not None:
         return current[0]
-    clean = validate_raw(df, asof, min_rows=MIN_ROWS.get(universe, 1))
+    clean = validate_raw(df, asof, min_rows=required)
     base = root / asof[:7].replace("-", "") / f"icc_live_{universe}_{asof[:4]}_{asof[5:].replace('-', '')}.csv"
     path = base
     revision = 0
