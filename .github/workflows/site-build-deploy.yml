@@ -94,7 +94,6 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
       ICC_REQUIRE_ALL_INDEXES_CURRENT: "true"
-      ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,6 +117,8 @@ jobs:
       - name: Collect core ICC snapshots
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 105
+        env:
+          ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
       - name: Archive core coverage diagnostics
         if: steps.guard.outputs.mode == 'collect'
@@ -137,6 +138,8 @@ jobs:
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 20
         continue-on-error: true
+        env:
+          ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python -m backend.run_extra_indices
       - name: Archive optional index coverage diagnostics
         if: steps.guard.outputs.mode == 'collect'
