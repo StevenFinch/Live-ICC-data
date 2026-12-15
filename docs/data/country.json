@@ -113,18 +113,6 @@
     },
     {
       "date": "2026-12-04",
-      "country": "Colombia",
-      "icc": 0.13035291295667895,
-      "n_candidates": 2.0,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
-    },
-    {
-      "date": "2026-12-04",
       "country": "France",
       "icc": 0.09364451602920919,
       "n_candidates": null,
@@ -278,18 +266,6 @@
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
       "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Peru",
-      "icc": 0.12429223465414656,
-      "n_candidates": 2.0,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
     },
     {
       "date": "2026-12-04",
@@ -766,19 +742,6 @@
     },
     {
       "country": "Colombia",
-      "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.13035291295667895,
-      "n_candidates": 2.0,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
-    },
-    {
-      "country": "Colombia",
       "month": "2026-11",
       "month_end_date": "2026-11-27",
       "icc": 0.12730259674574135,
@@ -802,6 +765,19 @@
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_1030.csv"
+    },
+    {
+      "country": "Colombia",
+      "month": "2026-09",
+      "month_end_date": "2026-09-30",
+      "icc": 0.1025311221436393,
+      "n_candidates": 2.0,
+      "n_selected": 2,
+      "n_icc_available": 2,
+      "coverage_mktcap": 1.0,
+      "method": "Partial ADR estimate",
+      "status": "partial_adr_estimate",
+      "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_0930.csv"
     },
     {
       "country": "Cyprus",
@@ -1533,19 +1509,6 @@
     },
     {
       "country": "Peru",
-      "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.12429223465414656,
-      "n_candidates": 2.0,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
-    },
-    {
-      "country": "Peru",
       "month": "2026-11",
       "month_end_date": "2026-11-27",
       "icc": 0.12327996533504361,
@@ -1569,6 +1532,19 @@
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_1030.csv"
+    },
+    {
+      "country": "Peru",
+      "month": "2026-09",
+      "month_end_date": "2026-09-30",
+      "icc": 0.1114703812007642,
+      "n_candidates": 2.0,
+      "n_selected": 2,
+      "n_icc_available": 2,
+      "coverage_mktcap": 1.0,
+      "method": "Partial ADR estimate",
+      "status": "partial_adr_estimate",
+      "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_0930.csv"
     },
     {
       "country": "Philippines",
@@ -2060,7 +2036,7 @@
             "days": [
               {
                 "date": "2026-12-04",
-                "n_rows": 34,
+                "n_rows": 32,
                 "csv": "./data/downloads/families/country/archive/2026/12/country_2026-12-04.csv"
               }
             ]

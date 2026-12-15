@@ -4,34 +4,34 @@
   "note": "All U.S. market and S&P 500 aggregate ICC series.",
   "latest": [
     {
-      "date": "2026-12-14",
+      "date": "2026-12-04",
       "family": "all_market",
-      "daily_icc": 0.0914184875572566,
-      "ew_icc": 0.12064978922458527,
-      "n_firms": 3915,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "source_file": "data/202612/icc_live_usall_2026_1214.csv"
+      "daily_icc": 0.08694139444909216,
+      "ew_icc": 0.11735790746807141,
+      "n_firms": 3920,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1204_r1.csv"
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-04",
       "family": "sp500",
-      "daily_icc": 0.08486838772132599,
-      "ew_icc": 0.08228356232241119,
-      "n_firms": 499,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "source_file": "data/202612/icc_live_sp500_2026_1214.csv"
+      "daily_icc": 0.0815183354190389,
+      "ew_icc": 0.07952821601510011,
+      "n_firms": 501,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1204_r1.csv"
     }
   ],
   "monthly": [
     {
       "family": "all_market",
       "month": "2026-12",
-      "month_end_date": "2026-12-14",
-      "daily_icc": 0.0914184875572566,
-      "ew_icc": 0.12064978922458527,
-      "n_firms": 3915,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "source_file": "data/202612/icc_live_usall_2026_1214.csv"
+      "month_end_date": "2026-12-04",
+      "daily_icc": 0.08694139444909216,
+      "ew_icc": 0.11735790746807141,
+      "n_firms": 3920,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1204_r1.csv"
     },
     {
       "family": "all_market",
@@ -56,12 +56,12 @@
     {
       "family": "sp500",
       "month": "2026-12",
-      "month_end_date": "2026-12-14",
-      "daily_icc": 0.08486838772132599,
-      "ew_icc": 0.08228356232241119,
-      "n_firms": 499,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "source_file": "data/202612/icc_live_sp500_2026_1214.csv"
+      "month_end_date": "2026-12-04",
+      "daily_icc": 0.0815183354190389,
+      "ew_icc": 0.07952821601510011,
+      "n_firms": 501,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1204_r1.csv"
     },
     {
       "family": "sp500",
@@ -95,44 +95,14 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 231,
+        "n_files": 225,
         "download_all_zip": "./data/downloads/families/marketwide/archive/marketwide_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 7,
+            "n_files": 1,
             "download_all_zip": "./data/downloads/families/marketwide/archive/2026/marketwide_2026_12_all.zip",
             "days": [
-              {
-                "date": "2026-12-14",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-14.csv"
-              },
-              {
-                "date": "2026-12-11",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-11.csv"
-              },
-              {
-                "date": "2026-12-10",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-10.csv"
-              },
-              {
-                "date": "2026-12-09",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-09.csv"
-              },
-              {
-                "date": "2026-12-08",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-08.csv"
-              },
-              {
-                "date": "2026-12-07",
-                "n_rows": 2,
-                "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-07.csv"
-              },
               {
                 "date": "2026-12-04",
                 "n_rows": 2,
