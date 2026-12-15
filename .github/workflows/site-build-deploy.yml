@@ -156,6 +156,8 @@ jobs:
         run: python -m backend.build_docs_data --universe usall
       - name: Validate all public data, download links and Pages size
         if: steps.guard.outputs.mode != 'skip'
+        env:
+          ICC_ALLOW_STALE_DERIVED: ${{ steps.guard.outputs.mode == 'rebuild' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
       - name: Commit generated website
         if: steps.guard.outputs.mode != 'skip'
