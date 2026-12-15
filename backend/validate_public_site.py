@@ -1,9 +1,11 @@
 """Validate generated site data and download catalog before publishing."""
 from __future__ import annotations
 
+import csv
 import json
 import math
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -74,6 +76,46 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
     index_sources = {row["source_file"] for row in snapshot_index.get("rows", [])}
     if snapshot_index.get("asof_date") != target or index_sources != manifest_sources:
         raise ValueError("Legacy all_snapshot_files index is stale or incomplete")
+
+    # In production, every raw index snapshot must appear in the published daily history.
+    # This catches a builder silently dropping older reconstructed-backcast dates.
+    if os.environ.get("ICC_REQUIRE_ALL_INDEXES_CURRENT", "false").lower() == "true":
+        catalog = json.loads((data / "downloads_catalog.json").read_text())
+        index_downloads = catalog.get("families", {}).get("indices", {})
+        history_rel = index_downloads.get("daily_history_csv")
+        if not history_rel:
+            raise ValueError("Missing indices daily-history download in catalog")
+        history_path = data.parent / str(history_rel).removeprefix("./")
+        if not history_path.exists():
+            raise ValueError(f"Missing indices daily-history file: {history_path}")
+        with history_path.open("r", encoding="utf-8", newline="") as handle:
+            history_rows = list(csv.DictReader(handle))
+        published_pairs = {
+            (
+                (row.get("family") or row.get("universe") or row.get("index") or "").lower(),
+                row.get("date") or row.get("asof_date") or "",
+            )
+            for row in history_rows
+        }
+        raw_pattern = re.compile(
+            r"^icc_live_(dow30|ndx100|rut1000|sp100|sp400|sp500|sp600)_(\\d{4})_(\\d{4})(?:_r\\d+)?\\.csv$"
+        )
+        expected_pairs = set()
+        raw_data_dir = Path(__file__).resolve().parents[1] / "data"
+        for raw_path in raw_data_dir.glob("*/icc_live_*.csv"):
+            match = raw_pattern.match(raw_path.name)
+            if not match:
+                continue
+            universe, year, month_day = match.groups()
+            raw_date = f"{year}-{month_day[:2]}-{month_day[2:]}"
+            if raw_date <= target:
+                expected_pairs.add((universe, raw_date))
+        missing_pairs = sorted(expected_pairs - published_pairs)
+        if missing_pairs:
+            raise ValueError(
+                f"Published index daily history omits {len(missing_pairs)} raw snapshots; "
+                f"first missing pairs: {missing_pairs[:12]}"
+            )
 
     def check(item):
         if isinstance(item, dict):
