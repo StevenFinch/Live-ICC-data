@@ -857,6 +857,114 @@ def write_legacy_compatibility_files(
     })
 
 
+def build_overview_rows(
+    family_data: dict[str, tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]],
+) -> list[dict[str, Any]]:
+    """Build an honest overview without treating one component as a family aggregate."""
+    rows: list[dict[str, Any]] = []
+    page_paths = {
+        "marketwide": "./marketwide.html",
+        "value": "./value.html",
+        "industry": "./industry.html",
+        "indices": "./indices.html",
+        "etf": "./etf.html",
+        "country": "./country.html",
+    }
+
+    def date_text(value: Any) -> str | None:
+        try:
+            if pd.isna(value):
+                return None
+        except (TypeError, ValueError):
+            pass
+        return str(value)[:10] if value is not None else None
+
+    def add_months(row: dict[str, Any], monthly: pd.DataFrame, value_key: str) -> None:
+        recent = trim_display_months(monthly, None, 3)
+        for index in range(3):
+            number = index + 1
+            if index < len(recent):
+                observation = recent.iloc[index]
+                row[f"month_{number}_date"] = date_text(observation.get("month_end_date"))
+                row[f"month_{number}_value"] = observation.get(value_key)
+            else:
+                row[f"month_{number}_date"] = None
+                row[f"month_{number}_value"] = None
+
+    # These are genuine aggregate series and may be compared directly.
+    market_latest, _market_daily, market_monthly = family_data["marketwide"]
+    for group in ("all_market", "sp500"):
+        latest_group = market_latest[market_latest["family"] == group] if not market_latest.empty else market_latest
+        if latest_group.empty:
+            continue
+        latest_row = latest_group.sort_values("date").iloc[-1].to_dict()
+        monthly_group = market_monthly[market_monthly["family"] == group] if not market_monthly.empty else market_monthly
+        row = {
+            "dataset": "All market" if group == "all_market" else "S&P 500",
+            "page_url": page_paths["marketwide"],
+            "latest_date": date_text(latest_row.get("date")),
+            "latest_value": latest_row.get("daily_icc"),
+            "metric_label": "ICC",
+            "series_count": 1,
+            "series_label": "Aggregate series",
+            "method": latest_row.get("method") or "ICC calculation",
+        }
+        add_months(row, monthly_group, "daily_icc")
+        rows.append(row)
+
+    # Value premium is a single portfolio spread, not an ICC level.
+    value_latest, _value_daily, value_monthly = family_data["value"]
+    if not value_latest.empty:
+        latest_row = value_latest.sort_values("date").iloc[-1].to_dict()
+        row = {
+            "dataset": FAMILY_LABELS["value"],
+            "page_url": page_paths["value"],
+            "latest_date": date_text(latest_row.get("date")),
+            "latest_value": latest_row.get("ivp"),
+            "metric_label": "IVP",
+            "series_count": 1,
+            "series_label": "Aggregate spread",
+            "method": latest_row.get("method") or "ICC calculation",
+        }
+        add_months(row, value_monthly, "ivp")
+        rows.append(row)
+
+    # These families contain multiple independent series. Do not display the
+    # first sector/index/ETF/country row as if it were a family-wide aggregate.
+    group_specs = {
+        "industry": ("group", "sectors"),
+        "indices": ("family", "indices"),
+        "etf": ("ticker", "ETFs"),
+        "country": ("country", "regions"),
+    }
+    for family in ("industry", "indices", "etf", "country"):
+        latest, _daily, _monthly = family_data[family]
+        if latest.empty or "date" not in latest.columns:
+            continue
+        group_col, noun = group_specs[family]
+        latest_date = latest["date"].astype(str).max()
+        series_count = int(latest[group_col].nunique(dropna=True)) if group_col in latest.columns else int(len(latest))
+        row = {
+            "dataset": FAMILY_LABELS[family],
+            "page_url": page_paths[family],
+            "latest_date": latest_date,
+            "latest_value": None,
+            "metric_label": "Multiple series",
+            "series_count": series_count,
+            "series_label": f"{series_count} {noun}",
+            "method": "Per-series methodology; see dataset detail",
+            "month_1_date": None,
+            "month_1_value": None,
+            "month_2_date": None,
+            "month_2_value": None,
+            "month_3_date": None,
+            "month_3_value": None,
+        }
+        rows.append(row)
+
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", default="usall")
@@ -906,20 +1014,7 @@ def main() -> None:
     write_json(DOCS_DATA / "downloads_catalog.json", {"families": family_catalog, "raw_snapshots": raw_tree})
     derived_manifest = [{"source_file": p.relative_to(REPO).as_posix(), "sha256": file_sha256(p)} for p in sorted((DATA_DIR / "derived").glob("*/*/*.csv"))]
     write_json(DOCS_DATA / "source_manifest.json", {"asof_date": latest_usall.date, "source_commit": os.environ.get("ICC_SOURCE_COMMIT"), "raw": raw_records, "derived": derived_manifest})
-    overview_rows = []
-    for family in FAMILY_ORDER:
-        latest, _daily, monthly = family_data[family]
-        if family == "marketwide":
-            for group in ["all_market", "sp500"]:
-                lr = latest[latest["family"] == group].iloc[0].to_dict() if not latest.empty and "family" in latest.columns and (latest["family"] == group).any() else {}
-                mm = trim_display_months(monthly[monthly["family"] == group] if not monthly.empty and "family" in monthly.columns else monthly, None, 3)
-                overview_rows.append({"dataset": "All market" if group == "all_market" else "S&P 500", "latest_daily": lr.get("daily_icc"), "method": lr.get("method"), "month_1": mm.iloc[0].get("daily_icc") if len(mm) > 0 else None, "month_2": mm.iloc[1].get("daily_icc") if len(mm) > 1 else None, "month_3": mm.iloc[2].get("daily_icc") if len(mm) > 2 else None})
-            continue
-        latest_row = latest.iloc[0].to_dict() if not latest.empty else {}
-        value_key = "ivp" if family == "value" else "daily_icc" if family in {"industry", "indices"} else "icc"
-        group_col = "group" if family == "industry" else "family" if family == "indices" else "ticker" if family == "etf" else "country" if family == "country" else None
-        mm = trim_display_months(monthly, group_col, 3)
-        overview_rows.append({"dataset": FAMILY_LABELS[family], "latest_daily": latest_row.get(value_key), "method": latest_row.get("method"), "month_1": mm.iloc[0].get(value_key) if len(mm) > 0 else None, "month_2": mm.iloc[1].get(value_key) if len(mm) > 1 else None, "month_3": mm.iloc[2].get(value_key) if len(mm) > 2 else None})
+    overview_rows = build_overview_rows(family_data)
     write_json(DOCS_DATA / "overview.json", {"title": "Live ICC data library", "rows": overview_rows, "families": family_catalog})
     print(f"[build_docs_data] valid raw snapshots = {len(snapshots)}")
     print("[build_docs_data] wrote JSON pages, organized downloads, and zip archives")
