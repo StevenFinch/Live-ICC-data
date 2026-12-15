@@ -138,6 +138,7 @@ def archive_coverage(
                     by_archive[archive_rel] = record
                     total_bytes += len(data)
                     new_files += 1
+                    manifest_changed = True
                     break
                 revision += 1
                 continue
