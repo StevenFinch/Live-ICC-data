@@ -72,6 +72,27 @@ class StoreTests(unittest.TestCase):
             mode, date, _ = decide(Path(temp), datetime(2026, 12, 15, 17, 30, tzinfo=EASTERN), manual=False, rebuild_only=False)
             self.assertEqual((mode, date), ("collect", "2026-12-15"))
 
+    def test_legacy_filename_disagreement_is_frozen_but_new_mismatch_rejected(self):
+        import hashlib
+        import json
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            path = data / "202612/icc_live_test_2026_1203.csv"
+            atomic_csv(path, frame())
+            blob = path.read_bytes()
+            digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(json.dumps({"cutoff_date": DAY, "snapshots": [{"path": path.relative_to(root).as_posix(), "date": DAY, "universe": "test", "git_blob_sha": digest, "n_firms": 3}]}))
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(os.environ, {"ICC_ASOF_DATE": DAY}):
+                snapshots = build.discover_snapshots()
+                self.assertEqual(len(snapshots), 1)
+                self.assertEqual(snapshots[0].date, DAY)
+                atomic_csv(path, frame(4))
+                with self.assertRaisesRegex(ValueError, "Published historical source changed"):
+                    build.discover_snapshots()
+
 
 class OfflinePublicationTests(unittest.TestCase):
     def test_real_archived_session_offline_build_and_reproducibility(self):

@@ -16,6 +16,10 @@ Yahoo data. Missing historical dates remain missing rather than fabricated.
 - A manual run with `rebuild_only` rebuilds the last complete archived session
   from local input files, independent of the market hours. Before today's
   close, a standard manual run also falls back to this safe offline mode.
+- The 1,184 pre-fix published raw source selections are frozen in
+  `config/legacy_snapshot_manifest.json` with their Git blob digests. Six
+  legacy filename/row-date disagreements retain their already-published
+  row dates and are explicitly identified; new snapshots cannot do this.
 - Source data are committed before site generation. The site catalog links raw
   files to that immutable commit, and `docs/data/source_manifest.json` records
   input checksums. Month and year ZIPs use canonical data; ZIPs are cached by

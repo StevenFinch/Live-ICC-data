@@ -140,7 +140,7 @@ def parse_snapshot_path(path: Path) -> dict[str, Any] | None:
     }
 
 
-def load_snapshot(path: Path) -> pd.DataFrame:
+def load_snapshot(path: Path, *, expected_date: str | None = None) -> pd.DataFrame:
     """Load and normalize one raw ICC snapshot."""
     if path.stat().st_size <= 0:
         raise EmptyDataError(f"Empty file: {path}")
@@ -163,7 +163,8 @@ def load_snapshot(path: Path) -> pd.DataFrame:
         df["name"] = ""
     df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.strftime("%Y-%m-%d")
     meta = parse_snapshot_path(path)
-    if meta and (df["date"].isna().any() or set(df["date"]) != {meta["date"]}):
+    expected = expected_date or (meta["date"] if meta else None)
+    if expected and (df["date"].isna().any() or set(df["date"]) != {expected}):
         raise ValueError(f"Mixed or mismatched snapshot dates in {path}")
     df = df[
         df["ticker"].notna()
@@ -180,36 +181,58 @@ def load_snapshot(path: Path) -> pd.DataFrame:
 
 
 def discover_snapshots() -> list[Snapshot]:
-    """Discover all valid raw ICC snapshots and deduplicate by universe/date."""
+    """Freeze published source choices, and strictly validate new daily snapshots."""
+    manifest_path = REPO / "config" / "legacy_snapshot_manifest.json"
+    legacy = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    frozen = {item["path"]: item for item in legacy.get("snapshots", [])}
+    cutoff = legacy.get("cutoff_date", "")
+    target = os.environ.get("ICC_ASOF_DATE")
     candidates: list[tuple[tuple[str, str, int, str], Snapshot]] = []
+    seen = set()
     for path in DATA_DIR.glob("*/*.csv"):
         meta = parse_snapshot_path(path)
         if meta is None:
             continue
-        target = os.environ.get("ICC_ASOF_DATE")
-        if target and meta["date"] > target:
+        relative = path.relative_to(REPO).as_posix()
+        entry = frozen.get(relative)
+        actual_date = entry["date"] if entry else meta["date"]
+        if target and actual_date > target:
             continue
+        if not entry and cutoff and actual_date <= cutoff:
+            # Preserve exactly the choices previously published, not alternate
+            # revisions of historic observations.
+            continue
+        if entry:
+            blob = path.read_bytes()
+            digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+            if digest != entry["git_blob_sha"]:
+                raise ValueError(f"Published historical source changed: {relative}")
+            if meta["date"] != actual_date:
+                print(f"[legacy] filename date {meta['date']} differs from published row date {actual_date}: {relative}")
         try:
-            df = load_snapshot(path)
-            if meta["date"] == os.environ.get("ICC_ASOF_DATE") and meta["universe"] in MIN_ROWS:
-                df = validate_raw(df, meta["date"], min_rows=MIN_ROWS[meta["universe"]])
+            df = load_snapshot(path, expected_date=actual_date)
+            if entry and len(df) != entry["n_firms"]:
+                raise ValueError(f"Published historical firm count changed for {relative}")
+            if not entry and meta["date"] == target and meta["universe"] in MIN_ROWS:
+                df = validate_raw(df, actual_date, min_rows=MIN_ROWS[meta["universe"]])
         except Exception as exc:
+            if entry:
+                raise RuntimeError(f"Unable to reproduce frozen historical source {relative}") from exc
             print(f"[build_docs_data] skip invalid raw snapshot {path}: {type(exc).__name__}: {exc}")
             continue
-        actual_date = meta["date"]
-        # Historical rendering only needs these fields. Keep the full source file
-        # intact and avoid holding redundant strings and unused columns in RAM.
+        seen.add(relative)
         df = df[["ticker", "date", "mktcap", "ICC", "bm", "sector"]].copy()
         df["sector"] = df["sector"].astype("category")
         snap = Snapshot(path, meta["universe"], actual_date, actual_date[:7].replace("-", ""), actual_date[:4], actual_date[5:7], int(meta["rerun"]), df)
         candidates.append(((snap.universe, snap.date, snap.rerun, snap.path.name), snap))
+    missing = {path for path, entry in frozen.items() if not target or entry["date"] <= target} - seen
+    if missing:
+        raise RuntimeError(f"Missing {len(missing)} frozen historical source files; examples={sorted(missing)[:5]}")
     candidates.sort(key=lambda x: x[0])
     latest: dict[tuple[str, str], Snapshot] = {}
     for _key, snap in candidates:
         latest[(snap.universe, snap.date)] = snap
-    out = list(latest.values())
-    out.sort(key=lambda s: (s.universe, s.date, s.rerun, s.path.name))
-    return out
+    return sorted(latest.values(), key=lambda s: (s.universe, s.date, s.rerun, s.path.name))
 
 
 def weighted_mean(values: pd.Series, weights: pd.Series) -> float:
@@ -499,7 +522,7 @@ def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(snap.path, out_path)
             csv_url = to_web_path(out_path)
-        records.append({"raw_group": group, "date": snap.date, "year": snap.year, "month": snap.month, "universe": snap.universe, "n_firms": int(len(snap.df)), "csv": csv_url, "source_file": source, "sha256": file_sha256(snap.path)})
+        records.append({"raw_group": group, "date": snap.date, "year": snap.year, "month": snap.month, "universe": snap.universe, "n_firms": int(len(snap.df)), "csv": csv_url, "source_file": source, "sha256": file_sha256(snap.path), "filename_date": parse_snapshot_path(snap.path)["date"]})
     return records
 
 
