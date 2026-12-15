@@ -1,4 +1,6 @@
 from datetime import datetime
+import hashlib
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -12,7 +14,7 @@ from backend.snapshot_store import atomic_csv, find_raw, save_raw, validate_raw
 from backend.pipeline_guard import decide
 from backend.validate_daily_snapshot import find_derived, validate_derived
 from backend import build_docs_data as build
-from backend.validate_public_site import validate_site
+from backend.validate_public_site import expected_index_snapshot_pairs, validate_site
 
 DAY = "2026-12-04"
 
@@ -72,6 +74,19 @@ class StoreTests(unittest.TestCase):
             mode, date, _ = decide(Path(temp), datetime(2026, 12, 15, 17, 30, tzinfo=EASTERN), manual=False, rebuild_only=False)
             self.assertEqual((mode, date), ("collect", "2026-12-15"))
 
+    def test_push_rebuild_only_uses_latest_archived_session(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp)
+            atomic_csv(data / "202612/icc_live_usall_2026_1214.csv", frame(day="2026-12-14"))
+            with patch("backend.pipeline_guard.publication_ready", return_value=True):
+                mode, day, _ = decide(
+                    data,
+                    datetime(2026, 12, 15, 10, 33, tzinfo=EASTERN),
+                    manual=False,
+                    rebuild_only=True,
+                )
+            self.assertEqual((mode, day), ("rebuild", "2026-12-14"))
+
     def test_legacy_filename_disagreement_is_frozen_but_new_mismatch_rejected(self):
         import hashlib
         import json
@@ -92,6 +107,146 @@ class StoreTests(unittest.TestCase):
                 atomic_csv(path, frame(4))
                 with self.assertRaisesRegex(ValueError, "Published historical source changed"):
                     build.discover_snapshots()
+
+
+    def test_pre_cutoff_backcast_is_included_but_untrusted_snapshot_is_skipped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            seed_path = data / "202608/icc_live_dow30_2026_0814.csv"
+            backcast_path = data / "202608/icc_live_dow30_2026_0817.csv"
+            untrusted_path = data / "202608/icc_live_dow30_2026_0818.csv"
+            atomic_csv(seed_path, frame(30, "2026-08-14"))
+
+            backcast = frame(30, "2026-08-17")
+            backcast["data_status"] = "reconstructed_backcast"
+            backcast["reconstruction_type"] = "historical_price_plus_frozen_seed_fundamentals"
+            backcast["price_source"] = "yfinance:daily_close"
+            backcast["fundamentals_asof"] = "2026-08-14"
+            backcast["membership_asof"] = "2026-08-14"
+            backcast["seed_age_sessions"] = 1
+            backcast["source_snapshot"] = "data/202608/icc_live_dow30_2026_0814.csv"
+            backcast["source_icc_method"] = "forecast_icc"
+            backcast["reconstruction_note"] = "Historical close plus frozen seed fundamentals."
+            atomic_csv(backcast_path, backcast)
+            atomic_csv(untrusted_path, frame(30, "2026-08-18"))
+
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(
+                json.dumps({"cutoff_date": "2026-12-04", "snapshots": []})
+            )
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(
+                os.environ, {"ICC_ASOF_DATE": "2026-12-14"}
+            ):
+                snapshots = build.discover_snapshots()
+
+            self.assertEqual([snapshot.path for snapshot in snapshots], [backcast_path])
+            self.assertEqual(snapshots[0].date, "2026-08-17")
+            self.assertIn("YFinance", build.snapshot_method(snapshots[0]))
+
+
+    def test_legacy_published_backcast_without_seed_age_is_verified_by_manifest_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            seed_path = data / "202608/icc_live_dow30_2026_0814.csv"
+            backcast_path = data / "202608/icc_live_dow30_2026_0817.csv"
+            atomic_csv(seed_path, frame(30, "2026-08-14"))
+
+            backcast = frame(30, "2026-08-17")
+            backcast["data_status"] = "reconstructed_backcast"
+            backcast["reconstruction_type"] = "historical_price_plus_frozen_seed_fundamentals"
+            backcast["price_source"] = "yfinance:daily_close"
+            backcast["fundamentals_asof"] = "2026-08-14"
+            backcast["membership_asof"] = "2026-08-14"
+            backcast["source_snapshot"] = "data/202608/icc_live_dow30_2026_0814.csv"
+            backcast["source_icc_method"] = "forecast_icc"
+            backcast["reconstruction_note"] = "Legacy published backcast with immutable manifest hash."
+            atomic_csv(backcast_path, backcast)
+            digest = hashlib.sha256(backcast_path.read_bytes()).hexdigest()
+
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(
+                json.dumps({"cutoff_date": "2026-12-04", "snapshots": []})
+            )
+            docs_data = root / "docs" / "data"
+            docs_data.mkdir(parents=True)
+            (docs_data / "source_manifest.json").write_text(json.dumps({
+                "raw": [{
+                    "source_file": "data/202608/icc_live_dow30_2026_0817.csv",
+                    "universe": "dow30",
+                    "date": "2026-08-17",
+                    "data_status": "reconstructed_backcast",
+                    "fundamentals_asof": "2026-08-14",
+                    "membership_asof": "2026-08-14",
+                    "seed_age_sessions": None,
+                    "sha256": digest,
+                }],
+            }))
+
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(
+                os.environ, {"ICC_ASOF_DATE": "2026-12-14"}
+            ):
+                snapshots = build.discover_snapshots()
+
+            self.assertEqual([snapshot.path for snapshot in snapshots], [backcast_path])
+
+    def test_expected_index_pairs_use_frozen_dates_and_only_audited_pre_cutoff_backcasts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            frozen_path = data / "202612/icc_live_dow30_2026_1203.csv"
+            backcast_path = data / "202608/icc_live_ndx100_2026_0817.csv"
+            untrusted_path = data / "202608/icc_live_rut1000_2026_0818.csv"
+            new_path = data / "202612/icc_live_sp500_2026_1207.csv"
+            non_index_path = data / "202608/icc_live_usall_2026_0817.csv"
+            for path in (frozen_path, backcast_path, untrusted_path, new_path, non_index_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+
+            frozen_path.write_text("ticker,date\nAAA,2026-12-04\n")
+            backcast_path.write_text(
+                "ticker,data_status\nAAA,reconstructed_backcast\nBBB,reconstructed_backcast\n"
+            )
+            untrusted_path.write_text("ticker,ICC\nAAA,0.08\n")
+            new_path.write_text("ticker,data_status\nAAA,\n")
+            non_index_path.write_text("ticker,data_status\nAAA,reconstructed_backcast\n")
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(json.dumps({
+                "cutoff_date": "2026-12-04",
+                "snapshots": [{
+                    "path": "data/202612/icc_live_dow30_2026_1203.csv",
+                    "date": "2026-12-04",
+                    "universe": "dow30",
+                    "n_firms": 1,
+                }],
+            }))
+
+            expected = expected_index_snapshot_pairs(root, "2026-12-14")
+            self.assertEqual(expected, {
+                ("dow30", "2026-12-04"),
+                ("ndx100", "2026-08-17"),
+                ("sp500", "2026-12-07"),
+            })
+
+    def test_mixed_backcast_status_is_rejected_by_publication_contract(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data/202608"
+            data.mkdir(parents=True)
+            (data / "icc_live_ndx100_2026_0817.csv").write_text(
+                "ticker,data_status\nAAA,reconstructed_backcast\nBBB,\n"
+            )
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(
+                json.dumps({"cutoff_date": "2026-12-04", "snapshots": []})
+            )
+            with self.assertRaisesRegex(ValueError, "Mixed data_status"):
+                expected_index_snapshot_pairs(root, "2026-12-14")
+
 
 
 class OfflinePublicationTests(unittest.TestCase):

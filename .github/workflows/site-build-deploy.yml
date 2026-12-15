@@ -1,6 +1,20 @@
 name: Daily ICC + Build Website + Deploy Pages
 
 on:
+  push:
+    branches: [data-website-2]
+    paths:
+      - "backend/**"
+      - "tests/**"
+      - "data/**"
+      - "config/**"
+      - "docs/app.js"
+      - "docs/data/**"
+      - "run_daily_icc.py"
+      - "requirements.txt"
+      - "FILES.md"
+      - ".github/workflows/site-build-deploy.yml"
+      - ".github/workflows/yfinance-history-repair.yml"
   pull_request:
     branches: [data-website-2]
     paths:
@@ -71,6 +85,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       PYTHONPATH: ${{ github.workspace }}
+      ICC_REQUIRE_ALL_INDEXES_CURRENT: "true"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +98,11 @@ jobs:
         id: guard
         env:
           REBUILD_ONLY: ${{ inputs.rebuild_only || 'false' }}
-        run: python -m backend.pipeline_guard
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            export REBUILD_ONLY=true
+          fi
+          python -m backend.pipeline_guard
       - name: Publish target session to downstream steps
         if: steps.guard.outputs.mode != 'skip'
         run: echo "ICC_ASOF_DATE=${{ steps.guard.outputs.target_date }}" >> "$GITHUB_ENV"

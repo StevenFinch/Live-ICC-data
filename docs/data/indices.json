@@ -4,31 +4,31 @@
   "note": "Index-level ICC series aggregated from available index constituent snapshots.",
   "latest": [
     {
-      "date": "2026-08-14",
+      "date": "2026-12-14",
       "family": "dow30",
-      "daily_icc": 0.06903507055715197,
-      "ew_icc": 0.06929098414388539,
+      "daily_icc": 0.07281272281249815,
+      "ew_icc": 0.07314781930474698,
       "n_firms": 28,
-      "method": "ICC calculation",
-      "source_file": "data/202608/icc_live_dow30_2026_0814.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 84 NYSE sessions",
+      "source_file": "data/202612/icc_live_dow30_2026_1214.csv"
     },
     {
-      "date": "2026-07-08",
+      "date": "2026-12-14",
       "family": "ndx100",
-      "daily_icc": 0.07186301969825432,
-      "ew_icc": 0.07647096775870323,
-      "n_firms": 102,
-      "method": "ICC calculation",
-      "source_file": "data/202607/icc_live_ndx100_2026_0708.csv"
+      "daily_icc": 0.079087423052128,
+      "ew_icc": 0.08550406797224137,
+      "n_firms": 100,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 111 NYSE sessions",
+      "source_file": "data/202612/icc_live_ndx100_2026_1214.csv"
     },
     {
-      "date": "2026-06-30",
+      "date": "2026-12-14",
       "family": "rut1000",
-      "daily_icc": 0.07544389945020497,
-      "ew_icc": 0.08690743027866409,
-      "n_firms": 975,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_rut1000_2026_0630.csv"
+      "daily_icc": 0.07876765918036875,
+      "ew_icc": 0.09152781064248737,
+      "n_firms": 959,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 116 NYSE sessions",
+      "source_file": "data/202612/icc_live_rut1000_2026_1214.csv"
     },
     {
       "date": "2026-12-14",
@@ -70,93 +70,93 @@
   "monthly": [
     {
       "family": "dow30",
-      "month": "2026-08",
-      "month_end_date": "2026-08-14",
-      "daily_icc": 0.06903507055715197,
-      "ew_icc": 0.06929098414388539,
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.07281272281249815,
+      "ew_icc": 0.07314781930474698,
       "n_firms": 28,
-      "method": "ICC calculation",
-      "source_file": "data/202608/icc_live_dow30_2026_0814.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 84 NYSE sessions",
+      "source_file": "data/202612/icc_live_dow30_2026_1214.csv"
     },
     {
       "family": "dow30",
-      "month": "2026-07",
-      "month_end_date": "2026-07-31",
-      "daily_icc": 0.07059328636161699,
-      "ew_icc": 0.06661713878119968,
-      "n_firms": 21,
-      "method": "ICC calculation",
-      "source_file": "data/202607/icc_live_dow30_2026_0731.csv"
+      "month": "2026-11",
+      "month_end_date": "2026-11-30",
+      "daily_icc": 0.07057079850108036,
+      "ew_icc": 0.07106487085383624,
+      "n_firms": 28,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 74 NYSE sessions",
+      "source_file": "data/202611/icc_live_dow30_2026_1130.csv"
     },
     {
       "family": "dow30",
-      "month": "2026-06",
-      "month_end_date": "2026-06-30",
-      "daily_icc": 0.07080010914344628,
-      "ew_icc": 0.07365514092512289,
-      "n_firms": 30,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_dow30_2026_0630.csv"
+      "month": "2026-10",
+      "month_end_date": "2026-10-30",
+      "daily_icc": 0.07094604954921309,
+      "ew_icc": 0.06983696951730653,
+      "n_firms": 28,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 54 NYSE sessions",
+      "source_file": "data/202610/icc_live_dow30_2026_1030.csv"
     },
     {
       "family": "ndx100",
-      "month": "2026-07",
-      "month_end_date": "2026-07-08",
-      "daily_icc": 0.07186301969825432,
-      "ew_icc": 0.07647096775870323,
-      "n_firms": 102,
-      "method": "ICC calculation",
-      "source_file": "data/202607/icc_live_ndx100_2026_0708.csv"
-    },
-    {
-      "family": "ndx100",
-      "month": "2026-06",
-      "month_end_date": "2026-06-30",
-      "daily_icc": 0.07495491869948928,
-      "ew_icc": 0.07773457187223298,
-      "n_firms": 99,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_ndx100_2026_0630.csv"
-    },
-    {
-      "family": "ndx100",
-      "month": "2026-05",
-      "month_end_date": "2026-05-29",
-      "daily_icc": 0.07072287588167608,
-      "ew_icc": 0.07818975126549149,
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.079087423052128,
+      "ew_icc": 0.08550406797224137,
       "n_firms": 100,
-      "method": "ICC calculation",
-      "source_file": "data/202605/icc_live_ndx100_2026_0529.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 111 NYSE sessions",
+      "source_file": "data/202612/icc_live_ndx100_2026_1214.csv"
+    },
+    {
+      "family": "ndx100",
+      "month": "2026-11",
+      "month_end_date": "2026-11-30",
+      "daily_icc": 0.076469872612283,
+      "ew_icc": 0.08349972351917012,
+      "n_firms": 100,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 101 NYSE sessions",
+      "source_file": "data/202611/icc_live_ndx100_2026_1130.csv"
+    },
+    {
+      "family": "ndx100",
+      "month": "2026-10",
+      "month_end_date": "2026-10-30",
+      "daily_icc": 0.07687006640149115,
+      "ew_icc": 0.08152787231180066,
+      "n_firms": 100,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 81 NYSE sessions",
+      "source_file": "data/202610/icc_live_ndx100_2026_1030.csv"
     },
     {
       "family": "rut1000",
-      "month": "2026-06",
-      "month_end_date": "2026-06-30",
-      "daily_icc": 0.07544389945020497,
-      "ew_icc": 0.08690743027866409,
-      "n_firms": 975,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_rut1000_2026_0630.csv"
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.07876765918036875,
+      "ew_icc": 0.09152781064248737,
+      "n_firms": 959,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 116 NYSE sessions",
+      "source_file": "data/202612/icc_live_rut1000_2026_1214.csv"
     },
     {
       "family": "rut1000",
-      "month": "2026-05",
-      "month_end_date": "2026-05-29",
-      "daily_icc": 0.07293929980611813,
-      "ew_icc": 0.08716116729476345,
-      "n_firms": 970,
-      "method": "ICC calculation",
-      "source_file": "data/202605/icc_live_rut1000_2026_0529.csv"
+      "month": "2026-11",
+      "month_end_date": "2026-11-30",
+      "daily_icc": 0.07640048826730396,
+      "ew_icc": 0.0884661006849655,
+      "n_firms": 958,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 106 NYSE sessions",
+      "source_file": "data/202611/icc_live_rut1000_2026_1130.csv"
     },
     {
       "family": "rut1000",
-      "month": "2026-04",
-      "month_end_date": "2026-04-30",
-      "daily_icc": 0.07466449233534309,
-      "ew_icc": 0.08633050470319657,
-      "n_firms": 972,
-      "method": "ICC calculation",
-      "source_file": "data/202604/icc_live_rut1000_2026_0430.csv"
+      "month": "2026-10",
+      "month_end_date": "2026-10-30",
+      "daily_icc": 0.07648540945346756,
+      "ew_icc": 0.08789436955620175,
+      "n_firms": 959,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 86 NYSE sessions",
+      "source_file": "data/202610/icc_live_rut1000_2026_1030.csv"
     },
     {
       "family": "sp100",
@@ -290,59 +290,79 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 231,
+        "n_files": 247,
         "download_all_zip": "./data/downloads/families/indices/archive/indices_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 7,
+            "n_files": 10,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_12_all.zip",
             "days": [
               {
                 "date": "2026-12-14",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-14.csv"
               },
               {
                 "date": "2026-12-11",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-11.csv"
               },
               {
                 "date": "2026-12-10",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-10.csv"
               },
               {
                 "date": "2026-12-09",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-09.csv"
               },
               {
                 "date": "2026-12-08",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-08.csv"
               },
               {
                 "date": "2026-12-07",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-07.csv"
               },
               {
                 "date": "2026-12-04",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-04.csv"
+              },
+              {
+                "date": "2026-12-03",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-03.csv"
+              },
+              {
+                "date": "2026-12-02",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-02.csv"
+              },
+              {
+                "date": "2026-12-01",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-01.csv"
               }
             ]
           },
           {
             "month": "2026-11",
-            "n_files": 14,
+            "n_files": 21,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_11_all.zip",
             "days": [
               {
+                "date": "2026-11-30",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-30.csv"
+              },
+              {
                 "date": "2026-11-27",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-27.csv"
               },
               {
@@ -352,251 +372,301 @@
               },
               {
                 "date": "2026-11-25",
-                "n_rows": 2,
+                "n_rows": 5,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-25.csv"
               },
               {
+                "date": "2026-11-24",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-24.csv"
+              },
+              {
+                "date": "2026-11-23",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-23.csv"
+              },
+              {
                 "date": "2026-11-20",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-20.csv"
               },
               {
                 "date": "2026-11-19",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-19.csv"
               },
               {
                 "date": "2026-11-18",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-18.csv"
               },
               {
                 "date": "2026-11-17",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-17.csv"
               },
               {
+                "date": "2026-11-16",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-16.csv"
+              },
+              {
                 "date": "2026-11-13",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-13.csv"
               },
               {
                 "date": "2026-11-12",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-12.csv"
               },
               {
                 "date": "2026-11-11",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-11.csv"
               },
               {
                 "date": "2026-11-10",
-                "n_rows": 2,
+                "n_rows": 5,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-10.csv"
               },
               {
+                "date": "2026-11-09",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-09.csv"
+              },
+              {
+                "date": "2026-11-06",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-06.csv"
+              },
+              {
+                "date": "2026-11-05",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-05.csv"
+              },
+              {
                 "date": "2026-11-04",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-04.csv"
               },
               {
                 "date": "2026-11-03",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-03.csv"
               },
               {
                 "date": "2026-11-02",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/11/indices_2026-11-02.csv"
               }
             ]
           },
           {
             "month": "2026-10",
-            "n_files": 20,
+            "n_files": 22,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_10_all.zip",
             "days": [
               {
                 "date": "2026-10-30",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-30.csv"
               },
               {
                 "date": "2026-10-29",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-29.csv"
               },
               {
                 "date": "2026-10-28",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-28.csv"
               },
               {
                 "date": "2026-10-27",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-27.csv"
               },
               {
                 "date": "2026-10-26",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-26.csv"
               },
               {
                 "date": "2026-10-23",
-                "n_rows": 2,
+                "n_rows": 5,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-23.csv"
               },
               {
+                "date": "2026-10-22",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-22.csv"
+              },
+              {
                 "date": "2026-10-21",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-21.csv"
               },
               {
                 "date": "2026-10-20",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-20.csv"
               },
               {
                 "date": "2026-10-19",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-19.csv"
               },
               {
+                "date": "2026-10-16",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-16.csv"
+              },
+              {
                 "date": "2026-10-15",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-15.csv"
               },
               {
                 "date": "2026-10-14",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-14.csv"
               },
               {
                 "date": "2026-10-13",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-13.csv"
               },
               {
                 "date": "2026-10-12",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-12.csv"
               },
               {
                 "date": "2026-10-09",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-09.csv"
               },
               {
                 "date": "2026-10-08",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-08.csv"
               },
               {
                 "date": "2026-10-07",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-07.csv"
               },
               {
                 "date": "2026-10-06",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-06.csv"
               },
               {
                 "date": "2026-10-05",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-05.csv"
               },
               {
                 "date": "2026-10-02",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-02.csv"
               },
               {
                 "date": "2026-10-01",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/10/indices_2026-10-01.csv"
               }
             ]
           },
           {
             "month": "2026-09",
-            "n_files": 20,
+            "n_files": 22,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_09_all.zip",
             "days": [
               {
                 "date": "2026-09-30",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-30.csv"
               },
               {
                 "date": "2026-09-29",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-29.csv"
               },
               {
+                "date": "2026-09-28",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-28.csv"
+              },
+              {
+                "date": "2026-09-25",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-25.csv"
+              },
+              {
                 "date": "2026-09-24",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-24.csv"
               },
               {
                 "date": "2026-09-23",
-                "n_rows": 2,
+                "n_rows": 5,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-23.csv"
               },
               {
                 "date": "2026-09-22",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-22.csv"
               },
               {
                 "date": "2026-09-21",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-21.csv"
               },
               {
                 "date": "2026-09-18",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-18.csv"
               },
               {
                 "date": "2026-09-17",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-17.csv"
               },
               {
                 "date": "2026-09-16",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-16.csv"
               },
               {
                 "date": "2026-09-15",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-15.csv"
               },
               {
                 "date": "2026-09-14",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-14.csv"
               },
               {
                 "date": "2026-09-11",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-11.csv"
               },
               {
                 "date": "2026-09-10",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-10.csv"
               },
               {
                 "date": "2026-09-09",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-09.csv"
               },
               {
                 "date": "2026-09-08",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-08.csv"
               },
               {
@@ -606,124 +676,134 @@
               },
               {
                 "date": "2026-09-04",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-04.csv"
               },
               {
                 "date": "2026-09-03",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-03.csv"
               },
               {
                 "date": "2026-09-02",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-02.csv"
               },
               {
                 "date": "2026-09-01",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/09/indices_2026-09-01.csv"
               }
             ]
           },
           {
             "month": "2026-08",
-            "n_files": 19,
+            "n_files": 21,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_08_all.zip",
             "days": [
               {
                 "date": "2026-08-31",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-31.csv"
               },
               {
+                "date": "2026-08-28",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-28.csv"
+              },
+              {
+                "date": "2026-08-27",
+                "n_rows": 3,
+                "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-27.csv"
+              },
+              {
                 "date": "2026-08-26",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-26.csv"
               },
               {
                 "date": "2026-08-25",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-25.csv"
               },
               {
                 "date": "2026-08-24",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-24.csv"
               },
               {
                 "date": "2026-08-21",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-21.csv"
               },
               {
                 "date": "2026-08-20",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-20.csv"
               },
               {
                 "date": "2026-08-19",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-19.csv"
               },
               {
                 "date": "2026-08-18",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-18.csv"
               },
               {
                 "date": "2026-08-17",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-17.csv"
               },
               {
                 "date": "2026-08-14",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-14.csv"
               },
               {
                 "date": "2026-08-13",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-13.csv"
               },
               {
                 "date": "2026-08-12",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-12.csv"
               },
               {
                 "date": "2026-08-11",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-11.csv"
               },
               {
                 "date": "2026-08-10",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-10.csv"
               },
               {
                 "date": "2026-08-07",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-07.csv"
               },
               {
                 "date": "2026-08-06",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-06.csv"
               },
               {
                 "date": "2026-08-05",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-05.csv"
               },
               {
                 "date": "2026-08-04",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-04.csv"
               },
               {
                 "date": "2026-08-03",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/08/indices_2026-08-03.csv"
               }
             ]
@@ -735,102 +815,102 @@
             "days": [
               {
                 "date": "2026-07-31",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-31.csv"
               },
               {
                 "date": "2026-07-30",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-30.csv"
               },
               {
                 "date": "2026-07-29",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-29.csv"
               },
               {
                 "date": "2026-07-28",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-28.csv"
               },
               {
                 "date": "2026-07-27",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-27.csv"
               },
               {
                 "date": "2026-07-24",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-24.csv"
               },
               {
                 "date": "2026-07-23",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-23.csv"
               },
               {
                 "date": "2026-07-22",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-22.csv"
               },
               {
                 "date": "2026-07-21",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-21.csv"
               },
               {
                 "date": "2026-07-20",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-20.csv"
               },
               {
                 "date": "2026-07-17",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-17.csv"
               },
               {
                 "date": "2026-07-16",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-16.csv"
               },
               {
                 "date": "2026-07-15",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-15.csv"
               },
               {
                 "date": "2026-07-14",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-14.csv"
               },
               {
                 "date": "2026-07-13",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-13.csv"
               },
               {
                 "date": "2026-07-10",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-10.csv"
               },
               {
                 "date": "2026-07-09",
-                "n_rows": 5,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-09.csv"
               },
               {
                 "date": "2026-07-08",
-                "n_rows": 6,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-08.csv"
               },
               {
                 "date": "2026-07-07",
-                "n_rows": 6,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-07.csv"
               },
               {
                 "date": "2026-07-06",
-                "n_rows": 6,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-06.csv"
               },
               {
@@ -840,12 +920,12 @@
               },
               {
                 "date": "2026-07-02",
-                "n_rows": 6,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-02.csv"
               },
               {
                 "date": "2026-07-01",
-                "n_rows": 6,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/07/indices_2026-07-01.csv"
               }
             ]

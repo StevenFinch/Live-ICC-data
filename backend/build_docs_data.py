@@ -81,7 +81,16 @@ def snapshot_method(snap: Snapshot) -> str:
         .unique()
     )
     seed_label = seed_dates[0] if len(seed_dates) == 1 else "multiple seed dates"
-    return f"YFinance historical-close backcast; frozen fundamentals as of {seed_label}"
+    seed_ages = pd.to_numeric(
+        df.get("seed_age_sessions", pd.Series(dtype=float)),
+        errors="coerce",
+    ).dropna()
+    age_label = (
+        f"; seed age {int(seed_ages.max())} NYSE sessions"
+        if not seed_ages.empty
+        else ""
+    )
+    return f"YFinance historical-close backcast; frozen fundamentals as of {seed_label}{age_label}"
 
 
 def ensure_dirs() -> None:
@@ -198,6 +207,133 @@ def load_snapshot(path: Path, *, expected_date: str | None = None) -> pd.DataFra
     return df.reset_index(drop=True)
 
 
+
+def validate_yfinance_backcast(
+    df: pd.DataFrame,
+    path: Path,
+    universe: str,
+    actual_date: str,
+    legacy_record: dict[str, Any] | None = None,
+) -> bool:
+    """Validate new backcasts, or verify previously published legacy backcasts by hash."""
+    if "data_status" not in df.columns:
+        return False
+    status = df["data_status"].fillna("").astype(str).str.strip()
+    tagged = status.eq("reconstructed_backcast")
+    if not tagged.any():
+        return False
+    if not tagged.all():
+        raise ValueError(f"Mixed source status in reconstructed backcast: {path}")
+
+    required = {
+        "reconstruction_type",
+        "price_source",
+        "fundamentals_asof",
+        "membership_asof",
+        "source_snapshot",
+        "source_icc_method",
+        "reconstruction_note",
+    }
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Backcast is missing provenance columns {sorted(missing)}: {path}")
+
+    for column, expected in {
+        "reconstruction_type": "historical_price_plus_frozen_seed_fundamentals",
+        "price_source": "yfinance:daily_close",
+    }.items():
+        values = set(df[column].fillna("").astype(str).str.strip())
+        if values != {expected}:
+            raise ValueError(f"Unexpected {column} in backcast {path}: {sorted(values)}")
+
+    def one_value(column: str) -> str:
+        values = {
+            value
+            for value in df[column].dropna().astype(str).str.strip().unique()
+            if value
+        }
+        if len(values) != 1:
+            raise ValueError(f"Expected one {column} value in backcast {path}, got {sorted(values)}")
+        return next(iter(values))
+
+    seed_date = one_value("fundamentals_asof")
+    membership_date = one_value("membership_asof")
+    if (
+        not re.fullmatch(r"\d{4}-\d{2}-\d{2}", seed_date)
+        or membership_date != seed_date
+        or seed_date >= actual_date
+    ):
+        raise ValueError(f"Invalid frozen seed dates in backcast {path}")
+
+    relative = path.relative_to(REPO).as_posix()
+    age_value = None
+    if "seed_age_sessions" in df.columns:
+        ages = pd.to_numeric(df["seed_age_sessions"], errors="coerce")
+        if ages.isna().any() or (ages < 1).any() or ages.nunique() != 1:
+            raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
+        age_value = int(ages.iloc[0])
+    else:
+        # Older already-published backcasts from the first recovery pass did not
+        # carry seed_age_sessions in their CSV. Trust them only if the previous
+        # source manifest pins this exact file and its SHA-256.
+        if not legacy_record:
+            raise ValueError(f"Legacy backcast has no seed_age_sessions or published manifest record: {path}")
+        if (
+            legacy_record.get("data_status") != "reconstructed_backcast"
+            or legacy_record.get("source_file") != relative
+            or str(legacy_record.get("universe") or "").lower() != universe
+            or legacy_record.get("date") != actual_date
+            or legacy_record.get("fundamentals_asof") != seed_date
+            or legacy_record.get("membership_asof") != membership_date
+            or legacy_record.get("seed_age_sessions") not in (None, "")
+        ):
+            raise ValueError(f"Legacy source manifest metadata does not match backcast: {path}")
+        expected_sha = str(legacy_record.get("sha256") or "")
+        actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not expected_sha or actual_sha != expected_sha:
+            raise ValueError(f"Legacy backcast SHA-256 does not match published source manifest: {path}")
+
+    if legacy_record:
+        if (
+            legacy_record.get("data_status") != "reconstructed_backcast"
+            or legacy_record.get("source_file") != relative
+            or str(legacy_record.get("universe") or "").lower() != universe
+            or legacy_record.get("date") != actual_date
+        ):
+            raise ValueError(f"Published backcast identity changed: {path}")
+        expected_sha = str(legacy_record.get("sha256") or "")
+        actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not expected_sha or actual_sha != expected_sha:
+            raise ValueError(f"Published backcast SHA-256 changed: {path}")
+        if age_value is not None and legacy_record.get("seed_age_sessions") not in (None, "", age_value):
+            raise ValueError(f"Published backcast seed age changed: {path}")
+
+    source_snapshot = one_value("source_snapshot")
+    seed_path = (REPO / source_snapshot).resolve()
+    data_root = DATA_DIR.resolve()
+    if not seed_path.is_relative_to(data_root) or seed_path == path.resolve():
+        raise ValueError(f"Backcast seed path is outside the raw data archive: {path}")
+    seed_meta = parse_snapshot_path(seed_path)
+    if (
+        not seed_path.is_file()
+        or seed_meta is None
+        or seed_meta["universe"] != universe
+        or seed_meta["date"] != seed_date
+    ):
+        raise ValueError(f"Backcast seed snapshot is missing or mismatched: {source_snapshot}")
+
+    for column in ("source_icc_method", "reconstruction_note"):
+        if df[column].fillna("").astype(str).str.strip().eq("").any():
+            raise ValueError(f"Backcast has empty {column} values: {path}")
+
+    minimum_rows = max(1, int(np.ceil(MIN_ROWS.get(universe, 1) * 0.80)))
+    if len(df) < minimum_rows:
+        raise ValueError(
+            f"Backcast has {len(df)} rows; requires at least {minimum_rows} for {universe}: {path}"
+        )
+    return True
+
+
 def discover_snapshots() -> list[Snapshot]:
     """Freeze published source choices, and strictly validate new daily snapshots."""
     manifest_path = REPO / "config" / "legacy_snapshot_manifest.json"
@@ -205,6 +341,15 @@ def discover_snapshots() -> list[Snapshot]:
     frozen = {item["path"]: item for item in legacy.get("snapshots", [])}
     cutoff = legacy.get("cutoff_date", "")
     target = os.environ.get("ICC_ASOF_DATE")
+    previous_manifest_path = REPO / "docs" / "data" / "source_manifest.json"
+    previous_backcasts: dict[str, dict[str, Any]] = {}
+    if previous_manifest_path.is_file():
+        previous_manifest = json.loads(previous_manifest_path.read_text(encoding="utf-8"))
+        previous_backcasts = {
+            str(item["source_file"]): item
+            for item in previous_manifest.get("raw", [])
+            if item.get("data_status") == "reconstructed_backcast" and item.get("source_file")
+        }
     candidates: list[tuple[tuple[str, str, int, str], Snapshot]] = []
     seen = set()
     for path in DATA_DIR.glob("*/*.csv"):
@@ -216,10 +361,6 @@ def discover_snapshots() -> list[Snapshot]:
         actual_date = entry["date"] if entry else meta["date"]
         if target and actual_date > target:
             continue
-        if not entry and cutoff and actual_date <= cutoff:
-            # Preserve exactly the choices previously published, not alternate
-            # revisions of historic observations.
-            continue
         if entry:
             blob = path.read_bytes()
             digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
@@ -227,22 +368,34 @@ def discover_snapshots() -> list[Snapshot]:
                 raise ValueError(f"Published historical source changed: {relative}")
             if meta["date"] != actual_date:
                 print(f"[legacy] filename date {meta['date']} differs from published row date {actual_date}: {relative}")
+        backcast_candidate = False
         try:
             df = load_snapshot(path, expected_date=actual_date)
+            backcast_candidate = (
+                "data_status" in df.columns
+                and df["data_status"].fillna("").astype(str).str.strip().eq("reconstructed_backcast").any()
+            )
+            is_backcast = validate_yfinance_backcast(
+                df, path, meta["universe"], actual_date, previous_backcasts.get(relative)
+            )
+            if not entry and cutoff and actual_date <= cutoff and not is_backcast:
+                # Keep the legacy freeze for unverified historical revisions,
+                # but allow explicitly audited yfinance backcasts.
+                continue
             if entry and len(df) != entry["n_firms"]:
                 raise ValueError(f"Published historical firm count changed for {relative}")
             if not entry and meta["date"] == target and meta["universe"] in MIN_ROWS:
                 df = validate_raw(df, actual_date, min_rows=MIN_ROWS[meta["universe"]])
         except Exception as exc:
-            if entry:
-                raise RuntimeError(f"Unable to reproduce frozen historical source {relative}") from exc
+            if entry or backcast_candidate:
+                raise RuntimeError(f"Unable to reproduce frozen or reconstructed historical source {relative}") from exc
             print(f"[build_docs_data] skip invalid raw snapshot {path}: {type(exc).__name__}: {exc}")
             continue
         seen.add(relative)
         core_columns = ["ticker", "date", "mktcap", "ICC", "bm", "sector"]
         audit_columns = [
             "icc_method", "data_status", "reconstruction_type", "price_source",
-            "fundamentals_asof", "membership_asof", "source_snapshot",
+            "fundamentals_asof", "membership_asof", "seed_age_sessions", "source_snapshot",
             "source_icc_method", "g2_defaulted", "reconstruction_note",
         ]
         keep_columns = [column for column in core_columns + audit_columns if column in df.columns]
@@ -574,6 +727,12 @@ def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
                 if "membership_asof" in snap.df.columns and snap.df["membership_asof"].notna().any()
                 else ""
             ),
+            "seed_age_sessions": (
+                int(pd.to_numeric(snap.df["seed_age_sessions"], errors="coerce").dropna().max())
+                if "seed_age_sessions" in snap.df.columns
+                and pd.to_numeric(snap.df["seed_age_sessions"], errors="coerce").notna().any()
+                else None
+            ),
         })
     return records
 
@@ -619,6 +778,57 @@ def write_family_json(family: str, latest: pd.DataFrame, daily: pd.DataFrame, mo
     write_json(DOCS_DATA / f"{family}.json", {"family": family, "label": FAMILY_LABELS[family], "note": FAMILY_NOTES[family], "latest": latest.to_dict(orient="records"), "monthly": display_monthly.to_dict(orient="records"), "downloads": downloads})
 
 
+def write_legacy_compatibility_files(
+    docs_data: Path,
+    asof_date: str,
+    market: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
+    indices: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
+    family_catalog: dict[str, dict[str, Any]],
+    raw_records: list[dict[str, Any]],
+) -> None:
+    """Keep legacy JSON consumers in sync with the canonical family datasets."""
+    def frame_records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+        return drop_duplicate_columns(frame).to_dict(orient="records")
+
+    def legacy_downloads(family: str) -> dict[str, Any]:
+        item = family_catalog[family]
+        return {
+            "latest": item["latest_csv"],
+            "daily": item["daily_history_csv"],
+            "monthly": item["monthly_history_csv"],
+            "zip": item["all_zip"],
+        }
+
+    market_latest, market_daily, market_monthly = market
+    index_latest, index_daily, index_monthly = indices
+    write_json(docs_data / "market_icc.json", {
+        "latest": frame_records(market_latest),
+        "daily": frame_records(market_daily),
+        "monthly": frame_records(market_monthly),
+        "downloads": legacy_downloads("marketwide"),
+    })
+    write_json(docs_data / "index_icc.json", {
+        "latest": frame_records(index_latest),
+        "daily": frame_records(index_daily),
+        "monthly": frame_records(index_monthly),
+        "downloads": legacy_downloads("indices"),
+    })
+
+    legacy_rows = [{
+        "date": record["date"],
+        "yyyymm": f'{record["year"]}{record["month"]}',
+        "universe": record["universe"],
+        "n_firms": record["n_firms"],
+        "source_file": record["source_file"],
+        "download_path": record["csv"],
+    } for record in raw_records]
+    legacy_rows.sort(key=lambda row: (row["date"], row["universe"], row["source_file"]))
+    write_json(docs_data / "all_snapshot_files.json", {
+        "asof_date": asof_date,
+        "rows": legacy_rows,
+    })
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", default="usall")
@@ -656,6 +866,14 @@ def main() -> None:
         family_catalog[family] = downloads
         write_family_json(family, latest, daily, monthly, downloads)
     raw_records = copy_raw_snapshots(snapshots)
+    write_legacy_compatibility_files(
+        DOCS_DATA,
+        latest_usall.date,
+        (latest_mkt, daily_mkt, monthly_mkt),
+        (latest_idx, daily_idx, monthly_idx),
+        family_catalog,
+        raw_records,
+    )
     raw_tree = build_raw_tree(raw_records)
     write_json(DOCS_DATA / "downloads_catalog.json", {"families": family_catalog, "raw_snapshots": raw_tree})
     derived_manifest = [{"source_file": p.relative_to(REPO).as_posix(), "sha256": file_sha256(p)} for p in sorted((DATA_DIR / "derived").glob("*/*/*.csv"))]

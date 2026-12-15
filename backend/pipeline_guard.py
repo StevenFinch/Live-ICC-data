@@ -15,7 +15,7 @@ def decide(data: Path, now: datetime, *, manual: bool, rebuild_only: bool) -> tu
     today = now.astimezone(EASTERN).date().isoformat()
     if today == target and not rebuild_only:
         return "collect", target, "completed current session"
-    if manual:
+    if manual or rebuild_only:
         candidates = {
             meta["date"] for p in data.glob("*/*.csv")
             if (meta := raw_meta(p)) and meta["universe"] == "usall" and meta["date"] <= target

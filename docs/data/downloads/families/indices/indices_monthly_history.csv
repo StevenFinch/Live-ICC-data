@@ -3,14 +3,29 @@ dow30,2026-04,2026-04-30,0.07318674459598218,0.0751763012063784,30,ICC calculati
 dow30,2026-05,2026-05-29,0.07409843593102083,0.07272696309510454,30,ICC calculation,data/202605/icc_live_dow30_2026_0529.csv
 dow30,2026-06,2026-06-30,0.07080010914344628,0.07365514092512289,30,ICC calculation,data/202606/icc_live_dow30_2026_0630.csv
 dow30,2026-07,2026-07-31,0.07059328636161699,0.06661713878119968,21,ICC calculation,data/202607/icc_live_dow30_2026_0731.csv
-dow30,2026-08,2026-08-14,0.06903507055715197,0.06929098414388539,28,ICC calculation,data/202608/icc_live_dow30_2026_0814.csv
+dow30,2026-08,2026-08-31,0.0711138150110274,0.06986477438984484,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 11 NYSE sessions,data/202608/icc_live_dow30_2026_0831.csv
+dow30,2026-09,2026-09-30,0.07120895547365073,0.07174263718894047,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 32 NYSE sessions,data/202609/icc_live_dow30_2026_0930.csv
+dow30,2026-10,2026-10-30,0.07094604954921309,0.06983696951730653,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 54 NYSE sessions,data/202610/icc_live_dow30_2026_1030.csv
+dow30,2026-11,2026-11-30,0.07057079850108036,0.07106487085383624,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 74 NYSE sessions,data/202611/icc_live_dow30_2026_1130.csv
+dow30,2026-12,2026-12-14,0.07281272281249815,0.07314781930474698,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 84 NYSE sessions,data/202612/icc_live_dow30_2026_1214.csv
 ndx100,2026-04,2026-04-30,0.07385379242986871,0.07976784833090259,100,ICC calculation,data/202604/icc_live_ndx100_2026_0430.csv
 ndx100,2026-05,2026-05-29,0.07072287588167608,0.07818975126549149,100,ICC calculation,data/202605/icc_live_ndx100_2026_0529.csv
 ndx100,2026-06,2026-06-30,0.07495491869948928,0.07773457187223298,99,ICC calculation,data/202606/icc_live_ndx100_2026_0630.csv
-ndx100,2026-07,2026-07-08,0.07186301969825432,0.07647096775870323,102,ICC calculation,data/202607/icc_live_ndx100_2026_0708.csv
+ndx100,2026-07,2026-07-31,0.07784775545781072,0.08042213567460027,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 17 NYSE sessions,data/202607/icc_live_ndx100_2026_0731.csv
+ndx100,2026-08,2026-08-31,0.07634692933701064,0.0790860220546129,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 38 NYSE sessions,data/202608/icc_live_ndx100_2026_0831.csv
+ndx100,2026-09,2026-09-30,0.07520366269409196,0.08053348588032312,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 59 NYSE sessions,data/202609/icc_live_ndx100_2026_0930.csv
+ndx100,2026-10,2026-10-30,0.07687006640149115,0.08152787231180066,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 81 NYSE sessions,data/202610/icc_live_ndx100_2026_1030.csv
+ndx100,2026-11,2026-11-30,0.076469872612283,0.08349972351917012,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 101 NYSE sessions,data/202611/icc_live_ndx100_2026_1130.csv
+ndx100,2026-12,2026-12-14,0.079087423052128,0.08550406797224137,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 111 NYSE sessions,data/202612/icc_live_ndx100_2026_1214.csv
 rut1000,2026-04,2026-04-30,0.07466449233534309,0.08633050470319657,972,ICC calculation,data/202604/icc_live_rut1000_2026_0430.csv
 rut1000,2026-05,2026-05-29,0.07293929980611813,0.08716116729476345,970,ICC calculation,data/202605/icc_live_rut1000_2026_0529.csv
 rut1000,2026-06,2026-06-30,0.07544389945020497,0.08690743027866409,975,ICC calculation,data/202606/icc_live_rut1000_2026_0630.csv
+rut1000,2026-07,2026-07-31,0.07751993729816374,0.08694332049570856,960,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 22 NYSE sessions,data/202607/icc_live_rut1000_2026_0731.csv
+rut1000,2026-08,2026-08-31,0.0766384602671743,0.0861186426997669,959,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 43 NYSE sessions,data/202608/icc_live_rut1000_2026_0831.csv
+rut1000,2026-09,2026-09-30,0.07734467160378558,0.09051929859652448,959,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 64 NYSE sessions,data/202609/icc_live_rut1000_2026_0930.csv
+rut1000,2026-10,2026-10-30,0.07648540945346756,0.08789436955620175,959,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 86 NYSE sessions,data/202610/icc_live_rut1000_2026_1030.csv
+rut1000,2026-11,2026-11-30,0.07640048826730396,0.0884661006849655,958,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 106 NYSE sessions,data/202611/icc_live_rut1000_2026_1130.csv
+rut1000,2026-12,2026-12-14,0.07876765918036875,0.09152781064248737,959,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 116 NYSE sessions,data/202612/icc_live_rut1000_2026_1214.csv
 sp100,2026-04,2026-04-30,0.07332523276713777,0.07899553017036358,101,ICC calculation,data/202604/icc_live_sp100_2026_0430.csv
 sp100,2026-05,2026-05-29,0.07097984695772208,0.07895084294928244,101,ICC calculation,data/202605/icc_live_sp100_2026_0529.csv
 sp100,2026-06,2026-06-30,0.07507667087264797,0.0815099344290567,101,ICC calculation,data/202606/icc_live_sp100_2026_0630.csv
