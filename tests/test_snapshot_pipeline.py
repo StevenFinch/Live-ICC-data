@@ -93,6 +93,47 @@ class OverviewBuilderTests(unittest.TestCase):
             self.assertIn("series", rows[label]["metric_label"].lower())
 
 
+class TrendPayloadTests(unittest.TestCase):
+    def test_marketwide_trend_keeps_each_aggregate_series_and_all_dates(self):
+        daily = pd.DataFrame([
+            {"date": "2026-12-11", "family": "all_market", "daily_icc": 0.08, "method": "ICC calculation"},
+            {"date": "2026-12-11", "family": "sp500", "daily_icc": 0.075, "method": "ICC calculation"},
+            {"date": "2026-12-14", "family": "all_market", "daily_icc": 0.082, "method": "Historical backcast"},
+            {"date": "2026-12-14", "family": "sp500", "daily_icc": 0.077, "method": "Historical backcast"},
+        ])
+        payload = build.build_trend_payload("marketwide", daily)
+        self.assertEqual(payload["series"], ["all_market", "sp500"])
+        self.assertEqual(payload["observation_count"], 4)
+        self.assertEqual(payload["date_start"], "2026-12-11")
+        self.assertEqual(payload["date_end"], "2026-12-14")
+        self.assertEqual(payload["rows"][-1][3], "Historical backcast")
+        self.assertEqual(payload["rows"][-1][4], "ICC")
+
+    def test_value_trend_keeps_value_growth_and_spread_distinct(self):
+        daily = pd.DataFrame([
+            {"date": "2026-12-11", "value_icc": 0.12, "growth_icc": 0.09, "ivp": 0.03, "method": "ICC calculation"},
+            {"date": "2026-12-14", "value_icc": 0.13, "growth_icc": 0.10, "ivp": 0.03, "method": "Historical backcast"},
+        ])
+        payload = build.build_trend_payload("value", daily)
+        self.assertEqual(payload["series"], ["Growth ICC", "IVP", "Value ICC"])
+        self.assertEqual(payload["observation_count"], 6)
+        ivp_rows = [row for row in payload["rows"] if row[1] == "IVP"]
+        self.assertEqual([row[4] for row in ivp_rows], ["IVP", "IVP"])
+        self.assertAlmostEqual(ivp_rows[-1][2], 0.03)
+
+    def test_component_trend_uses_actual_sector_and_omits_missing_values(self):
+        daily = pd.DataFrame([
+            {"date": "2026-12-11", "group": "Energy", "daily_icc": 0.08, "method": "ICC calculation"},
+            {"date": "2026-12-11", "group": "Technology", "daily_icc": None, "method": "Unavailable"},
+            {"date": "2026-12-14", "group": "Energy", "daily_icc": 0.09, "method": "Historical backcast"},
+            {"date": "2026-12-14", "group": "Technology", "daily_icc": 0.11, "method": "ICC calculation"},
+        ])
+        payload = build.build_trend_payload("industry", daily)
+        self.assertEqual(payload["series"], ["Energy", "Technology"])
+        self.assertEqual(payload["observation_count"], 3)
+        self.assertEqual([row[1] for row in payload["rows"]], ["Energy", "Technology", "Energy"])
+
+
 class StoreTests(unittest.TestCase):
     def test_invalid_rows_and_mixed_dates_rejected(self):
         df = frame()
