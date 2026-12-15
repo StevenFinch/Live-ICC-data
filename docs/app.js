@@ -564,8 +564,13 @@ function renderTrendChart(trend, family) {
     }
 
     const selectedNames = series.filter(name => selected.has(name));
+    const filteredBySeries = new Map();
+    filteredRows.forEach(row => {
+      if (!filteredBySeries.has(row.series)) filteredBySeries.set(row.series, []);
+      filteredBySeries.get(row.series).push(row);
+    });
     const paths = selectedNames.map(name => {
-      const points = filteredRows.filter(row => row.series === name).sort((a, b) => a.time - b.time);
+      const points = filteredBySeries.get(name) || [];
       if (!points.length) return "";
       const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
       const path = points.map((point, index) =>
@@ -611,7 +616,7 @@ function renderTrendChart(trend, family) {
       crosshair.setAttribute("visibility", "visible");
       const date = new Date(nearestTime).toISOString().slice(0, 10);
       const tooltipRows = selectedNames.map(name => {
-        const points = filteredRows.filter(row => row.series === name);
+        const points = filteredBySeries.get(name) || [];
         if (!points.length) return "";
         let nearest = points[0];
         for (const point of points) {
@@ -619,11 +624,11 @@ function renderTrendChart(trend, family) {
         }
         const color = TREND_COLORS[series.indexOf(name) % TREND_COLORS.length];
         return '<div class="tooltip-row"><i style="--series-color:' + color +
-          '"></i><span>' + escapeHTML(trendDisplayName(name)) + '</span><strong>' +
-          fmtPct(nearest.value) + '</strong></div>';
+          '"></i><span>' + escapeHTML(trendDisplayName(name)) + '</span><small>' +
+          escapeHTML(nearest.date) + '</small><strong>' + fmtPct(nearest.value) + '</strong></div>';
       }).join("");
       const methods = selectedNames.map(name => {
-        const points = filteredRows.filter(row => row.series === name);
+        const points = filteredBySeries.get(name) || [];
         if (!points.length) return null;
         let nearest = points[0];
         for (const point of points) {
