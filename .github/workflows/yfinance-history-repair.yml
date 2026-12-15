@@ -73,6 +73,11 @@ jobs:
           python -m backend.validate_public_site
           git diff --exit-code -- data
 
+      - name: Restore temporary archive regression outputs
+        run: |
+          git restore --worktree --source=HEAD -- docs
+          git clean -fd -- docs
+
       - name: Reconstruct recent missing sessions using yfinance
         id: repair
         env:
