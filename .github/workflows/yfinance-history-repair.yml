@@ -91,6 +91,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
           ICC_ASOF_DATE: ${{ steps.repair.outputs.end_date }}
           ICC_SOURCE_COMMIT: ${{ steps.archive.outputs.source_commit }}
+          ICC_ALLOW_STALE_DERIVED: "true"
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python -m backend.build_docs_data --universe usall
