@@ -34,6 +34,21 @@ function fmtText(value) {
   return String(value);
 }
 
+function escapeHTML(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHref(value) {
+  const url = fmtText(value).trim();
+  if (!url || /[\u0000-\u001f]/.test(url)) return "";
+  return /^(https?:\/\/|\.\.?\/|\/|#)/i.test(url) ? url : "";
+}
+
 const COUNTRY_ALIASES = {
   "uk": "United Kingdom",
   "u.k.": "United Kingdom",
@@ -120,118 +135,150 @@ function table(id, rows, columns) {
   const el = $(id);
   if (!el) return;
   if (!rows || rows.length === 0) {
-    el.innerHTML = `<div class="empty">No data available.</div>`;
+    el.innerHTML = '<div class="empty">No data available.</div>';
     return;
   }
-  const head = `<thead><tr>${columns.map(c => `<th>${c.label}</th>`).join("")}</tr></thead>`;
-  const body = rows.map(row => `<tr>${columns.map(c => {
+  const head = '<thead><tr>' + columns.map(c => '<th>' + escapeHTML(c.label) + '</th>').join("") + '</tr></thead>';
+  const body = rows.map(row => '<tr>' + columns.map(c => {
     const raw = row[c.key];
     const value = c.format ? c.format(raw, row) : fmtText(raw);
-    return `<td>${value}</td>`;
-  }).join("")}</tr>`).join("");
-  el.innerHTML = `<table>${head}<tbody>${body}</tbody></table>`;
+    return '<td>' + (c.html ? String(value) : escapeHTML(value)) + '</td>';
+  }).join("") + '</tr>').join("");
+  el.innerHTML = '<div class="table-scroll"><table>' + head + '<tbody>' + body + '</tbody></table></div>';
 }
 
 function methodBadge(method) {
-  const m = fmtText(method);
-  if (!m) return "";
-  const lower = m.toLowerCase();
-  const cls = lower.includes("yfinance")
-    ? "badge estimate"
-    : m.includes("P/E")
-      ? "badge estimate"
-      : m.includes("Partial")
-        ? "badge partial"
-        : m.includes("Unavailable")
-          ? "badge unavailable"
-          : "badge icc";
-  return `<span class="${cls}">${m}</span>`;
+  const full = fmtText(method).trim();
+  if (!full) return "";
+  const lower = full.toLowerCase();
+  let cls = "neutral";
+  let label = full;
+  if (lower.includes("yfinance") && lower.includes("backcast")) {
+    cls = "backcast";
+    label = "Historical backcast";
+  } else if (lower.includes("p/e") || lower.includes("pe estimate")) {
+    cls = "estimate";
+    label = "P/E estimate";
+  } else if (lower.includes("partial")) {
+    cls = "partial";
+    label = "Partial ADR estimate";
+  } else if (lower.includes("unavailable")) {
+    cls = "unavailable";
+    label = "Unavailable";
+  } else if (lower.includes("per-series methodology")) {
+    cls = "neutral";
+    label = "Per-series methods";
+  } else if (lower.includes("adr top-10")) {
+    cls = "icc";
+    label = "ADR Top-10 ICC";
+  } else if (lower.includes("icc calculation")) {
+    cls = "icc";
+    label = "ICC calculation";
+  }
+  return '<span class="badge ' + cls + '" title="' + escapeHTML(full) + '">' + escapeHTML(label) + '</span>';
 }
 
 function downloadCards(id, downloads) {
   const el = $(id);
   if (!el) return;
   if (!downloads) {
-    el.innerHTML = `<div class="empty">No downloads available.</div>`;
+    el.innerHTML = '<div class="empty">No downloads available.</div>';
     return;
   }
   const cards = [
-    ["Latest", downloads.latest_csv, "Latest observation CSV"],
-    ["Daily history", downloads.daily_history_csv, "All daily observations"],
-    ["Monthly history", downloads.monthly_history_csv, "Month-end observations"],
-    ["All standard files", downloads.all_zip, "ZIP: latest + daily + monthly"],
+    ["Latest", downloads.latest_csv, "Latest observation CSV", true],
+    ["Daily history", downloads.daily_history_csv, "All daily observations", false],
+    ["Monthly history", downloads.monthly_history_csv, "Month-end observations", false],
+    ["All standard files", downloads.all_zip, "ZIP: latest + daily + monthly", false]
   ];
-  el.innerHTML = `<div class="download-grid">${cards.map(([title, url, desc]) => {
+  const html = cards.map(item => {
+    const url = safeHref(item[1]);
     if (!url) return "";
-    return `<a class="download-card" href="${url}"><strong>${title}</strong><span>${desc}</span></a>`;
-  }).join("")}</div>`;
+    return '<a class="download-card' + (item[3] ? ' primary' : '') + '" href="' + escapeHTML(url) + '"><strong>' +
+      escapeHTML(item[0]) + '</strong><span>' + escapeHTML(item[2]) + '</span></a>';
+  }).join("");
+  el.innerHTML = html ? '<div class="download-grid">' + html + '</div>' : '<div class="empty">No downloads available.</div>';
 }
 
 function archiveZipLink(item, period) {
-  const url = item.download_all_zip || item.zip;
-  return url ? `<a href="${url}">Download ${period} ZIP</a>` : "";
+  const url = safeHref(item && (item.download_all_zip || item.zip));
+  return url
+    ? '<a class="archive-zip-link" href="' + escapeHTML(url) + '" onclick="event.stopPropagation()">Download ' + escapeHTML(period) + ' ZIP</a>'
+    : "";
+}
+
+function renderArchiveTreeHtml(tree, rawGroup = false) {
+  if (!tree || !tree.length) return '<div class="empty">No archive yet.</div>';
+  return tree.map(year => {
+    const months = (year.months || []).map(month => {
+      const days = (month.days || []).map(day => {
+        const label = rawGroup
+          ? (day.date || "") + " · " + (day.universe || "") + " · " + fmtNum(day.n_firms) + " firms"
+          : (day.date || "") + " · " + fmtNum(day.n_rows) + " rows";
+        const url = safeHref(day.csv || day.download_path || day.path);
+        return '<div class="archive-file"><span>' + escapeHTML(label) + '</span>' +
+          (url ? '<a href="' + escapeHTML(url) + '">CSV</a>' : '') + '</div>';
+      }).join("");
+      return '<details class="archive-level nested"><summary class="archive-summary">' +
+        '<span class="archive-label">' + escapeHTML(month.month || "") + '</span>' +
+        '<span class="archive-count">' + fmtNum(month.n_files || (month.days || []).length) + ' files</span>' +
+        archiveZipLink(month, "month") +
+        '</summary><div class="archive-children">' + days + '</div></details>';
+    }).join("");
+    return '<details class="archive-level"><summary class="archive-summary">' +
+      '<span class="archive-label">' + escapeHTML(year.year || "") + '</span>' +
+      '<span class="archive-count">' + fmtNum(year.n_files || (year.months || []).reduce((n, m) => n + (m.days || []).length, 0)) + ' files</span>' +
+      archiveZipLink(year, "year") +
+      '</summary><div class="archive-children">' + months + '</div></details>';
+  }).join("");
 }
 
 function archiveTree(id, tree) {
   const el = $(id);
   if (!el) return;
-  if (!tree || tree.length === 0) {
-    el.innerHTML = `<div class="empty">No archived files yet.</div>`;
-    return;
-  }
-  el.innerHTML = tree.map(year => `
-    <details class="archive-level">
-      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
-      ${(year.months || []).map(month => `
-        <details class="archive-level nested">
-          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
-          ${(month.days || []).map(day => `
-            <div class="archive-file">
-              <span>${day.date || ""} · ${fmtNum(day.n_rows || day.n_firms)} rows</span>
-              <a href="${day.csv || day.path || '#'}">CSV</a>
-            </div>
-          `).join("")}
-        </details>
-      `).join("")}
-    </details>
-  `).join("");
+  el.innerHTML = renderArchiveTreeHtml(tree || [], false);
 }
 
 function rawTree(id, rawGroup) {
   const el = $(id);
   if (!el) return;
   if (!rawGroup || !rawGroup.years || rawGroup.years.length === 0) {
-    el.innerHTML = `<div class="empty">No raw snapshots in this group.</div>`;
+    el.innerHTML = '<div class="empty">No raw snapshots in this group.</div>';
     return;
   }
-  el.innerHTML = rawGroup.years.map(year => `
-    <details class="archive-level">
-      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
-      ${(year.months || []).map(month => `
-        <details class="archive-level nested">
-          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
-          ${(month.days || []).map(day => `
-            <div class="archive-file">
-              <span>${day.date} · ${day.universe} · ${fmtNum(day.n_firms)} firms</span>
-              <a href="${day.csv || day.download_path || '#'}">CSV</a>
-            </div>
-          `).join("")}
-        </details>
-      `).join("")}
-    </details>
-  `).join("");
+  el.innerHTML = renderArchiveTreeHtml(rawGroup.years, true);
+}
+
+function seriesLabel(value) {
+  const key = fmtText(value).toLowerCase();
+  const labels = {
+    all_market: "All market",
+    sp500: "S&P 500",
+    sp100: "S&P 100",
+    sp400: "S&P 400",
+    sp600: "S&P 600",
+    dow30: "Dow 30",
+    ndx100: "Nasdaq 100",
+    rut1000: "Russell 1000"
+  };
+  return labels[key] || fmtText(value);
+}
+
+function industryLabel(value) {
+  return fmtText(value) === "Unknown" ? "Unclassified" : fmtText(value);
 }
 
 function familyColumns(family, monthly = false) {
   const dateKey = monthly ? "month_end_date" : "date";
+  const methodColumn = { key: "method", label: "Method", format: methodBadge, html: true };
   if (family === "marketwide") {
     return [
-      { key: "family", label: "Series" },
+      { key: "family", label: "Series", format: seriesLabel },
       { key: dateKey, label: monthly ? "Month-end date" : "Date" },
       { key: "daily_icc", label: "ICC", format: fmtPct },
       { key: "ew_icc", label: "EW ICC", format: fmtPct },
       { key: "n_firms", label: "N firms", format: fmtNum },
-      { key: "method", label: "Method", format: methodBadge },
+      methodColumn
     ];
   }
   if (family === "value") {
@@ -241,27 +288,27 @@ function familyColumns(family, monthly = false) {
       { key: "growth_icc", label: "Growth ICC", format: fmtPct },
       { key: "ivp", label: "IVP", format: fmtPct },
       { key: "n_firms", label: "N firms", format: fmtNum },
-      { key: "method", label: "Method", format: methodBadge },
+      methodColumn
     ];
   }
   if (family === "industry") {
     return [
-      { key: "group", label: "Industry" },
+      { key: "group", label: "Industry", format: industryLabel },
       { key: dateKey, label: monthly ? "Month-end date" : "Date" },
       { key: "daily_icc", label: "ICC", format: fmtPct },
       { key: "ew_icc", label: "EW ICC", format: fmtPct },
       { key: "n_firms", label: "N firms", format: fmtNum },
-      { key: "method", label: "Method", format: methodBadge },
+      methodColumn
     ];
   }
   if (family === "indices") {
     return [
-      { key: "family", label: "Index" },
+      { key: "family", label: "Index", format: seriesLabel },
       { key: dateKey, label: monthly ? "Month-end date" : "Date" },
       { key: "daily_icc", label: "ICC", format: fmtPct },
       { key: "ew_icc", label: "EW ICC", format: fmtPct },
       { key: "n_firms", label: "N firms", format: fmtNum },
-      { key: "method", label: "Method", format: methodBadge },
+      methodColumn
     ];
   }
   if (family === "etf") {
@@ -269,20 +316,20 @@ function familyColumns(family, monthly = false) {
       { key: "ticker", label: "ETF" },
       { key: "label", label: "Name" },
       { key: dateKey, label: monthly ? "Month-end date" : "Date" },
-      { key: "icc", label: "ICC / estimate", format: fmtPct },
+      { key: "icc", label: "ICC", format: fmtPct },
       { key: "coverage_weight", label: "Coverage", format: fmtPct },
-      { key: "method", label: "Method", format: methodBadge },
-      { key: "holding_source", label: "Source" },
+      methodColumn,
+      { key: "holding_source", label: "Holdings source" }
     ];
   }
   if (family === "country") {
     return [
       { key: "country", label: "Country / Region" },
       { key: dateKey, label: monthly ? "Month-end date" : "Date" },
-      { key: "icc", label: "ICC / estimate", format: fmtPct },
+      { key: "icc", label: "ICC", format: fmtPct },
       { key: "n_icc_available", label: "Available ADRs", format: fmtNum },
       { key: "coverage_mktcap", label: "Coverage", format: fmtPct },
-      { key: "method", label: "Method", format: methodBadge },
+      methodColumn
     ];
   }
   return [];
@@ -293,27 +340,79 @@ function renderFamilyDownloadPanel(data) {
   archiveTree("family-archive-tree", data.downloads ? data.downloads.tree : []);
 }
 
+function overviewMetric(value, row) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return '<span class="muted-cell">Not aggregated</span>';
+  }
+  return '<span class="metric-value">' + fmtPct(value) + '</span><small class="metric-label">' +
+    escapeHTML(row.metric_label || "Value") + '</small>';
+}
+
+function overviewMonth(value, row, number) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return '<span class="muted-cell">—</span>';
+  }
+  const date = row["month_" + number + "_date"] || "";
+  return '<span class="month-cell"><strong>' + escapeHTML(date) + '</strong><span>' + fmtPct(value) + '</span></span>';
+}
+
+function renderOverviewStats(rows) {
+  const el = $("overview-stats");
+  if (!el) return;
+  const find = name => rows.find(row => row.dataset === name);
+  const all = find("All market");
+  const sp = find("S&P 500");
+  const value = find("Value premium ICC");
+  const groups = rows.filter(row => row.latest_value === null || row.latest_value === undefined);
+  const separateSummary = groups.map(row => row.series_label).join(" · ");
+  const cards = [
+    { label: "All-market ICC", value: all ? fmtPct(all.latest_value) : "—", meta: all ? all.latest_date : "No observation" },
+    { label: "S&P 500 ICC", value: sp ? fmtPct(sp.latest_value) : "—", meta: sp ? sp.latest_date : "No observation" },
+    { label: "Value premium (IVP)", value: value ? fmtPct(value.latest_value) : "—", meta: value ? value.latest_date : "No observation" },
+    { label: "Separate component series", value: String(groups.length) + " families", meta: separateSummary || "See dataset pages" }
+  ];
+  el.innerHTML = cards.map(card =>
+    '<div class="stat-card"><span>' + escapeHTML(card.label) + '</span><strong>' +
+    escapeHTML(card.value) + '</strong><small>' + escapeHTML(card.meta) + '</small></div>'
+  ).join("");
+}
+
 async function renderOverview() {
   const data = await fetchJson("./data/overview.json");
-  table("overview-table", data.rows || [], [
+  const rows = data.rows || [];
+  renderOverviewStats(rows);
+  const asof = $("overview-asof");
+  const all = rows.find(row => row.dataset === "All market");
+  if (asof) asof.textContent = all ? (all.latest_date || "—") : "—";
+  table("overview-table", rows, [
     { key: "dataset", label: "Dataset" },
-    { key: "latest_daily", label: "Latest daily", format: fmtPct },
-    { key: "method", label: "Method", format: methodBadge },
-    { key: "month_1", label: "Latest month", format: fmtPct },
-    { key: "month_2", label: "Previous month", format: fmtPct },
-    { key: "month_3", label: "Third month", format: fmtPct },
+    { key: "latest_date", label: "Latest observation" },
+    { key: "latest_value", label: "Latest metric", format: overviewMetric, html: true },
+    { key: "series_label", label: "Series" },
+    { key: "method", label: "Method", format: methodBadge, html: true },
+    { key: "month_1_value", label: "Latest month", format: (v, r) => overviewMonth(v, r, 1), html: true },
+    { key: "month_2_value", label: "Previous month", format: (v, r) => overviewMonth(v, r, 2), html: true },
+    { key: "month_3_value", label: "Third month", format: (v, r) => overviewMonth(v, r, 3), html: true },
+    { key: "page_url", label: "Explore", format: url => {
+      const href = safeHref(url);
+      return href ? '<a class="small-link" href="' + escapeHTML(href) + '">Open</a>' : "";
+    }, html: true }
   ]);
   const el = $("overview-downloads");
   if (el && data.families) {
     el.innerHTML = Object.keys(data.families).map(key => {
-      const d = data.families[key];
-      return `<a class="download-card" href="${d.all_zip}"><strong>${d.label}</strong><span>Download all standard files</span></a>`;
+      const item = data.families[key];
+      const href = safeHref(item.all_zip);
+      if (!href) return "";
+      return '<a class="download-card" href="' + escapeHTML(href) + '"><strong>' +
+        escapeHTML(item.label || key) + '</strong><span>Download all standard files</span></a>';
     }).join("");
   }
+  return data;
 }
 
 async function renderFamily(family) {
-  const data = await fetchJson(`./data/${family}.json`);
+  const data = await fetchJson("./data/" + family + ".json");
   const title = $("family-title");
   const note = $("family-note");
   if (title) title.textContent = data.label || "";
@@ -329,6 +428,18 @@ async function renderFamily(family) {
   table("latest-table", latestRows, familyColumns(family, false));
   table("monthly-table", monthlyRows, familyColumns(family, true));
   renderFamilyDownloadPanel(data);
+
+  if (note && !$("method-legend")) {
+    const legend = document.createElement("div");
+    legend.id = "method-legend";
+    legend.className = "method-legend";
+    legend.innerHTML =
+      '<span><span class="badge icc">ICC calculation</span> Original ICC calculation</span>' +
+      '<span><span class="badge backcast">Historical backcast</span> Historical Close with frozen seed fundamentals</span>' +
+      '<span><span class="badge estimate">P/E estimate</span> Separate from ICC</span>';
+    note.insertAdjacentElement("afterend", legend);
+  }
+  return data;
 }
 
 async function renderDownloads() {
@@ -337,40 +448,26 @@ async function renderDownloads() {
   if (familyBox) {
     const families = data.families || {};
     familyBox.innerHTML = Object.keys(families).map(key => {
-      const d = families[key];
-      return `
-        <section class="download-section">
-          <h3>${d.label}</h3>
-          <p>${d.note || ""}</p>
-          <div class="download-grid">
-            <a class="download-card" href="${d.latest_csv || '#'}"><strong>Latest</strong><span>Latest CSV</span></a>
-            <a class="download-card" href="${d.daily_history_csv || '#'}"><strong>Daily history</strong><span>Full daily CSV</span></a>
-            <a class="download-card" href="${d.monthly_history_csv || '#'}"><strong>Monthly history</strong><span>Month-end CSV</span></a>
-            <a class="download-card" href="${d.all_zip || '#'}"><strong>Download all</strong><span>ZIP package</span></a>
-          </div>
-          <h4>Open year/month/day archive</h4>
-          ${renderArchiveTreeHtml(d.tree || [])}
-        </section>`;
+      const item = families[key];
+      const links = [
+        ["Latest", item.latest_csv, "Latest CSV"],
+        ["Daily history", item.daily_history_csv, "Full daily CSV"],
+        ["Monthly history", item.monthly_history_csv, "Month-end CSV"],
+        ["Download all", item.all_zip, "ZIP package"]
+      ].map(link => {
+        const href = safeHref(link[1]);
+        if (!href) return "";
+        return '<a class="download-card" href="' + escapeHTML(href) + '"><strong>' +
+          escapeHTML(link[0]) + '</strong><span>' + escapeHTML(link[2]) + '</span></a>';
+      }).join("");
+      return '<section class="download-section"><h3>' + escapeHTML(item.label || key) +
+        '</h3><p>' + escapeHTML(item.note || "") + '</p><div class="download-grid">' + links +
+        '</div><h4>Open year / month / day archive</h4>' +
+        renderArchiveTreeHtml(item.tree || [], false) + '</section>';
     }).join("");
   }
   setupRawTabs(data.raw_snapshots || {});
-}
-
-function renderArchiveTreeHtml(tree) {
-  if (!tree.length) return `<div class="empty">No archive yet.</div>`;
-  return tree.map(year => `
-    <details class="archive-level">
-      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
-      ${(year.months || []).map(month => `
-        <details class="archive-level nested">
-          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
-          ${(month.days || []).map(day => `
-            <div class="archive-file">
-              <span>${day.date} · ${fmtNum(day.n_rows)} rows</span>
-              <a href="${day.csv || day.path || '#'}">CSV</a>
-            </div>`).join("")}
-        </details>`).join("")}
-    </details>`).join("");
+  return data;
 }
 
 function setupRawTabs(raw) {
@@ -378,24 +475,69 @@ function setupRawTabs(raw) {
   const draw = group => rawTree("raw-tree", raw[group]);
   buttons.forEach(button => {
     button.addEventListener("click", () => {
-      buttons.forEach(b => b.classList.remove("active"));
+      buttons.forEach(other => {
+        other.classList.remove("active");
+        other.setAttribute("aria-pressed", "false");
+      });
       button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
       draw(button.dataset.rawTab);
     });
   });
+  buttons.forEach(button => button.setAttribute("aria-pressed", button.classList.contains("active") ? "true" : "false"));
   draw("usall");
 }
 
+function activateNavigation() {
+  const page = pageName();
+  const fileByPage = {
+    overview: "index.html",
+    marketwide: "marketwide.html",
+    value: "value.html",
+    industry: "industry.html",
+    etf: "etf.html",
+    country: "country.html",
+    indices: "indices.html",
+    downloads: "downloads.html"
+  };
+  const current = "./" + (fileByPage[page] || "index.html");
+  document.querySelectorAll("header nav a").forEach(link => {
+    const active = link.getAttribute("href") === current;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+function pageStatus(page, data) {
+  if (page === "overview") {
+    const rows = data.rows || [];
+    const all = rows.find(row => row.dataset === "All market");
+    const etf = rows.find(row => row.dataset === "ETF ICC");
+    const country = rows.find(row => row.dataset === "Country / Region Level ICC");
+    const coreDate = all ? all.latest_date : "—";
+    const optionalDates = [etf && etf.latest_date, country && country.latest_date].filter(Boolean);
+    const optionalDate = optionalDates.length ? optionalDates.sort().slice(-1)[0] : "—";
+    return "Core market data: " + coreDate + " · ETF / Country latest available: " + optionalDate;
+  }
+  if (page === "downloads") return "Historical downloads · organized by dataset, year, month and trading date";
+  const latest = data.latest || [];
+  const dates = latest.map(row => row.date).filter(Boolean).sort();
+  const date = dates.length ? dates[dates.length - 1] : "No observations";
+  return "Latest available observation: " + date + " · " + latest.length + " series";
+}
+
 (async function main() {
+  activateNavigation();
   try {
     const page = pageName();
-    if (page === "overview") await renderOverview();
-    else if (page === "downloads") await renderDownloads();
-    else await renderFamily(page);
-    setStatus("");
+    let data;
+    if (page === "overview") data = await renderOverview();
+    else if (page === "downloads") data = await renderDownloads();
+    else data = await renderFamily(page);
+    setStatus(pageStatus(page, data));
   } catch (error) {
     console.error(error);
-    setStatus(`Failed to load page data: ${error.message}`, true);
+    setStatus("Failed to load page data: " + error.message, true);
   }
 })();
-
