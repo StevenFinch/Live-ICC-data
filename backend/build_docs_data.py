@@ -207,6 +207,94 @@ def load_snapshot(path: Path, *, expected_date: str | None = None) -> pd.DataFra
     return df.reset_index(drop=True)
 
 
+
+def validate_yfinance_backcast(
+    df: pd.DataFrame,
+    path: Path,
+    universe: str,
+    actual_date: str,
+) -> bool:
+    """Validate provenance before allowing a backcast through the legacy cutoff."""
+    if "data_status" not in df.columns:
+        return False
+    status = df["data_status"].fillna("").astype(str).str.strip()
+    tagged = status.eq("reconstructed_backcast")
+    if not tagged.any():
+        return False
+    if not tagged.all():
+        raise ValueError(f"Mixed source status in reconstructed backcast: {path}")
+
+    required = {
+        "reconstruction_type",
+        "price_source",
+        "fundamentals_asof",
+        "membership_asof",
+        "seed_age_sessions",
+        "source_snapshot",
+        "source_icc_method",
+        "reconstruction_note",
+    }
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Backcast is missing provenance columns {sorted(missing)}: {path}")
+
+    for column, expected in {
+        "reconstruction_type": "historical_price_plus_frozen_seed_fundamentals",
+        "price_source": "yfinance:daily_close",
+    }.items():
+        values = set(df[column].fillna("").astype(str).str.strip())
+        if values != {expected}:
+            raise ValueError(f"Unexpected {column} in backcast {path}: {sorted(values)}")
+
+    def one_value(column: str) -> str:
+        values = {
+            value
+            for value in df[column].dropna().astype(str).str.strip().unique()
+            if value
+        }
+        if len(values) != 1:
+            raise ValueError(f"Expected one {column} value in backcast {path}, got {sorted(values)}")
+        return next(iter(values))
+
+    seed_date = one_value("fundamentals_asof")
+    membership_date = one_value("membership_asof")
+    if (
+        not re.fullmatch(r"\d{4}-\d{2}-\d{2}", seed_date)
+        or membership_date != seed_date
+        or seed_date >= actual_date
+    ):
+        raise ValueError(f"Invalid frozen seed dates in backcast {path}")
+
+    ages = pd.to_numeric(df["seed_age_sessions"], errors="coerce")
+    if ages.isna().any() or (ages < 1).any() or ages.nunique() != 1:
+        raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
+
+    source_snapshot = one_value("source_snapshot")
+    seed_path = (REPO / source_snapshot).resolve()
+    data_root = DATA_DIR.resolve()
+    if not seed_path.is_relative_to(data_root) or seed_path == path.resolve():
+        raise ValueError(f"Backcast seed path is outside the raw data archive: {path}")
+    seed_meta = parse_snapshot_path(seed_path)
+    if (
+        not seed_path.is_file()
+        or seed_meta is None
+        or seed_meta["universe"] != universe
+        or seed_meta["date"] != seed_date
+    ):
+        raise ValueError(f"Backcast seed snapshot is missing or mismatched: {source_snapshot}")
+
+    for column in ("source_icc_method", "reconstruction_note"):
+        if df[column].fillna("").astype(str).str.strip().eq("").any():
+            raise ValueError(f"Backcast has empty {column} values: {path}")
+
+    minimum_rows = max(1, int(np.ceil(MIN_ROWS.get(universe, 1) * 0.80)))
+    if len(df) < minimum_rows:
+        raise ValueError(
+            f"Backcast has {len(df)} rows; requires at least {minimum_rows} for {universe}: {path}"
+        )
+    return True
+
+
 def discover_snapshots() -> list[Snapshot]:
     """Freeze published source choices, and strictly validate new daily snapshots."""
     manifest_path = REPO / "config" / "legacy_snapshot_manifest.json"
@@ -225,10 +313,6 @@ def discover_snapshots() -> list[Snapshot]:
         actual_date = entry["date"] if entry else meta["date"]
         if target and actual_date > target:
             continue
-        if not entry and cutoff and actual_date <= cutoff:
-            # Preserve exactly the choices previously published, not alternate
-            # revisions of historic observations.
-            continue
         if entry:
             blob = path.read_bytes()
             digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
@@ -236,15 +320,25 @@ def discover_snapshots() -> list[Snapshot]:
                 raise ValueError(f"Published historical source changed: {relative}")
             if meta["date"] != actual_date:
                 print(f"[legacy] filename date {meta['date']} differs from published row date {actual_date}: {relative}")
+        backcast_candidate = False
         try:
             df = load_snapshot(path, expected_date=actual_date)
+            backcast_candidate = (
+                "data_status" in df.columns
+                and df["data_status"].fillna("").astype(str).str.strip().eq("reconstructed_backcast").any()
+            )
+            is_backcast = validate_yfinance_backcast(df, path, meta["universe"], actual_date)
+            if not entry and cutoff and actual_date <= cutoff and not is_backcast:
+                # Keep the legacy freeze for unverified historical revisions,
+                # but allow explicitly audited yfinance backcasts.
+                continue
             if entry and len(df) != entry["n_firms"]:
                 raise ValueError(f"Published historical firm count changed for {relative}")
             if not entry and meta["date"] == target and meta["universe"] in MIN_ROWS:
                 df = validate_raw(df, actual_date, min_rows=MIN_ROWS[meta["universe"]])
         except Exception as exc:
-            if entry:
-                raise RuntimeError(f"Unable to reproduce frozen historical source {relative}") from exc
+            if entry or backcast_candidate:
+                raise RuntimeError(f"Unable to reproduce frozen or reconstructed historical source {relative}") from exc
             print(f"[build_docs_data] skip invalid raw snapshot {path}: {type(exc).__name__}: {exc}")
             continue
         seen.add(relative)

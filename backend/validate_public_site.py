@@ -15,6 +15,66 @@ MAX_SITE_BYTES = 850 * 1024**2
 MAX_FILE_BYTES = 90 * 1024**2
 
 
+
+RAW_INDEX_PATTERN = re.compile(
+    r"^icc_live_(dow30|ndx100|rut1000|sp100|sp400|sp500|sp600)_(\d{4})_(\d{4})(?:_r\d+)?\.csv$"
+)
+
+
+def is_reconstructed_backcast_file(path: Path) -> bool:
+    """Return true only when every row in a raw CSV is explicitly a backcast."""
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or "data_status" not in reader.fieldnames:
+            return False
+        statuses = {
+            str(row.get("data_status") or "").strip()
+            for row in reader
+        }
+    if "reconstructed_backcast" in statuses and statuses != {"reconstructed_backcast"}:
+        raise ValueError(f"Mixed data_status values in reconstructed backcast file: {path}")
+    return statuses == {"reconstructed_backcast"}
+
+
+def expected_index_snapshot_pairs(repo_root: Path, target: str) -> set[tuple[str, str]]:
+    """Build the publication contract from frozen originals plus audited/new snapshots."""
+    legacy_path = repo_root / "config" / "legacy_snapshot_manifest.json"
+    if not legacy_path.is_file():
+        raise ValueError(f"Missing legacy snapshot manifest: {legacy_path}")
+    legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+    cutoff = str(legacy.get("cutoff_date") or "")
+    frozen = {
+        str(item["path"]): item
+        for item in legacy.get("snapshots", [])
+    }
+
+    expected: set[tuple[str, str]] = set()
+    for item in frozen.values():
+        universe = str(item.get("universe") or "").lower()
+        snapshot_date = str(item.get("date") or "")
+        if universe in INDEX_FAMILIES and snapshot_date and snapshot_date <= target:
+            # Use the frozen actual date, not a legacy filename that may disagree.
+            expected.add((universe, snapshot_date))
+
+    raw_data_dir = repo_root / "data"
+    for raw_path in raw_data_dir.glob("*/icc_live_*.csv"):
+        match = RAW_INDEX_PATTERN.match(raw_path.name)
+        if not match:
+            continue
+        universe, year, month_day = match.groups()
+        raw_date = f"{year}-{month_day[:2]}-{month_day[2:]}"
+        if raw_date > target:
+            continue
+        relative = raw_path.relative_to(repo_root).as_posix()
+        if relative in frozen:
+            continue
+        if cutoff and raw_date <= cutoff and not is_reconstructed_backcast_file(raw_path):
+            # Preserve the legacy cutoff for unverified pre-cutoff revisions.
+            continue
+        expected.add((universe, raw_date))
+    return expected
+
+
 def validate_site(docs: Path, target: str, source_commit: str) -> None:
     data = docs / "data"
     for family in FAMILIES:
@@ -77,10 +137,8 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
     if snapshot_index.get("asof_date") != target or index_sources != manifest_sources:
         raise ValueError("Legacy all_snapshot_files index is stale or incomplete")
 
-    # In production, every raw index snapshot must appear in the published daily history.
-    # This catches a builder silently dropping older reconstructed-backcast dates.
+    # Production must publish every frozen original, audited backcast, and new-session index snapshot.
     if os.environ.get("ICC_REQUIRE_ALL_INDEXES_CURRENT", "false").lower() == "true":
-        catalog = json.loads((data / "downloads_catalog.json").read_text())
         index_downloads = catalog.get("families", {}).get("indices", {})
         history_rel = index_downloads.get("daily_history_csv")
         if not history_rel:
@@ -90,31 +148,38 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
             raise ValueError(f"Missing indices daily-history file: {history_path}")
         with history_path.open("r", encoding="utf-8", newline="") as handle:
             history_rows = list(csv.DictReader(handle))
+
+        repo_root = Path(__file__).resolve().parents[1]
+        expected_pairs = expected_index_snapshot_pairs(repo_root, target)
+        manifest_pairs = {
+            (str(row.get("universe") or "").lower(), str(row.get("date") or ""))
+            for row in manifest["raw"]
+            if str(row.get("universe") or "").lower() in INDEX_FAMILIES
+        }
+        if manifest_pairs != expected_pairs:
+            missing_manifest = sorted(expected_pairs - manifest_pairs)
+            unexpected_manifest = sorted(manifest_pairs - expected_pairs)
+            raise ValueError(
+                "Source manifest index snapshots mismatch: "
+                f"missing={len(missing_manifest)}, unexpected={len(unexpected_manifest)}; "
+                f"first missing={missing_manifest[:12]}, first unexpected={unexpected_manifest[:12]}"
+            )
+
         published_pairs = {
             (
                 (row.get("family") or row.get("universe") or row.get("index") or "").lower(),
                 row.get("date") or row.get("asof_date") or "",
             )
             for row in history_rows
+            if (row.get("family") or row.get("universe") or row.get("index") or "").lower() in INDEX_FAMILIES
         }
-        raw_pattern = re.compile(
-            r"^icc_live_(dow30|ndx100|rut1000|sp100|sp400|sp500|sp600)_(\d{4})_(\d{4})(?:_r\d+)?\.csv$"
-        )
-        expected_pairs = set()
-        raw_data_dir = Path(__file__).resolve().parents[1] / "data"
-        for raw_path in raw_data_dir.glob("*/icc_live_*.csv"):
-            match = raw_pattern.match(raw_path.name)
-            if not match:
-                continue
-            universe, year, month_day = match.groups()
-            raw_date = f"{year}-{month_day[:2]}-{month_day[2:]}"
-            if raw_date <= target:
-                expected_pairs.add((universe, raw_date))
-        missing_pairs = sorted(expected_pairs - published_pairs)
-        if missing_pairs:
+        if published_pairs != expected_pairs:
+            missing_pairs = sorted(expected_pairs - published_pairs)
+            unexpected_pairs = sorted(published_pairs - expected_pairs)
             raise ValueError(
-                f"Published index daily history omits {len(missing_pairs)} raw snapshots; "
-                f"first missing pairs: {missing_pairs[:12]}"
+                "Published index daily history mismatch: "
+                f"missing={len(missing_pairs)}, unexpected={len(unexpected_pairs)}; "
+                f"first missing={missing_pairs[:12]}, first unexpected={unexpected_pairs[:12]}"
             )
 
     def check(item):
