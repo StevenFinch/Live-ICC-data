@@ -1,5 +1,9 @@
 name: Daily ICC + Build Website + Deploy Pages
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches:
@@ -96,6 +100,12 @@ jobs:
       ICC_REQUIRE_ALL_INDEXES_CURRENT: "true"
     steps:
       - uses: actions/checkout@v4
+      - name: Sync latest production branch before building
+        if: github.ref == 'refs/heads/data-website-2'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/data-website-2:refs/remotes/origin/data-website-2
+          git checkout -B data-website-2 refs/remotes/origin/data-website-2
         with:
           fetch-depth: 1
       - uses: actions/setup-python@v5
