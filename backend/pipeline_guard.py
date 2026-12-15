@@ -7,7 +7,7 @@ from pathlib import Path
 
 from backend.market_calendar import EASTERN, latest_completed_session_date
 from backend.snapshot_store import raw_meta
-from backend.validate_daily_snapshot import publication_ready
+from backend.validate_daily_snapshot import core_ready, publication_ready
 
 
 def decide(data: Path, now: datetime, *, manual: bool, rebuild_only: bool) -> tuple[str, str, str]:
@@ -21,8 +21,18 @@ def decide(data: Path, now: datetime, *, manual: bool, rebuild_only: bool) -> tu
             if (meta := raw_meta(p)) and meta["universe"] == "usall" and meta["date"] <= target
         }
         for day in sorted(candidates, reverse=True):
-            if publication_ready(data, day):
-                return "rebuild", day, "offline rebuild of latest complete archived session"
+            # A rebuild must not roll back current core/index history just because
+            # optional ETF/Country derived panels have not refreshed for that day.
+            # Collection/manual publication still requires all derived panels.
+            ready = core_ready(data, day) if rebuild_only else publication_ready(data, day)
+            if ready:
+                reason = (
+                    "offline rebuild of latest complete core archived session; "
+                    "optional derived panels may remain at their last available date"
+                    if rebuild_only
+                    else "offline rebuild of latest fully published session"
+                )
+                return "rebuild", day, reason
     return "skip", target, "no current completed session or eligible archived inputs; no live backfill"
 
 
