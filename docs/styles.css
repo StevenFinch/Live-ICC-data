@@ -672,6 +672,11 @@ tbody tr:hover td { background: #f2f7ff; }
 }
 .tooltip-row span { flex: 1; }
 .tooltip-row strong { color: #153e75; font-variant-numeric: tabular-nums; }
+.tooltip-row small {
+  color: #94a3b8;
+  font-size: 9px;
+  white-space: nowrap;
+}
 .trend-tooltip small {
   display: block;
   margin-top: 7px;
