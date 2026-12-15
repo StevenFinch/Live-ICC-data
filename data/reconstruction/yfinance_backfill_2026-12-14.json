@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-15T19:16:17.251132+00:00",
+  "created_at_utc": "2026-12-15T19:18:32.923706+00:00",
   "end_date": "2026-12-14",
   "limitations": [
     "Only missing sessions after the most recent valid original snapshot are reconstructed.",
@@ -15,14 +15,14 @@
   "price_field": "Close",
   "saved": [
     {
-      "coverage": 0.9967,
+      "coverage": 0.9987,
       "date": "2026-12-14",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1214.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3915,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "6247e9b4f4517f0a8888023e7d822e734c43cdfa91c8159adb55691a92b14c7f",
       "universe": "usall"
@@ -119,27 +119,27 @@
       "universe": "sp400"
     },
     {
-      "coverage": 0.9964,
+      "coverage": 0.9985,
       "date": "2026-12-11",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1211.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3914,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "3868577c753172f10ba7365f958f0128382cd030f5e05fe93b519b293291f925",
       "universe": "usall"
     },
     {
-      "coverage": 0.9964,
+      "coverage": 0.9985,
       "date": "2026-12-09",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1209.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3914,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "4a85cca3f1a6a3c058deacf412d2493d98b47270579f62dcf2a2e37e593266a0",
       "universe": "usall"
@@ -288,14 +288,14 @@
       "universe": "sp600"
     },
     {
-      "coverage": 0.9964,
+      "coverage": 0.9985,
       "date": "2026-12-10",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1210.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3914,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "eaa472ce69681fbc083f4d1fbe46229a2e24687de81d2816508c41a634b3b1e7",
       "universe": "usall"
@@ -314,14 +314,14 @@
       "universe": "sp600"
     },
     {
-      "coverage": 0.9964,
+      "coverage": 0.9985,
       "date": "2026-12-07",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1207.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3914,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "1dff3e35bad8cc7fe4e9a29785bc42ca1285f6ecce7ee770365938e77924ff35",
       "universe": "usall"
@@ -379,14 +379,14 @@
       "universe": "sp100"
     },
     {
-      "coverage": 0.9964,
+      "coverage": 0.9985,
       "date": "2026-12-08",
       "fundamentals_policy": "frozen_seed_snapshot",
       "path": "data/202612/icc_live_usall_2026_1208.csv",
       "price_source": "yfinance:daily_close",
       "rows": 3914,
       "seed_date": "2026-12-04",
-      "seed_rows": 3928,
+      "seed_rows": 3920,
       "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
       "sha256": "1744b4fca897461141cfc62eb385f6ace039a405aacd05fcbfb10a263a39dfd1",
       "universe": "usall"
