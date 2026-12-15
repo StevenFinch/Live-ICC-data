@@ -28,6 +28,71 @@ def frame(n=3, day=DAY):
     })
 
 
+class OverviewBuilderTests(unittest.TestCase):
+    def test_overview_only_shows_values_for_true_aggregate_series(self):
+        market_latest = pd.DataFrame([
+            {"date": "2026-12-14", "family": "all_market", "daily_icc": 0.091, "method": "ICC calculation"},
+            {"date": "2026-12-14", "family": "sp500", "daily_icc": 0.085, "method": "ICC calculation"},
+        ])
+        market_monthly = pd.DataFrame([
+            {"month_end_date": "2026-12-14", "family": "all_market", "daily_icc": 0.091},
+            {"month_end_date": "2026-11-30", "family": "all_market", "daily_icc": 0.087},
+            {"month_end_date": "2026-10-30", "family": "all_market", "daily_icc": 0.086},
+            {"month_end_date": "2026-12-14", "family": "sp500", "daily_icc": 0.085},
+        ])
+        value_latest = pd.DataFrame([
+            {"date": "2026-12-14", "ivp": 0.043, "method": "ICC calculation"},
+        ])
+        value_monthly = pd.DataFrame([
+            {"month_end_date": "2026-12-14", "ivp": 0.043},
+            {"month_end_date": "2026-11-30", "ivp": 0.034},
+        ])
+        industry_latest = pd.DataFrame([
+            {"date": "2026-12-14", "group": "Basic Materials", "daily_icc": 0.09},
+            {"date": "2026-12-14", "group": "Energy", "daily_icc": 0.10},
+        ])
+        indices_latest = pd.DataFrame([
+            {"date": "2026-12-14", "family": "dow30", "daily_icc": 0.07},
+            {"date": "2026-12-14", "family": "sp500", "daily_icc": 0.08},
+        ])
+        etf_latest = pd.DataFrame([
+            {"date": "2026-12-04", "ticker": "DIA", "icc": 0.07},
+            {"date": "2026-12-04", "ticker": "SPY", "icc": 0.08},
+        ])
+        country_latest = pd.DataFrame([
+            {"date": "2026-12-04", "country": "Argentina", "icc": 0.19},
+            {"date": "2026-12-04", "country": "Brazil", "icc": 0.13},
+        ])
+        empty = pd.DataFrame()
+        family_data = {
+            "marketwide": (market_latest, empty, market_monthly),
+            "value": (value_latest, empty, value_monthly),
+            "industry": (industry_latest, empty, empty),
+            "indices": (indices_latest, empty, empty),
+            "etf": (etf_latest, empty, empty),
+            "country": (country_latest, empty, empty),
+        }
+
+        rows = {row["dataset"]: row for row in build.build_overview_rows(family_data)}
+
+        self.assertAlmostEqual(rows["All market"]["latest_value"], 0.091)
+        self.assertEqual(rows["All market"]["month_1_date"], "2026-12-14")
+        self.assertAlmostEqual(rows["All market"]["month_2_value"], 0.087)
+        self.assertEqual(rows["Value premium ICC"]["metric_label"], "IVP")
+        self.assertAlmostEqual(rows["Value premium ICC"]["latest_value"], 0.043)
+
+        for label, count, date in [
+            ("Industry ICC", 2, "2026-12-14"),
+            ("Index ICC", 2, "2026-12-14"),
+            ("ETF ICC", 2, "2026-12-04"),
+            ("Country / Region Level ICC", 2, "2026-12-04"),
+        ]:
+            self.assertIsNone(rows[label]["latest_value"])
+            self.assertEqual(rows[label]["series_count"], count)
+            self.assertEqual(rows[label]["latest_date"], date)
+            self.assertIn("series", rows[label]["metric_label"].lower())
+
+
 class StoreTests(unittest.TestCase):
     def test_invalid_rows_and_mixed_dates_rejected(self):
         df = frame()
