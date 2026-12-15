@@ -16,6 +16,8 @@ on:
       - "run_daily_icc.py"
       - "requirements.txt"
       - "FILES.md"
+      - ".gitignore"
+      - "tools/**"
       - ".github/workflows/site-build-deploy.yml"
       - ".github/workflows/yfinance-history-repair.yml"
   pull_request:
@@ -30,6 +32,8 @@ on:
       - "run_daily_icc.py"
       - "requirements.txt"
       - "FILES.md"
+      - ".gitignore"
+      - "tools/**"
       - ".github/workflows/site-build-deploy.yml"
       - ".github/workflows/yfinance-history-repair.yml"
   workflow_dispatch:
@@ -62,6 +66,7 @@ jobs:
       - run: python -m compileall -q backend run_daily_icc.py tests
       - run: python -m unittest discover -s tests -v
       - run: node --check docs/app.js
+      - run: bash -n tools/archive_coverage_branch.sh
       - name: Full offline archive regression (PR only)
         if: github.event_name == 'pull_request'
         timeout-minutes: 15
@@ -112,7 +117,12 @@ jobs:
       - name: Collect core ICC snapshots
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 105
+        env:
+          ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
+      - name: Archive core coverage diagnostics
+        if: steps.guard.outputs.mode == 'collect'
+        run: bash tools/archive_coverage_branch.sh
       - name: Checkpoint raw snapshots before external derived requests
         if: steps.guard.outputs.mode == 'collect'
         run: |
@@ -128,7 +138,12 @@ jobs:
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 20
         continue-on-error: true
+        env:
+          ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python -m backend.run_extra_indices
+      - name: Archive optional index coverage diagnostics
+        if: steps.guard.outputs.mode == 'collect'
+        run: bash tools/archive_coverage_branch.sh
       - name: Collect ETF and Country / Region data once
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 30
@@ -159,11 +174,14 @@ jobs:
         env:
           ICC_ALLOW_STALE_DERIVED: ${{ steps.guard.outputs.mode == 'rebuild' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
+      - name: Refresh repository file index
+        if: steps.guard.outputs.mode != 'skip'
+        run: python tools/generate_files_manifest.py
       - name: Commit generated website
         if: steps.guard.outputs.mode != 'skip'
         run: |
           set -euo pipefail
-          git add -A docs
+          git add -A docs FILES.md
           if ! git diff --cached --quiet; then
             git commit -m "Publish ICC ${ICC_ASOF_DATE} [skip ci]"
             git push origin HEAD:data-website-2

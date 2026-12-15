@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import os
 import pathlib
 import re
 import time
@@ -12,7 +13,7 @@ import requests
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-COVERAGE_DIR = ROOT / "data" / "coverage"
+COVERAGE_DIR = pathlib.Path(os.environ.get("ICC_COVERAGE_DIR", str(ROOT / "data" / "coverage")))
 
 NASDAQ_LISTED_URL = "https://www.nasdaqtrader.com/dynamic/symdir/nasdaqlisted.txt"
 OTHER_LISTED_URL = "https://www.nasdaqtrader.com/dynamic/symdir/otherlisted.txt"
