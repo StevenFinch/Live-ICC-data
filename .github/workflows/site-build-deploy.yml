@@ -5,6 +5,7 @@ on:
     branches:
       - data-website-2
       - fix/icc-offline-rebuild-latest-core-20261215
+      - fix/icc-frozen-seed-backcast-compat-20261215
     paths:
       - "backend/**"
       - "tests/**"
