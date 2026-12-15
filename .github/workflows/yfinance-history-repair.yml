@@ -1,0 +1,116 @@
+name: Repair historical ICC snapshots with yfinance
+
+on:
+  push:
+    branches:
+      - fix/icc-pipeline-20261215
+    paths:
+      - "backend/repair_yfinance_history.py"
+      - "backend/snapshot_store.py"
+      - "backend/build_docs_data.py"
+      - "tests/test_yfinance_backfill.py"
+      - ".github/workflows/yfinance-history-repair.yml"
+
+  workflow_dispatch:
+    inputs:
+      end_date:
+        description: "Latest completed NYSE session to backfill (blank = auto)"
+        required: false
+        default: ""
+        type: string
+      universes:
+        description: "Comma-separated universes to repair"
+        required: false
+        default: "usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000"
+        type: string
+      max_seed_age_sessions:
+        description: "Do not backcast from a seed older than this many NYSE sessions"
+        required: false
+        default: "10"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yfinance-history-repair
+  cancel-in-progress: true
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile and run offline regression tests
+        run: |
+          python -m compileall -q backend run_daily_icc.py tests
+          python -m unittest discover -s tests -v
+
+      - name: Reconstruct recent missing sessions using yfinance
+        id: repair
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python -m backend.repair_yfinance_history \
+            --end-date "${{ inputs.end_date }}" \
+            --universes "${{ inputs.universes || 'usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000' }}" \
+            --max-seed-age-sessions "${{ inputs.max_seed_age_sessions || '10' }}" \\\n            --batch-size "100"
+
+      - name: Commit immutable reconstructed raw snapshots
+        id: archive
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git add -A data/reconstruction data/2026*
+          if git diff --cached --quiet; then
+            echo "No new reconstructed raw snapshots to commit."
+          else
+            git commit -m "Backfill recent ICC history from yfinance [skip ci]"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin HEAD:"${GITHUB_REF_NAME}"
+          fi
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild website data from immutable raw source commit
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          ICC_ASOF_DATE: ${{ steps.repair.outputs.end_date }}
+          ICC_SOURCE_COMMIT: ${{ steps.archive.outputs.source_commit }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m backend.build_docs_data --universe usall
+          python -m backend.validate_public_site
+          python tools/generate_files_manifest.py
+
+      - name: Commit rebuilt site data
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git add -A docs data/derived FILES.md
+          if git diff --cached --quiet; then
+            echo "No website output changes."
+          else
+            git commit -m "Rebuild ICC site with yfinance historical backfill [skip ci]"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin HEAD:"${GITHUB_REF_NAME}"
+          fi
