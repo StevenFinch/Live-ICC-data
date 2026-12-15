@@ -70,6 +70,7 @@ def archive_coverage(
     records = manifest["files"]
     by_archive = {}
     total_bytes = 0
+    manifest_changed = False
     for record in records:
         archive_rel = str(record.get("archive_path") or "")
         path = _safe_archive_path(archive_root, archive_rel)
@@ -84,7 +85,9 @@ def archive_coverage(
             raise ValueError(f"Coverage archive byte count mismatch: {archive_rel}")
         if record.get("sha256") and record["sha256"] != sha256:
             raise ValueError(f"Coverage archive SHA-256 mismatch: {archive_rel}")
-        record["sha256"] = sha256
+        if not record.get("sha256"):
+            record["sha256"] = sha256
+            manifest_changed = True
         by_archive[archive_rel] = record
         total_bytes += len(data)
 
@@ -155,16 +158,19 @@ def archive_coverage(
             by_archive[archive_rel] = record
             total_bytes += len(data)
             new_files += 1
+            manifest_changed = True
             break
 
-    manifest["files"] = sorted(records, key=lambda r: str(r.get("archive_path") or ""))
-    manifest["file_count"] = len(records)
-    manifest["total_bytes"] = total_bytes
-    manifest["last_source_commit"] = source_commit or manifest.get("last_source_commit", "")
-    manifest["updated_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    temporary_manifest = manifest_path.with_suffix(".json.tmp")
-    temporary_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    temporary_manifest.replace(manifest_path)
+    if manifest_changed:
+        manifest["files"] = sorted(records, key=lambda r: str(r.get("archive_path") or ""))
+        manifest["file_count"] = len(records)
+        manifest["total_bytes"] = total_bytes
+        if new_files:
+            manifest["last_source_commit"] = source_commit or manifest.get("last_source_commit", "")
+        manifest["updated_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        temporary_manifest = manifest_path.with_suffix(".json.tmp")
+        temporary_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        temporary_manifest.replace(manifest_path)
     return {"new_files": new_files, "file_count": len(records), "total_bytes": total_bytes}
 
 
