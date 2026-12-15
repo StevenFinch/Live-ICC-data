@@ -1,4 +1,5 @@
 from datetime import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -143,6 +144,54 @@ class StoreTests(unittest.TestCase):
             self.assertEqual([snapshot.path for snapshot in snapshots], [backcast_path])
             self.assertEqual(snapshots[0].date, "2026-08-17")
             self.assertIn("YFinance", build.snapshot_method(snapshots[0]))
+
+
+    def test_legacy_published_backcast_without_seed_age_is_verified_by_manifest_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            seed_path = data / "202608/icc_live_dow30_2026_0814.csv"
+            backcast_path = data / "202608/icc_live_dow30_2026_0817.csv"
+            atomic_csv(seed_path, frame(30, "2026-08-14"))
+
+            backcast = frame(30, "2026-08-17")
+            backcast["data_status"] = "reconstructed_backcast"
+            backcast["reconstruction_type"] = "historical_price_plus_frozen_seed_fundamentals"
+            backcast["price_source"] = "yfinance:daily_close"
+            backcast["fundamentals_asof"] = "2026-08-14"
+            backcast["membership_asof"] = "2026-08-14"
+            backcast["source_snapshot"] = "data/202608/icc_live_dow30_2026_0814.csv"
+            backcast["source_icc_method"] = "forecast_icc"
+            backcast["reconstruction_note"] = "Legacy published backcast with immutable manifest hash."
+            atomic_csv(backcast_path, backcast)
+            digest = hashlib.sha256(backcast_path.read_bytes()).hexdigest()
+
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(
+                json.dumps({"cutoff_date": "2026-12-04", "snapshots": []})
+            )
+            docs_data = root / "docs" / "data"
+            docs_data.mkdir(parents=True)
+            (docs_data / "source_manifest.json").write_text(json.dumps({
+                "raw": [{
+                    "source_file": "data/202608/icc_live_dow30_2026_0817.csv",
+                    "universe": "dow30",
+                    "date": "2026-08-17",
+                    "data_status": "reconstructed_backcast",
+                    "fundamentals_asof": "2026-08-14",
+                    "membership_asof": "2026-08-14",
+                    "seed_age_sessions": None,
+                    "sha256": digest,
+                }],
+            }))
+
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(
+                os.environ, {"ICC_ASOF_DATE": "2026-12-14"}
+            ):
+                snapshots = build.discover_snapshots()
+
+            self.assertEqual([snapshot.path for snapshot in snapshots], [backcast_path])
 
     def test_expected_index_pairs_use_frozen_dates_and_only_audited_pre_cutoff_backcasts(self):
         with tempfile.TemporaryDirectory() as temp:

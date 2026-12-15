@@ -213,8 +213,9 @@ def validate_yfinance_backcast(
     path: Path,
     universe: str,
     actual_date: str,
+    legacy_record: dict[str, Any] | None = None,
 ) -> bool:
-    """Validate provenance before allowing a backcast through the legacy cutoff."""
+    """Validate new backcasts, or verify previously published legacy backcasts by hash."""
     if "data_status" not in df.columns:
         return False
     status = df["data_status"].fillna("").astype(str).str.strip()
@@ -229,7 +230,6 @@ def validate_yfinance_backcast(
         "price_source",
         "fundamentals_asof",
         "membership_asof",
-        "seed_age_sessions",
         "source_snapshot",
         "source_icc_method",
         "reconstruction_note",
@@ -265,9 +265,48 @@ def validate_yfinance_backcast(
     ):
         raise ValueError(f"Invalid frozen seed dates in backcast {path}")
 
-    ages = pd.to_numeric(df["seed_age_sessions"], errors="coerce")
-    if ages.isna().any() or (ages < 1).any() or ages.nunique() != 1:
-        raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
+    relative = path.relative_to(REPO).as_posix()
+    age_value = None
+    if "seed_age_sessions" in df.columns:
+        ages = pd.to_numeric(df["seed_age_sessions"], errors="coerce")
+        if ages.isna().any() or (ages < 1).any() or ages.nunique() != 1:
+            raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
+        age_value = int(ages.iloc[0])
+    else:
+        # Older already-published backcasts from the first recovery pass did not
+        # carry seed_age_sessions in their CSV. Trust them only if the previous
+        # source manifest pins this exact file and its SHA-256.
+        if not legacy_record:
+            raise ValueError(f"Legacy backcast has no seed_age_sessions or published manifest record: {path}")
+        if (
+            legacy_record.get("data_status") != "reconstructed_backcast"
+            or legacy_record.get("source_file") != relative
+            or str(legacy_record.get("universe") or "").lower() != universe
+            or legacy_record.get("date") != actual_date
+            or legacy_record.get("fundamentals_asof") != seed_date
+            or legacy_record.get("membership_asof") != membership_date
+            or legacy_record.get("seed_age_sessions") not in (None, "")
+        ):
+            raise ValueError(f"Legacy source manifest metadata does not match backcast: {path}")
+        expected_sha = str(legacy_record.get("sha256") or "")
+        actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not expected_sha or actual_sha != expected_sha:
+            raise ValueError(f"Legacy backcast SHA-256 does not match published source manifest: {path}")
+
+    if legacy_record:
+        if (
+            legacy_record.get("data_status") != "reconstructed_backcast"
+            or legacy_record.get("source_file") != relative
+            or str(legacy_record.get("universe") or "").lower() != universe
+            or legacy_record.get("date") != actual_date
+        ):
+            raise ValueError(f"Published backcast identity changed: {path}")
+        expected_sha = str(legacy_record.get("sha256") or "")
+        actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not expected_sha or actual_sha != expected_sha:
+            raise ValueError(f"Published backcast SHA-256 changed: {path}")
+        if age_value is not None and legacy_record.get("seed_age_sessions") not in (None, "", age_value):
+            raise ValueError(f"Published backcast seed age changed: {path}")
 
     source_snapshot = one_value("source_snapshot")
     seed_path = (REPO / source_snapshot).resolve()
@@ -302,6 +341,15 @@ def discover_snapshots() -> list[Snapshot]:
     frozen = {item["path"]: item for item in legacy.get("snapshots", [])}
     cutoff = legacy.get("cutoff_date", "")
     target = os.environ.get("ICC_ASOF_DATE")
+    previous_manifest_path = REPO / "docs" / "data" / "source_manifest.json"
+    previous_backcasts: dict[str, dict[str, Any]] = {}
+    if previous_manifest_path.is_file():
+        previous_manifest = json.loads(previous_manifest_path.read_text(encoding="utf-8"))
+        previous_backcasts = {
+            str(item["source_file"]): item
+            for item in previous_manifest.get("raw", [])
+            if item.get("data_status") == "reconstructed_backcast" and item.get("source_file")
+        }
     candidates: list[tuple[tuple[str, str, int, str], Snapshot]] = []
     seen = set()
     for path in DATA_DIR.glob("*/*.csv"):
@@ -327,7 +375,9 @@ def discover_snapshots() -> list[Snapshot]:
                 "data_status" in df.columns
                 and df["data_status"].fillna("").astype(str).str.strip().eq("reconstructed_backcast").any()
             )
-            is_backcast = validate_yfinance_backcast(df, path, meta["universe"], actual_date)
+            is_backcast = validate_yfinance_backcast(
+                df, path, meta["universe"], actual_date, previous_backcasts.get(relative)
+            )
             if not entry and cutoff and actual_date <= cutoff and not is_backcast:
                 # Keep the legacy freeze for unverified historical revisions,
                 # but allow explicitly audited yfinance backcasts.
