@@ -4,31 +4,31 @@
   "note": "Index-level ICC series aggregated from available index constituent snapshots.",
   "latest": [
     {
-      "date": "2026-08-14",
+      "date": "2026-12-14",
       "family": "dow30",
-      "daily_icc": 0.06903507055715197,
-      "ew_icc": 0.06929098414388539,
+      "daily_icc": 0.07281272281249815,
+      "ew_icc": 0.07314781930474698,
       "n_firms": 28,
-      "method": "ICC calculation",
-      "source_file": "data/202608/icc_live_dow30_2026_0814.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 84 NYSE sessions",
+      "source_file": "data/202612/icc_live_dow30_2026_1214.csv"
     },
     {
-      "date": "2026-07-08",
+      "date": "2026-12-14",
       "family": "ndx100",
-      "daily_icc": 0.07186301969825432,
-      "ew_icc": 0.07647096775870323,
-      "n_firms": 102,
-      "method": "ICC calculation",
-      "source_file": "data/202607/icc_live_ndx100_2026_0708.csv"
+      "daily_icc": 0.079087423052128,
+      "ew_icc": 0.08550406797224137,
+      "n_firms": 100,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 111 NYSE sessions",
+      "source_file": "data/202612/icc_live_ndx100_2026_1214.csv"
     },
     {
-      "date": "2026-06-30",
+      "date": "2026-12-14",
       "family": "rut1000",
-      "daily_icc": 0.07544389945020497,
-      "ew_icc": 0.08690743027866409,
-      "n_firms": 975,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_rut1000_2026_0630.csv"
+      "daily_icc": 0.07876765918036875,
+      "ew_icc": 0.09152781064248737,
+      "n_firms": 959,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 116 NYSE sessions",
+      "source_file": "data/202612/icc_live_rut1000_2026_1214.csv"
     },
     {
       "date": "2026-12-14",
@@ -70,6 +70,16 @@
   "monthly": [
     {
       "family": "dow30",
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.07281272281249815,
+      "ew_icc": 0.07314781930474698,
+      "n_firms": 28,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 84 NYSE sessions",
+      "source_file": "data/202612/icc_live_dow30_2026_1214.csv"
+    },
+    {
+      "family": "dow30",
       "month": "2026-08",
       "month_end_date": "2026-08-14",
       "daily_icc": 0.06903507055715197,
@@ -89,14 +99,14 @@
       "source_file": "data/202607/icc_live_dow30_2026_0731.csv"
     },
     {
-      "family": "dow30",
-      "month": "2026-06",
-      "month_end_date": "2026-06-30",
-      "daily_icc": 0.07080010914344628,
-      "ew_icc": 0.07365514092512289,
-      "n_firms": 30,
-      "method": "ICC calculation",
-      "source_file": "data/202606/icc_live_dow30_2026_0630.csv"
+      "family": "ndx100",
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.079087423052128,
+      "ew_icc": 0.08550406797224137,
+      "n_firms": 100,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 111 NYSE sessions",
+      "source_file": "data/202612/icc_live_ndx100_2026_1214.csv"
     },
     {
       "family": "ndx100",
@@ -119,14 +129,14 @@
       "source_file": "data/202606/icc_live_ndx100_2026_0630.csv"
     },
     {
-      "family": "ndx100",
-      "month": "2026-05",
-      "month_end_date": "2026-05-29",
-      "daily_icc": 0.07072287588167608,
-      "ew_icc": 0.07818975126549149,
-      "n_firms": 100,
-      "method": "ICC calculation",
-      "source_file": "data/202605/icc_live_ndx100_2026_0529.csv"
+      "family": "rut1000",
+      "month": "2026-12",
+      "month_end_date": "2026-12-14",
+      "daily_icc": 0.07876765918036875,
+      "ew_icc": 0.09152781064248737,
+      "n_firms": 959,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 116 NYSE sessions",
+      "source_file": "data/202612/icc_live_rut1000_2026_1214.csv"
     },
     {
       "family": "rut1000",
@@ -147,16 +157,6 @@
       "n_firms": 970,
       "method": "ICC calculation",
       "source_file": "data/202605/icc_live_rut1000_2026_0529.csv"
-    },
-    {
-      "family": "rut1000",
-      "month": "2026-04",
-      "month_end_date": "2026-04-30",
-      "daily_icc": 0.07466449233534309,
-      "ew_icc": 0.08633050470319657,
-      "n_firms": 972,
-      "method": "ICC calculation",
-      "source_file": "data/202604/icc_live_rut1000_2026_0430.csv"
     },
     {
       "family": "sp100",
@@ -300,32 +300,32 @@
             "days": [
               {
                 "date": "2026-12-14",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-14.csv"
               },
               {
                 "date": "2026-12-11",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-11.csv"
               },
               {
                 "date": "2026-12-10",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-10.csv"
               },
               {
                 "date": "2026-12-09",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-09.csv"
               },
               {
                 "date": "2026-12-08",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-08.csv"
               },
               {
                 "date": "2026-12-07",
-                "n_rows": 4,
+                "n_rows": 7,
                 "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-07.csv"
               },
               {
