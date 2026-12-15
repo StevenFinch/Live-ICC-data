@@ -541,17 +541,3 @@ function pageStatus(page, data) {
     setStatus("Failed to load page data: " + error.message, true);
   }
 })();
-
-
-  try {
-    const page = pageName();
-    if (page === "overview") await renderOverview();
-    else if (page === "downloads") await renderDownloads();
-    else await renderFamily(page);
-    setStatus("");
-  } catch (error) {
-    console.error(error);
-    setStatus(`Failed to load page data: ${error.message}`, true);
-  }
-})();
-
