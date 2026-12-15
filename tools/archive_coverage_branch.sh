@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source_dir="$ICC_COVERAGE_DIR"
+source_dir="$RUNNER_TEMP/icc-coverage"
 if [[ ! -d "$source_dir" ]]; then
   echo "No temporary coverage directory; skipping archive."
   exit 0
