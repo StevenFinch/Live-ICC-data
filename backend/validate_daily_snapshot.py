@@ -49,14 +49,24 @@ def core_ready(data: Path, asof: str) -> bool:
 
 
 def publication_ready(data: Path, asof: str) -> bool:
-    return core_ready(data, asof) and all(find_derived(data, k, asof) is not None for k in DERIVED)
+    if not core_ready(data, asof):
+        return False
+    # Offline rebuilds may publish the latest core/index history while retaining
+    # the last valid ETF/Country panels. Live collection still requires fresh derived data.
+    if os.environ.get("ICC_ALLOW_STALE_DERIVED", "false").lower() == "true":
+        return True
+    return all(find_derived(data, k, asof) is not None for k in DERIVED)
 
 
 def main():
     asof = os.environ["ICC_ASOF_DATE"]
+    allow_stale_derived = os.environ.get("ICC_ALLOW_STALE_DERIVED", "false").lower() == "true"
     if not publication_ready(DATA, asof):
         raise RuntimeError(f"Missing or invalid raw/derived inputs for {asof}; refusing to publish")
-    print(f"[validate] all required source panels valid for {asof}")
+    if allow_stale_derived:
+        print(f"[validate] core source panels valid for {asof}; optional ETF/Country panels may remain at last available date")
+    else:
+        print(f"[validate] all required source panels valid for {asof}")
 
 
 if __name__ == "__main__":

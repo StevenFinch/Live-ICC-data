@@ -2,7 +2,9 @@ name: Daily ICC + Build Website + Deploy Pages
 
 on:
   push:
-    branches: [data-website-2]
+    branches:
+      - data-website-2
+      - fix/icc-offline-rebuild-latest-core-20261215
     paths:
       - "backend/**"
       - "tests/**"
@@ -132,6 +134,8 @@ jobs:
         run: python -m backend.ensure_daily_derived
       - name: Validate required source panels
         if: steps.guard.outputs.mode != 'skip'
+        env:
+          ICC_ALLOW_STALE_DERIVED: ${{ steps.guard.outputs.mode == 'rebuild' && 'true' || 'false' }}
         run: python -m backend.validate_daily_snapshot
       - name: Checkpoint validated source data and pin commit
         if: steps.guard.outputs.mode != 'skip'

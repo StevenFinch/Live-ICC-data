@@ -12,7 +12,7 @@ import pandas as pd
 from backend.market_calendar import EASTERN, require_live_session
 from backend.snapshot_store import atomic_csv, find_raw, save_raw, validate_raw
 from backend.pipeline_guard import decide
-from backend.validate_daily_snapshot import find_derived, validate_derived
+from backend.validate_daily_snapshot import find_derived, publication_ready, validate_derived
 from backend import build_docs_data as build
 from backend.validate_public_site import expected_index_snapshot_pairs, validate_site
 
@@ -74,18 +74,36 @@ class StoreTests(unittest.TestCase):
             mode, date, _ = decide(Path(temp), datetime(2026, 12, 15, 17, 30, tzinfo=EASTERN), manual=False, rebuild_only=False)
             self.assertEqual((mode, date), ("collect", "2026-12-15"))
 
-    def test_push_rebuild_only_uses_latest_archived_session(self):
+    def test_push_rebuild_only_uses_latest_core_session_when_derived_is_stale(self):
         with tempfile.TemporaryDirectory() as temp:
             data = Path(temp)
             atomic_csv(data / "202612/icc_live_usall_2026_1214.csv", frame(day="2026-12-14"))
-            with patch("backend.pipeline_guard.publication_ready", return_value=True):
-                mode, day, _ = decide(
+            atomic_csv(data / "202612/icc_live_sp500_2026_1214.csv", frame(day="2026-12-14"))
+            with patch("backend.pipeline_guard.core_ready", return_value=True), patch(
+                "backend.pipeline_guard.publication_ready",
+                side_effect=AssertionError("offline rebuild must not require same-day optional derived panels"),
+            ):
+                mode, day, reason = decide(
                     data,
                     datetime(2026, 12, 15, 10, 33, tzinfo=EASTERN),
                     manual=False,
                     rebuild_only=True,
                 )
             self.assertEqual((mode, day), ("rebuild", "2026-12-14"))
+            self.assertIn("optional derived panels", reason)
+
+    def test_publication_validator_allows_stale_derived_only_when_explicitly_enabled(self):
+        data = Path("unused")
+        with patch("backend.validate_daily_snapshot.core_ready", return_value=True), patch(
+            "backend.validate_daily_snapshot.find_derived", return_value=None
+        ):
+            with patch.dict(os.environ, {"ICC_ALLOW_STALE_DERIVED": "true"}):
+                self.assertTrue(publication_ready(data, "2026-12-14"))
+            with patch.dict(os.environ, {"ICC_ALLOW_STALE_DERIVED": "false"}):
+                self.assertFalse(publication_ready(data, "2026-12-14"))
+        with patch("backend.validate_daily_snapshot.core_ready", return_value=False):
+            with patch.dict(os.environ, {"ICC_ALLOW_STALE_DERIVED": "true"}):
+                self.assertFalse(publication_ready(data, "2026-12-14"))
 
     def test_legacy_filename_disagreement_is_frozen_but_new_mismatch_rejected(self):
         import hashlib
