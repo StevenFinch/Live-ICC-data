@@ -309,9 +309,9 @@ def validate_yfinance_backcast(
             raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
         age_value = int(ages.iloc[0])
     else:
-        # First-generation yfinance backcasts lack seed_age_sessions. They may
-        # still be accepted when their seed snapshot is pinned by Git blob SHA-1.
-        verify_frozen_seed_snapshot()
+        # First-generation backcasts may lack seed_age_sessions. If the backcast
+        # itself was previously published, its immutable SHA-256 is sufficient;
+        # otherwise its seed must be pinned by the immutable raw-source manifest.
         if legacy_record:
             if (
                 legacy_record.get("data_status") != "reconstructed_backcast"
@@ -327,6 +327,8 @@ def validate_yfinance_backcast(
             actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
             if not expected_sha or actual_sha != expected_sha:
                 raise ValueError(f"Legacy backcast SHA-256 does not match published source manifest: {path}")
+        else:
+            verify_frozen_seed_snapshot()
 
     if legacy_record:
         if (
