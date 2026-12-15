@@ -64,7 +64,6 @@ jobs:
         timeout-minutes: 15
         env:
           ICC_ASOF_DATE: "2026-12-04"
-          ICC_ALLOW_STALE_INDICES: "true"
         run: |
           export ICC_SOURCE_COMMIT="$(git rev-parse HEAD)"
           python -m backend.validate_daily_snapshot

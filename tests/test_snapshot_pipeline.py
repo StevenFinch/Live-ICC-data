@@ -72,6 +72,19 @@ class StoreTests(unittest.TestCase):
             mode, date, _ = decide(Path(temp), datetime(2026, 12, 15, 17, 30, tzinfo=EASTERN), manual=False, rebuild_only=False)
             self.assertEqual((mode, date), ("collect", "2026-12-15"))
 
+    def test_push_rebuild_only_uses_latest_archived_session(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp)
+            atomic_csv(data / "202612/icc_live_usall_2026_1214.csv", frame(day="2026-12-14"))
+            with patch("backend.pipeline_guard.publication_ready", return_value=True):
+                mode, day, _ = decide(
+                    data,
+                    datetime(2026, 12, 15, 10, 33, tzinfo=EASTERN),
+                    manual=False,
+                    rebuild_only=True,
+                )
+            self.assertEqual((mode, day), ("rebuild", "2026-12-14"))
+
     def test_legacy_filename_disagreement_is_frozen_but_new_mismatch_rejected(self):
         import hashlib
         import json
