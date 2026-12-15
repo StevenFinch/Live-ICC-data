@@ -215,7 +215,7 @@ def validate_yfinance_backcast(
     actual_date: str,
     legacy_record: dict[str, Any] | None = None,
 ) -> bool:
-    """Validate new backcasts, or verify previously published legacy backcasts by hash."""
+    """Validate new backcasts, or verify legacy backcasts against immutable seed records."""
     if "data_status" not in df.columns:
         return False
     status = df["data_status"].fillna("").astype(str).str.strip()
@@ -266,6 +266,42 @@ def validate_yfinance_backcast(
         raise ValueError(f"Invalid frozen seed dates in backcast {path}")
 
     relative = path.relative_to(REPO).as_posix()
+    source_snapshot = one_value("source_snapshot")
+    seed_path = (REPO / source_snapshot).resolve()
+    data_root = DATA_DIR.resolve()
+    if not seed_path.is_relative_to(data_root) or seed_path == path.resolve():
+        raise ValueError(f"Backcast seed path is outside the raw data archive: {path}")
+    seed_meta = parse_snapshot_path(seed_path)
+    if (
+        not seed_path.is_file()
+        or seed_meta is None
+        or seed_meta["universe"] != universe
+        or seed_meta["date"] != seed_date
+    ):
+        raise ValueError(f"Backcast seed snapshot is missing or mismatched: {source_snapshot}")
+
+    def verify_frozen_seed_snapshot() -> None:
+        """Allow old rows without seed-age metadata only when their seed is immutable."""
+        legacy_path = REPO / "config" / "legacy_snapshot_manifest.json"
+        if not legacy_path.is_file():
+            raise ValueError(f"Missing frozen seed manifest for legacy backcast: {path}")
+        legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+        frozen = {item["path"]: item for item in legacy.get("snapshots", [])}
+        seed_record = frozen.get(source_snapshot)
+        if (
+            not seed_record
+            or str(seed_record.get("universe") or "").lower() != universe
+            or seed_record.get("date") != seed_date
+        ):
+            raise ValueError(f"Legacy backcast seed is not pinned in the immutable source manifest: {source_snapshot}")
+        blob = seed_path.read_bytes()
+        git_blob_sha = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+        if git_blob_sha != seed_record.get("git_blob_sha"):
+            raise ValueError(f"Legacy backcast seed SHA-1 does not match immutable source manifest: {source_snapshot}")
+        seed_df = load_snapshot(seed_path, expected_date=seed_date)
+        if len(seed_df) != int(seed_record.get("n_firms", -1)):
+            raise ValueError(f"Legacy backcast seed firm count changed: {source_snapshot}")
+
     age_value = None
     if "seed_age_sessions" in df.columns:
         ages = pd.to_numeric(df["seed_age_sessions"], errors="coerce")
@@ -273,25 +309,24 @@ def validate_yfinance_backcast(
             raise ValueError(f"Invalid or inconsistent seed age in backcast {path}")
         age_value = int(ages.iloc[0])
     else:
-        # Older already-published backcasts from the first recovery pass did not
-        # carry seed_age_sessions in their CSV. Trust them only if the previous
-        # source manifest pins this exact file and its SHA-256.
-        if not legacy_record:
-            raise ValueError(f"Legacy backcast has no seed_age_sessions or published manifest record: {path}")
-        if (
-            legacy_record.get("data_status") != "reconstructed_backcast"
-            or legacy_record.get("source_file") != relative
-            or str(legacy_record.get("universe") or "").lower() != universe
-            or legacy_record.get("date") != actual_date
-            or legacy_record.get("fundamentals_asof") != seed_date
-            or legacy_record.get("membership_asof") != membership_date
-            or legacy_record.get("seed_age_sessions") not in (None, "")
-        ):
-            raise ValueError(f"Legacy source manifest metadata does not match backcast: {path}")
-        expected_sha = str(legacy_record.get("sha256") or "")
-        actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
-        if not expected_sha or actual_sha != expected_sha:
-            raise ValueError(f"Legacy backcast SHA-256 does not match published source manifest: {path}")
+        # First-generation yfinance backcasts lack seed_age_sessions. They may
+        # still be accepted when their seed snapshot is pinned by Git blob SHA-1.
+        verify_frozen_seed_snapshot()
+        if legacy_record:
+            if (
+                legacy_record.get("data_status") != "reconstructed_backcast"
+                or legacy_record.get("source_file") != relative
+                or str(legacy_record.get("universe") or "").lower() != universe
+                or legacy_record.get("date") != actual_date
+                or legacy_record.get("fundamentals_asof") != seed_date
+                or legacy_record.get("membership_asof") != membership_date
+                or legacy_record.get("seed_age_sessions") not in (None, "")
+            ):
+                raise ValueError(f"Legacy source manifest metadata does not match backcast: {path}")
+            expected_sha = str(legacy_record.get("sha256") or "")
+            actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            if not expected_sha or actual_sha != expected_sha:
+                raise ValueError(f"Legacy backcast SHA-256 does not match published source manifest: {path}")
 
     if legacy_record:
         if (
@@ -307,20 +342,6 @@ def validate_yfinance_backcast(
             raise ValueError(f"Published backcast SHA-256 changed: {path}")
         if age_value is not None and legacy_record.get("seed_age_sessions") not in (None, "", age_value):
             raise ValueError(f"Published backcast seed age changed: {path}")
-
-    source_snapshot = one_value("source_snapshot")
-    seed_path = (REPO / source_snapshot).resolve()
-    data_root = DATA_DIR.resolve()
-    if not seed_path.is_relative_to(data_root) or seed_path == path.resolve():
-        raise ValueError(f"Backcast seed path is outside the raw data archive: {path}")
-    seed_meta = parse_snapshot_path(seed_path)
-    if (
-        not seed_path.is_file()
-        or seed_meta is None
-        or seed_meta["universe"] != universe
-        or seed_meta["date"] != seed_date
-    ):
-        raise ValueError(f"Backcast seed snapshot is missing or mismatched: {source_snapshot}")
 
     for column in ("source_icc_method", "reconstruction_note"):
         if df[column].fillna("").astype(str).str.strip().eq("").any():

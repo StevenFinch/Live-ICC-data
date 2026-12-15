@@ -164,6 +164,53 @@ class StoreTests(unittest.TestCase):
             self.assertIn("YFinance", build.snapshot_method(snapshots[0]))
 
 
+
+    def test_unpublished_legacy_backcast_without_seed_age_requires_frozen_seed_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            seed_path = data / "202608/icc_live_dow30_2026_0814.csv"
+            backcast_path = data / "202608/icc_live_dow30_2026_0817.csv"
+            atomic_csv(seed_path, frame(30, "2026-08-14"))
+
+            backcast = frame(30, "2026-08-17")
+            backcast["data_status"] = "reconstructed_backcast"
+            backcast["reconstruction_type"] = "historical_price_plus_frozen_seed_fundamentals"
+            backcast["price_source"] = "yfinance:daily_close"
+            backcast["fundamentals_asof"] = "2026-08-14"
+            backcast["membership_asof"] = "2026-08-14"
+            backcast["source_snapshot"] = "data/202608/icc_live_dow30_2026_0814.csv"
+            backcast["source_icc_method"] = "forecast_icc"
+            backcast["reconstruction_note"] = "Historical close plus frozen seed fundamentals."
+            atomic_csv(backcast_path, backcast)
+
+            config = root / "config"
+            config.mkdir()
+            manifest_path = config / "legacy_snapshot_manifest.json"
+            manifest_path.write_text(json.dumps({"cutoff_date": "2026-12-04", "snapshots": []}))
+
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(
+                os.environ, {"ICC_ASOF_DATE": "2026-12-14"}
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Unable to reproduce"):
+                    build.discover_snapshots()
+
+                blob = seed_path.read_bytes()
+                git_blob_sha = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+                manifest_path.write_text(json.dumps({
+                    "cutoff_date": "2026-12-04",
+                    "snapshots": [{
+                        "path": "data/202608/icc_live_dow30_2026_0814.csv",
+                        "git_blob_sha": git_blob_sha,
+                        "date": "2026-08-14",
+                        "universe": "dow30",
+                        "n_firms": 30,
+                    }],
+                }))
+                snapshots = build.discover_snapshots()
+
+            self.assertIn(backcast_path, [snapshot.path for snapshot in snapshots])
+
     def test_legacy_published_backcast_without_seed_age_is_verified_by_manifest_hash(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
