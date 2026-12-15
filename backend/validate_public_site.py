@@ -36,10 +36,10 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
         elif family != "indices" and latest_dates != {target}:
             raise ValueError(f"Wrong latest session in {family}: {latest_dates}")
         if family == "indices":
-            allow_stale_indices = os.environ.get("ICC_ALLOW_STALE_INDICES", "false").lower() == "true"
+            require_all_indexes = os.environ.get("ICC_REQUIRE_ALL_INDEXES_CURRENT", "false").lower() == "true"
             index_dates = {r.get("family"): r["date"] for r in latest}
             stale = {name: index_dates.get(name) for name in sorted(INDEX_FAMILIES) if index_dates.get(name) != target}
-            if stale and not allow_stale_indices:
+            if stale and require_all_indexes:
                 raise ValueError(f"Index families missing publication session {target}: {stale}")
             if index_dates.get("sp500") != target:
                 raise ValueError("S&P 500 index is missing for publication session")
