@@ -1,0 +1,4 @@
+date,family,daily_icc,ew_icc,n_firms,method,source_file
+2026-12-01,dow30,0.07073929192190427,0.07104625698768827,28,YFinance historical-close backcast; frozen fundamentals as of 2026-08-14; seed age 75 NYSE sessions,data/202612/icc_live_dow30_2026_1201.csv
+2026-12-01,ndx100,0.07633893952210527,0.08258934387660372,100,YFinance historical-close backcast; frozen fundamentals as of 2026-07-08; seed age 102 NYSE sessions,data/202612/icc_live_ndx100_2026_1201.csv
+2026-12-01,rut1000,0.07629396549687119,0.08825166918839512,959,YFinance historical-close backcast; frozen fundamentals as of 2026-06-30; seed age 107 NYSE sessions,data/202612/icc_live_rut1000_2026_1201.csv
