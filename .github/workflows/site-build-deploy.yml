@@ -1,6 +1,14 @@
 name: Daily ICC + Build Website + Deploy Pages
 
 on:
+  pull_request:
+    branches: [data-website-2]
+    paths:
+      - "backend/**"
+      - "tests/**"
+      - "run_daily_icc.py"
+      - "requirements.txt"
+      - ".github/workflows/site-build-deploy.yml"
   workflow_dispatch:
     inputs:
       force_recalc:
@@ -29,9 +37,8 @@ on:
           - "false"
 
   schedule:
-    # Run after 5pm US Eastern time all year.
-    # 21:30 UTC = 4:30pm EDT in summer and 5:30pm EST in winter.
-    - cron: "30 21 * * 1-5"
+    # 22:30 UTC is 5:30pm EST / 6:30pm EDT.
+    - cron: "30 22 * * 1-5"
 
 permissions:
   contents: write
@@ -43,7 +50,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q backend run_daily_icc.py tests
+      - run: python -m unittest discover -s tests -v
+
   build-and-deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -116,78 +138,50 @@ jobs:
         run: |
           python - <<'PY'
           import os
-          import re
-          from pathlib import Path
-          from datetime import datetime, timedelta
+          from datetime import datetime
           from zoneinfo import ZoneInfo
+          from pathlib import Path
+          from backend.market_calendar import latest_completed_session_date
+          from backend.build_docs_data import load_snapshot, parse_snapshot_path
 
-          data_dir = Path("data")
           now = datetime.now(ZoneInfo("America/New_York"))
-
-          snap_re = re.compile(r"^icc_live_usall_(\d{4})_(\d{4})(?:_r\d+)?\.csv$")
-
-          def previous_business_day(d):
-              d = d - timedelta(days=1)
-              while d.weekday() >= 5:
-                  d -= timedelta(days=1)
-              return d
-
-          # Scheduled runs happen after 5pm ET by design.
-          # Manual runs before 5pm ET should target the previous business day.
-          if now.weekday() >= 5:
-              target_date = previous_business_day(now.date())
-              reason = "weekend"
-          elif now.hour < 17:
-              target_date = previous_business_day(now.date())
-              reason = "before 5pm ET"
-          else:
-              target_date = now.date()
-              reason = "after 5pm ET"
-
-          latest_valid_date = None
-          latest_valid_file = None
-
-          # Find the latest valid non-empty usall snapshot.
-          for p in data_dir.glob("*/*.csv"):
-              m = snap_re.match(p.name)
-              if not m:
+          target = latest_completed_session_date(now)
+          # Live estimates are not point-in-time historical data. Only collect
+          # on the actual trading day after its close; never backdate live quotes.
+          should_run = target == now.date()
+          valid = {}
+          for path in sorted(Path("data").glob("*/*.csv")):
+              meta = parse_snapshot_path(path)
+              if not meta or meta["universe"] not in {"usall", "sp500"}:
+                  continue
+              if meta["date"] != target.isoformat():
                   continue
               try:
-                  if p.stat().st_size <= 0:
-                      continue
-              except FileNotFoundError:
-                  continue
-
-              dt = datetime.strptime(f"{m.group(1)}{m.group(2)}", "%Y%m%d").date()
-              if latest_valid_date is None or dt > latest_valid_date:
-                  latest_valid_date = dt
-                  latest_valid_file = str(p)
-
-          force_recalc = os.environ.get("FORCE_RECALC", "false").lower() == "true"
-          need_recalc = force_recalc or latest_valid_date is None or latest_valid_date < target_date
-
-          yyyymm = target_date.strftime("%Y%m")
-          date_tag = target_date.strftime("%Y_%m%d")
-
-          print(f"now_et={now.isoformat()}")
-          print(f"reason={reason}")
-          print(f"target_date={target_date.isoformat()}")
-          print(f"target_yyyymm={yyyymm}")
-          print(f"target_date_tag={date_tag}")
-          print(f"latest_valid_usall_date={latest_valid_date.isoformat() if latest_valid_date else ''}")
-          print(f"latest_valid_usall_file={latest_valid_file or ''}")
-          print(f"force_recalc={str(force_recalc).lower()}")
-          print(f"need_recalc={str(need_recalc).lower()}")
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"target_date={target_date.isoformat()}\n")
-              f.write(f"target_yyyymm={yyyymm}\n")
-              f.write(f"target_date_tag={date_tag}\n")
-              f.write(f"latest_valid_usall_date={latest_valid_date.isoformat() if latest_valid_date else ''}\n")
-              f.write(f"latest_valid_usall_file={latest_valid_file or ''}\n")
-              f.write(f"force_recalc={'true' if force_recalc else 'false'}\n")
-              f.write(f"need_recalc={'true' if need_recalc else 'false'}\n")
-              f.write(f"reason={reason}\n")
+                  df = load_snapshot(path)
+                  if set(df["date"]) == {target.isoformat()}:
+                      valid[meta["universe"]] = str(path)
+              except Exception as exc:
+                  print(f"Invalid snapshot {path}: {exc}")
+          need_recalc = should_run and (
+              os.environ["FORCE_RECALC"].lower() == "true"
+              or set(valid) != {"usall", "sp500"}
+          )
+          values = {
+              "should_run": str(should_run).lower(),
+              "target_date": target.isoformat(),
+              "target_yyyymm": target.strftime("%Y%m"),
+              "target_date_tag": target.strftime("%Y_%m%d"),
+              "need_recalc": str(need_recalc).lower(),
+              "latest_valid_usall_date": target.isoformat() if "usall" in valid else "",
+              "latest_valid_usall_file": valid.get("usall", ""),
+              "force_recalc": os.environ["FORCE_RECALC"],
+              "reason": "completed same-day session" if should_run else "no completed session today",
+          }
+          for key, value in values.items():
+              print(f"{key}={value}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for key, value in values.items():
+                  f.write(f"{key}={value}\n")
           PY
 
       - name: Show guard decision
@@ -204,43 +198,25 @@ jobs:
       - name: Run daily ICC raw snapshots
         if: steps.guard.outputs.need_recalc == 'true'
         env:
+          ICC_ASOF_DATE: ${{ steps.guard.outputs.target_date }}
           IGNORE_TIME_GUARD: "0"
           PYTHONPATH: ${{ github.workspace }}
         run: python run_daily_icc.py
 
       - name: Run extra index raw snapshots
-        if: steps.guard.outputs.need_recalc == 'true'
+        if: steps.guard.outputs.should_run == 'true'
         env:
+          ICC_ASOF_DATE: ${{ steps.guard.outputs.target_date }}
           PYTHONPATH: ${{ github.workspace }}
         run: python -m backend.run_extra_indices
 
-      - name: Force remove target-date derived outputs before refresh
-        if: github.event.inputs.force_derived_refresh == 'true' || github.event_name == 'schedule'
-        env:
-          TARGET_YYYYMM: ${{ steps.guard.outputs.target_yyyymm }}
-          TARGET_DATE_TAG: ${{ steps.guard.outputs.target_date_tag }}
-        run: |
-          echo "Removing target-date derived outputs for ${TARGET_DATE_TAG} if they exist."
-
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/etf_icc_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/etf_members_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/"*${TARGET_DATE_TAG}*.csv || true
-
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/country_adr_icc_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/country_adr_members_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/"*${TARGET_DATE_TAG}*.csv || true
-
-          echo "Remaining ETF derived files:"
-          find data/derived/etf -type f -name "*.csv" 2>/dev/null | sort | tail -10 || true
-
-          echo "Remaining Country / Region derived files:"
-          find data/derived/country_adr -type f -name "*.csv" 2>/dev/null | sort | tail -10 || true
-
       - name: Ensure ETF and Country / Region derived data
+        if: steps.guard.outputs.should_run == 'true'
         timeout-minutes: 45
         env:
           PYTHONPATH: ${{ github.workspace }}
           COUNTRY_ADR_FORCE_REBUILD: ${{ github.event.inputs.force_country_adr_rebuild || 'false' }}
+          ICC_ASOF_DATE: ${{ steps.guard.outputs.target_date }}
         run: |
           if [ -f backend/ensure_daily_derived.py ]; then
             python -m backend.ensure_daily_derived
@@ -250,64 +226,22 @@ jobs:
           fi
 
       - name: Validate derived data was generated
+        if: steps.guard.outputs.should_run == 'true'
         env:
-          TARGET_YYYYMM: ${{ steps.guard.outputs.target_yyyymm }}
-          TARGET_DATE_TAG: ${{ steps.guard.outputs.target_date_tag }}
-        run: |
-          echo "Checking target derived files for ${TARGET_DATE_TAG}"
-
-          ETF_FILE="data/derived/etf/${TARGET_YYYYMM}/etf_icc_${TARGET_DATE_TAG}.csv"
-          COUNTRY_FILE="data/derived/country_adr/${TARGET_YYYYMM}/country_adr_icc_${TARGET_DATE_TAG}.csv"
-
-          if [ ! -s "$ETF_FILE" ]; then
-            echo "Missing ETF derived file: $ETF_FILE"
-            echo "Available ETF derived files:"
-            find data/derived/etf -type f -name "*.csv" 2>/dev/null | sort | tail -20 || true
-            exit 1
-          fi
-
-          if [ ! -s "$COUNTRY_FILE" ]; then
-            echo "Missing Country / Region derived file: $COUNTRY_FILE"
-            echo "Available Country / Region derived files:"
-            find data/derived/country_adr -type f -name "*.csv" 2>/dev/null | sort | tail -20 || true
-            exit 1
-          fi
-
-          echo "ETF derived file exists: $ETF_FILE"
-          echo "Country / Region derived file exists: $COUNTRY_FILE"
-
-      - name: Checkpoint commit derived ETF and Country / Region data
-        env:
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          BRANCH="${BRANCH_NAME}"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git fetch origin "${BRANCH}" || true
-
-          ts=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-
-          git add -A data/derived backend/__init__.py || true
-
-          if git diff --cached --quiet; then
-            echo "No derived data changes to checkpoint."
-          else
-            git commit -m "Checkpoint ETF Country Region derived data ${ts} [skip ci]" || true
-            git pull --rebase --autostash origin "${BRANCH}" || true
-            git push origin HEAD:"${BRANCH}" || true
-          fi
+          TARGET_DATE: ${{ steps.guard.outputs.target_date }}
+        run: python -m backend.validate_daily_snapshot
 
       - name: Build website data under docs/data
+        if: steps.guard.outputs.should_run == 'true'
         timeout-minutes: 60
         env:
           PYTHONPATH: ${{ github.workspace }}
           COUNTRY_ADR_FORCE_REBUILD: "false"
+          ICC_ASOF_DATE: ${{ steps.guard.outputs.target_date }}
         run: python -m backend.build_docs_data --universe usall
 
       - name: Clean Country / Region public outputs if tool exists
+        if: steps.guard.outputs.should_run == 'true'
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
@@ -318,6 +252,7 @@ jobs:
           fi
 
       - name: Sanitize public data if tool exists
+        if: steps.guard.outputs.should_run == 'true'
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
@@ -328,6 +263,7 @@ jobs:
           fi
 
       - name: Validate generated website data
+        if: steps.guard.outputs.should_run == 'true'
         run: |
           echo "Checking generated docs/data files..."
 
@@ -363,6 +299,7 @@ jobs:
           echo "Generated docs/data files are valid."
 
       - name: Generate FILES.md manifest if tool exists
+        if: steps.guard.outputs.should_run == 'true'
         run: |
           if [ -f tools/generate_files_manifest.py ]; then
             python tools/generate_files_manifest.py
@@ -371,6 +308,7 @@ jobs:
           fi
 
       - name: Commit final site data back to repo
+        if: steps.guard.outputs.should_run == 'true'
         env:
           BRANCH_NAME: ${{ github.ref_name }}
         run: |
@@ -380,28 +318,31 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git fetch origin "${BRANCH}" || true
+          git fetch origin "${BRANCH}"
 
           ts=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
 
-          git add -A data docs backend/__init__.py FILES.md || true
+          git add -A data docs backend/__init__.py FILES.md
 
           if git diff --cached --quiet; then
             echo "No final site data changes to commit."
           else
-            git commit -m "Update ICC site data ${ts} [skip ci]" || true
-            git pull --rebase --autostash origin "${BRANCH}" || true
-            git push origin HEAD:"${BRANCH}" || true
+            git commit -m "Update ICC site data ${ts} [skip ci]"
+            git pull --rebase --autostash origin "${BRANCH}"
+            git push origin HEAD:"${BRANCH}"
           fi
 
       - name: Setup Pages
+        if: steps.guard.outputs.should_run == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: steps.guard.outputs.should_run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
 
       - name: Deploy to GitHub Pages
+        if: steps.guard.outputs.should_run == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
