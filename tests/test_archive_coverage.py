@@ -43,6 +43,37 @@ class CoverageArchiveTests(unittest.TestCase):
                 self.assertEqual(record["git_blob_sha"], git_blob_sha1(payload))
                 self.assertEqual(record["sha256"], hashlib.sha256(payload).hexdigest())
 
+    def test_migrates_seed_manifest_to_sha256_without_changing_archive_blob(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            archive = root / "archive"
+            source.mkdir()
+            archive.mkdir()
+            payload = b"ticker,icc,date\nAAA,0.05,2026-05-13\n"
+            relative = "data/coverage/2026-05/sp500_diagnostics_2026_0513.csv"
+            stored = archive / relative
+            stored.parent.mkdir(parents=True)
+            stored.write_bytes(payload)
+            (archive / "coverage_manifest.json").write_text(json.dumps({
+                "schema_version": 1,
+                "archive_branch": "icc-coverage-archive",
+                "files": [{
+                    "source_path": "data/coverage/sp500_diagnostics_2026_0513.csv",
+                    "archive_path": relative,
+                    "git_blob_sha": git_blob_sha1(payload),
+                    "bytes": len(payload),
+                    "month": "2026-05",
+                }],
+            }))
+
+            result = archive_coverage(source, archive)
+            manifest = json.loads((archive / "coverage_manifest.json").read_text())
+
+            self.assertEqual(result["new_files"], 0)
+            self.assertEqual(manifest["files"][0]["sha256"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(stored.read_bytes(), payload)
+
     def test_archive_is_idempotent_and_preserves_conflicting_reruns(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
