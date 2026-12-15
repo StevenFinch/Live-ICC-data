@@ -761,20 +761,25 @@ def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
 
 
 def build_raw_tree(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Build ZIPs directly from canonical raw files, without making CSV copies."""
+    """Build monthly ZIPs from canonical raw files; omit duplicate annual bundles."""
     result = {}
     for group in ["usall", "sp500", "other_indices"]:
         group_records = [r for r in records if r["raw_group"] == group]
+        archive_dir = RAW_DOWNLOADS / group
+        # Remove annual bundles from earlier builds. Every file remains available
+        # through its immutable per-file URL and the smaller monthly ZIPs.
+        for old in archive_dir.glob(f"raw_{group}_????_all.zip*"):
+            if old.is_file():
+                old.unlink()
         years = []
         for year in sorted({r["year"] for r in group_records}, reverse=True):
             year_records = [r for r in group_records if r["year"] == year]
-            year_files = [REPO / r["source_file"] for r in year_records]
             months = []
             for month in sorted({r["month"] for r in year_records}, reverse=True):
                 month_records = [r for r in year_records if r["month"] == month]
                 month_files = [REPO / r["source_file"] for r in month_records]
-                months.append({"month": f"{year}-{month}", "n_files": len(month_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / year / f"raw_{group}_{year}_{month}_all.zip", month_files, max_bytes=80 * 1024**2), "days": sorted(month_records, key=lambda r: (r["date"], r["universe"]), reverse=True)})
-            years.append({"year": year, "n_files": len(year_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / f"raw_{group}_{year}_all.zip", year_files, max_bytes=80 * 1024**2), "months": months})
+                months.append({"month": f"{year}-{month}", "n_files": len(month_records), "download_all_zip": make_zip(archive_dir / year / f"raw_{group}_{year}_{month}_all.zip", month_files, max_bytes=80 * 1024**2), "days": sorted(month_records, key=lambda r: (r["date"], r["universe"]), reverse=True)})
+            years.append({"year": year, "n_files": len(year_records), "download_all_zip": None, "months": months})
         result[group] = {"label": {"usall": "All-market raw snapshots", "sp500": "S&P 500 raw snapshots", "other_indices": "Other index raw snapshots"}[group], "years": years}
     return result
 
