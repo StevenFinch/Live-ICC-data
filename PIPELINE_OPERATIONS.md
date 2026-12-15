@@ -33,9 +33,10 @@ described as an original historical ICC observation.
   row dates and are explicitly identified; new snapshots cannot do this.
 - Source data are committed before site generation. The site catalog links raw
   files to that immutable commit, and `docs/data/source_manifest.json` records
-  input checksums. Month and year ZIPs use canonical data; ZIPs are cached by
-  source digest and a ZIP larger than 80 MiB is replaced by individual download
-  links. A generated site larger than 850 MiB is stopped, not published.
+  input checksums. Monthly ZIPs use canonical data and are cached by source
+  digest; duplicate annual ZIP bundles are omitted because individual CSVs and
+  monthly archives remain available. A generated site larger than 850 MiB is
+  stopped, not published.
 - The three obsolete generated download directories under docs are pruned
   during the published build. The canonical `data/YYYYMM` and
   `data/derived` archives and their git history remain untouched.
@@ -43,6 +44,12 @@ described as an original historical ICC observation.
   validation and site validation must pass before Pages deployment. Raw
   source data may be checkpointed before a later stage fails; retry preserves
   valid raw snapshots and completes missing same-day derived data.
+
+- Coverage diagnostics and universe-candidate audit files are written to a
+  runner-temporary directory and appended to the `icc-coverage-archive` branch.
+  Its `coverage_manifest.json` records immutable Git blob IDs, SHA-256 digests
+  and sizes. These audit files are not part of the production branch checkout
+  or website build; canonical ICC raw snapshots remain in `data/YYYYMM`.
 
 This is an incremental storage optimization inside the existing public
 repository. The yfinance backcast is a clearly separated estimate layer, not a

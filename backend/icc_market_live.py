@@ -43,7 +43,7 @@ except Exception:
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-COVERAGE_DIR = ROOT / "data" / "coverage"
+COVERAGE_DIR = pathlib.Path(os.environ.get("ICC_COVERAGE_DIR", str(ROOT / "data" / "coverage")))
 PAUSE_EVERY, PAUSE_SEC = 20, 0.6
 G_MIN, G_MAX = 0.01, 0.75
 BAD_SYM = re.compile(r"[^A-Z\.\-]")
