@@ -98,7 +98,7 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
             for row in history_rows
         }
         raw_pattern = re.compile(
-            r"^icc_live_(dow30|ndx100|rut1000|sp100|sp400|sp500|sp600)_(\\d{4})_(\\d{4})(?:_r\\d+)?\\.csv$"
+            r"^icc_live_(dow30|ndx100|rut1000|sp100|sp400|sp500|sp600)_(\d{4})_(\d{4})(?:_r\d+)?\.csv$"
         )
         expected_pairs = set()
         raw_data_dir = Path(__file__).resolve().parents[1] / "data"
