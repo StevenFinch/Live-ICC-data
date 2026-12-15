@@ -10,6 +10,7 @@ on:
       - "backend/snapshot_store.py"
       - "backend/build_docs_data.py"
       - "tests/test_yfinance_backfill.py"
+      - "tests/test_snapshot_pipeline.py"
       - ".github/workflows/yfinance-history-repair.yml"
 
   workflow_dispatch:
