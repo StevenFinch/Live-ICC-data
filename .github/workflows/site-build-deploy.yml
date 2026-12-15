@@ -2,7 +2,9 @@ name: Daily ICC + Build Website + Deploy Pages
 
 on:
   push:
-    branches: [data-website-2]
+    branches:
+      - data-website-2
+      - fix/icc-offline-rebuild-latest-core-20261215
     paths:
       - "backend/**"
       - "tests/**"
