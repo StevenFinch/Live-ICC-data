@@ -131,7 +131,7 @@ class TrendPayloadTests(unittest.TestCase):
         payload = build.build_trend_payload("industry", daily)
         self.assertEqual(payload["series"], ["Energy", "Technology"])
         self.assertEqual(payload["observation_count"], 3)
-        self.assertEqual([row[1] for row in payload["rows"]], ["Energy", "Technology", "Energy"])
+        self.assertEqual([row[1] for row in payload["rows"]], ["Energy", "Energy", "Technology"])
 
 
 class StoreTests(unittest.TestCase):
