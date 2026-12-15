@@ -158,6 +158,11 @@ function downloadCards(id, downloads) {
   }).join("")}</div>`;
 }
 
+function archiveZipLink(item, period) {
+  const url = item.download_all_zip || item.zip;
+  return url ? `<a href="${url}">Download ${period} ZIP</a>` : "";
+}
+
 function archiveTree(id, tree) {
   const el = $(id);
   if (!el) return;
@@ -167,10 +172,10 @@ function archiveTree(id, tree) {
   }
   el.innerHTML = tree.map(year => `
     <details class="archive-level">
-      <summary><strong>${year.year}</strong> <a href="${year.zip || '#'}">Download year ZIP</a></summary>
+      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
       ${(year.months || []).map(month => `
         <details class="archive-level nested">
-          <summary>${month.month} <a href="${month.zip || '#'}">Download month ZIP</a></summary>
+          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
           ${(month.days || []).map(day => `
             <div class="archive-file">
               <span>${day.date || ""} · ${fmtNum(day.n_rows || day.n_firms)} rows</span>
@@ -192,10 +197,10 @@ function rawTree(id, rawGroup) {
   }
   el.innerHTML = rawGroup.years.map(year => `
     <details class="archive-level">
-      <summary><strong>${year.year}</strong> <a href="${year.zip || '#'}">Download year ZIP</a></summary>
+      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
       ${(year.months || []).map(month => `
         <details class="archive-level nested">
-          <summary>${month.month} <a href="${month.zip || '#'}">Download month ZIP</a></summary>
+          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
           ${(month.days || []).map(day => `
             <div class="archive-file">
               <span>${day.date} · ${day.universe} · ${fmtNum(day.n_firms)} firms</span>
@@ -346,10 +351,10 @@ function renderArchiveTreeHtml(tree) {
   if (!tree.length) return `<div class="empty">No archive yet.</div>`;
   return tree.map(year => `
     <details class="archive-level">
-      <summary><strong>${year.year}</strong> <a href="${year.zip || '#'}">Download year ZIP</a></summary>
+      <summary><strong>${year.year}</strong> ${archiveZipLink(year, "year")}</summary>
       ${(year.months || []).map(month => `
         <details class="archive-level nested">
-          <summary>${month.month} <a href="${month.zip || '#'}">Download month ZIP</a></summary>
+          <summary>${month.month} ${archiveZipLink(month, "month")}</summary>
           ${(month.days || []).map(day => `
             <div class="archive-file">
               <span>${day.date} · ${fmtNum(day.n_rows)} rows</span>
@@ -384,3 +389,4 @@ function setupRawTabs(raw) {
     setStatus(`Failed to load page data: ${error.message}`, true);
   }
 })();
+

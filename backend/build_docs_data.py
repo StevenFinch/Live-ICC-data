@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import argparse
-import inspect
+import hashlib
+import os
 import json
 import re
 import shutil
@@ -14,8 +15,9 @@ import numpy as np
 import pandas as pd
 from pandas.errors import EmptyDataError
 
-from backend.holdings_sources import build_etf_icc_panel
-from backend.country_adr_sources import build_country_region_icc_panel
+from backend.snapshot_store import file_sha256, MIN_ROWS, validate_raw
+from backend.validate_daily_snapshot import find_derived
+from backend.country_region_cleaner import clean_country_region_df
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -138,7 +140,7 @@ def parse_snapshot_path(path: Path) -> dict[str, Any] | None:
     }
 
 
-def load_snapshot(path: Path) -> pd.DataFrame:
+def load_snapshot(path: Path, *, expected_date: str | None = None) -> pd.DataFrame:
     """Load and normalize one raw ICC snapshot."""
     if path.stat().st_size <= 0:
         raise EmptyDataError(f"Empty file: {path}")
@@ -160,6 +162,10 @@ def load_snapshot(path: Path) -> pd.DataFrame:
     if "name" not in df.columns:
         df["name"] = ""
     df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    meta = parse_snapshot_path(path)
+    expected = expected_date or (meta["date"] if meta else None)
+    if expected and (df["date"].isna().any() or set(df["date"]) != {expected}):
+        raise ValueError(f"Mixed or mismatched snapshot dates in {path}")
     df = df[
         df["ticker"].notna()
         & df["date"].notna()
@@ -175,27 +181,58 @@ def load_snapshot(path: Path) -> pd.DataFrame:
 
 
 def discover_snapshots() -> list[Snapshot]:
-    """Discover all valid raw ICC snapshots and deduplicate by universe/date."""
+    """Freeze published source choices, and strictly validate new daily snapshots."""
+    manifest_path = REPO / "config" / "legacy_snapshot_manifest.json"
+    legacy = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    frozen = {item["path"]: item for item in legacy.get("snapshots", [])}
+    cutoff = legacy.get("cutoff_date", "")
+    target = os.environ.get("ICC_ASOF_DATE")
     candidates: list[tuple[tuple[str, str, int, str], Snapshot]] = []
+    seen = set()
     for path in DATA_DIR.glob("*/*.csv"):
         meta = parse_snapshot_path(path)
         if meta is None:
             continue
+        relative = path.relative_to(REPO).as_posix()
+        entry = frozen.get(relative)
+        actual_date = entry["date"] if entry else meta["date"]
+        if target and actual_date > target:
+            continue
+        if not entry and cutoff and actual_date <= cutoff:
+            # Preserve exactly the choices previously published, not alternate
+            # revisions of historic observations.
+            continue
+        if entry:
+            blob = path.read_bytes()
+            digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+            if digest != entry["git_blob_sha"]:
+                raise ValueError(f"Published historical source changed: {relative}")
+            if meta["date"] != actual_date:
+                print(f"[legacy] filename date {meta['date']} differs from published row date {actual_date}: {relative}")
         try:
-            df = load_snapshot(path)
+            df = load_snapshot(path, expected_date=actual_date)
+            if entry and len(df) != entry["n_firms"]:
+                raise ValueError(f"Published historical firm count changed for {relative}")
+            if not entry and meta["date"] == target and meta["universe"] in MIN_ROWS:
+                df = validate_raw(df, actual_date, min_rows=MIN_ROWS[meta["universe"]])
         except Exception as exc:
+            if entry:
+                raise RuntimeError(f"Unable to reproduce frozen historical source {relative}") from exc
             print(f"[build_docs_data] skip invalid raw snapshot {path}: {type(exc).__name__}: {exc}")
             continue
-        actual_date = str(df["date"].dropna().iloc[0])
+        seen.add(relative)
+        df = df[["ticker", "date", "mktcap", "ICC", "bm", "sector"]].copy()
+        df["sector"] = df["sector"].astype("category")
         snap = Snapshot(path, meta["universe"], actual_date, actual_date[:7].replace("-", ""), actual_date[:4], actual_date[5:7], int(meta["rerun"]), df)
         candidates.append(((snap.universe, snap.date, snap.rerun, snap.path.name), snap))
+    missing = {path for path, entry in frozen.items() if not target or entry["date"] <= target} - seen
+    if missing:
+        raise RuntimeError(f"Missing {len(missing)} frozen historical source files; examples={sorted(missing)[:5]}")
     candidates.sort(key=lambda x: x[0])
     latest: dict[tuple[str, str], Snapshot] = {}
     for _key, snap in candidates:
         latest[(snap.universe, snap.date)] = snap
-    out = list(latest.values())
-    out.sort(key=lambda s: (s.universe, s.date, s.rerun, s.path.name))
-    return out
+    return sorted(latest.values(), key=lambda s: (s.universe, s.date, s.rerun, s.path.name))
 
 
 def weighted_mean(values: pd.Series, weights: pd.Series) -> float:
@@ -274,7 +311,10 @@ def build_value(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFrame, 
         size_median = df["mktcap"].median()
         bm30, bm70 = df["bm"].quantile(0.30), df["bm"].quantile(0.70)
         df["size_bucket"] = np.where(df["mktcap"] <= size_median, "S", "B")
-        df["bm_bucket"] = pd.cut(df["bm"], bins=[-np.inf, bm30, bm70, np.inf], labels=["L", "M", "H"], include_lowest=True).astype(str)
+        if bm30 == bm70:
+            df["bm_bucket"] = np.where(df["bm"] <= bm30, "L", "H")
+        else:
+            df["bm_bucket"] = pd.cut(df["bm"], bins=[-np.inf, bm30, bm70, np.inf], labels=["L", "M", "H"], include_lowest=True).astype(str)
         df["portfolio"] = df["size_bucket"] + "/" + df["bm_bucket"]
         d = {p: weighted_mean(g["ICC"], g["mktcap"]) for p, g in df.groupby("portfolio")}
         growth = float((d["S/L"] + d["B/L"]) / 2.0) if pd.notna(d.get("S/L")) and pd.notna(d.get("B/L")) else np.nan
@@ -294,12 +334,12 @@ def build_industry(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFram
         if snap.universe != "usall":
             continue
         df = snap.df.copy()
-        df["sector"] = df["sector"].fillna("Unknown").astype(str)
+        df["sector"] = df["sector"].astype("string").fillna("Unknown")
         for sector, g in df.groupby("sector", dropna=False):
             rows.append({"date": snap.date, "group": sector, "daily_icc": weighted_mean(g["ICC"], g["mktcap"]), "ew_icc": float(g["ICC"].mean()), "n_firms": int(len(g)), "method": "ICC calculation", "source_file": str(snap.path.relative_to(REPO))})
     daily = pd.DataFrame(rows).sort_values(["group", "date"]).reset_index(drop=True) if rows else pd.DataFrame()
     monthly = month_end_rows(daily, ["group"], ["daily_icc", "ew_icc", "n_firms", "method", "source_file"]) if not daily.empty else pd.DataFrame()
-    latest = latest_by_group(daily, ["group"])
+    latest = latest_by_group(daily[daily["date"] == daily["date"].max()], ["group"]) if not daily.empty else daily
     return latest, daily, monthly
 
 
@@ -317,74 +357,13 @@ def build_indices(snapshots: list[Snapshot]) -> tuple[pd.DataFrame, pd.DataFrame
     return latest, daily, monthly
 
 
-def call_with_compatible_signature(func: Any, *args: Any, **kwargs: Any) -> Any:
-    """Call a helper using supported keyword arguments, with positional fallback."""
-    try:
-        sig = inspect.signature(func)
-        accepted = {k: v for k, v in kwargs.items() if k in sig.parameters}
-        return func(*args, **accepted)
-    except TypeError as first_error:
-        try:
-            return func(*args)
-        except TypeError:
-            raise first_error
-
-
-def write_returned_panel(kind: str, result: Any, asof_date: str) -> None:
-    """Persist returned ETF/Country panels if helper returns DataFrames instead of writing files."""
-    if result is None:
-        return
-    if isinstance(result, tuple):
-        panel = result[0] if len(result) >= 1 else None
-        members = result[1] if len(result) >= 2 else None
-    else:
-        panel = result
-        members = None
-    yyyymm = asof_date[:7].replace("-", "")
-    tag = asof_date.replace("-", "_")
-    root = DATA_DIR / "derived" / ("etf" if kind == "etf" else "country_adr") / yyyymm
-    root.mkdir(parents=True, exist_ok=True)
-    if isinstance(panel, pd.DataFrame) and not panel.empty:
-        panel = drop_duplicate_columns(panel)
-        if "date" not in panel.columns:
-            panel["date"] = asof_date
-        name = f"etf_icc_{tag}.csv" if kind == "etf" else f"country_adr_icc_{tag}.csv"
-        panel.to_csv(root / name, index=False)
-    if isinstance(members, pd.DataFrame) and not members.empty:
-        members = drop_duplicate_columns(members)
-        if "date" not in members.columns:
-            members["date"] = asof_date
-        name = f"etf_constituents_{tag}.csv" if kind == "etf" else f"country_adr_constituents_{tag}.csv"
-        members.to_csv(root / name, index=False)
-
-
-def archive_etf_and_country(latest_usall: Snapshot) -> None:
-    """Refresh ETF and Country / Region derived data for the latest all-market date."""
-    asof_date = latest_usall.date
-    print(f"[build_docs_data] refreshing ETF and Country / Region data for {asof_date}")
-    etf_result = call_with_compatible_signature(
-        build_etf_icc_panel,
-        latest_usall.df,
-        asof_date=asof_date,
-        config_path=REPO / "config" / "etfs.csv",
-        repo_root=REPO,
-        output_root=DATA_DIR / "derived" / "etf",
-    )
-    write_returned_panel("etf", etf_result, asof_date)
-    country_result = call_with_compatible_signature(
-        build_country_region_icc_panel,
-        asof_date=asof_date,
-        repo_root=REPO,
-        output_root=DATA_DIR / "derived" / "country_adr",
-    )
-    write_returned_panel("country", country_result, asof_date)
-
-
 def read_derived_family(kind: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Read archived derived ETF/Country files if they exist."""
     root = DATA_DIR / "derived" / ("etf" if kind == "etf" else "country_adr")
     files = sorted(root.glob("*/*.csv")) if root.exists() else []
     files = [p for p in files if "constituents" not in p.name and "member" not in p.name]
+    target = os.environ.get("ICC_ASOF_DATE")
+    selected = find_derived(DATA_DIR, "etf" if kind == "etf" else "country_adr", target) if target else None
     frames = []
     for path in files:
         try:
@@ -394,6 +373,15 @@ def read_derived_family(kind: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
             if df.empty:
                 continue
             df = drop_duplicate_columns(df)
+            expected = re.fullmatch(r"(?:etf|country_adr)_icc_(\d{4})_(\d{2})_?(\d{2})\.csv", path.name)
+            if not expected:
+                continue
+            day = "-".join(expected.groups())
+            if target and day == target and selected and path != selected[0]:
+                continue
+            if "date" not in df or df["date"].isna().any() or set(df["date"].astype(str)) != {day}:
+                print(f"[build_docs_data] skip mismatched derived dates {path}")
+                continue
             df["source_file"] = str(path.relative_to(REPO))
             frames.append(df)
         except Exception as exc:
@@ -405,6 +393,9 @@ def read_derived_family(kind: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
     daily = drop_duplicate_columns(pd.concat(frames, ignore_index=True))
     daily["date"] = pd.to_datetime(daily["date"], errors="coerce").dt.strftime("%Y-%m-%d")
     daily = daily[daily["date"].notna()].copy()
+    target = os.environ.get("ICC_ASOF_DATE")
+    if target:
+        daily = daily[daily["date"] <= target].copy()
     if kind == "etf":
         if "ticker" not in daily.columns and "symbol" in daily.columns:
             daily["ticker"] = daily["symbol"]
@@ -414,12 +405,14 @@ def read_derived_family(kind: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
             daily["country"] = daily["country_region"]
         group_cols = ["country"] if "country" in daily.columns else []
     if group_cols:
-        daily = daily.sort_values(group_cols + ["date"]).drop_duplicates(group_cols + ["date"], keep="last")
+        daily = daily.sort_values(group_cols + ["date", "source_file"], kind="stable").drop_duplicates(group_cols + ["date"], keep="last")
     else:
         daily = daily.sort_values("date").drop_duplicates(["date"], keep="last")
+    if kind == "country":
+        daily = clean_country_region_df(daily, drop_unavailable=False)
     value_cols = [c for c in daily.columns if c not in set(group_cols + ["date", "month"])]
     monthly = month_end_rows(daily, group_cols, value_cols)
-    latest = latest_by_group(daily, group_cols)
+    latest = latest_by_group(daily[daily["date"] == daily["date"].max()], group_cols)
     return latest, daily.reset_index(drop=True), monthly
 
 
@@ -436,14 +429,36 @@ def write_csv(path: Path, df: pd.DataFrame) -> str:
     return to_web_path(path)
 
 
-def make_zip(zip_path: Path, files: list[Path]) -> str:
-    """Create a zip archive from files and return a browser-relative path."""
+def make_zip(zip_path: Path, files: list[Path], *, max_bytes: int | None = None) -> str | None:
+    """Stable ZIP bytes; never commit a GitHub-rejected oversized annual file."""
     zip_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for f in files:
-            if f.exists() and f.is_file():
-                zf.write(f, arcname=f.name)
-    return to_web_path(zip_path)
+    stamp = zip_path.with_suffix(".zip.inputs.sha256")
+    digest = hashlib.sha256("\n".join(f"{p.name}:{file_sha256(p)}" for p in sorted(files, key=lambda p: p.name)).encode()).hexdigest()
+    if stamp.is_file():
+        cached = stamp.read_text().strip()
+        if cached == digest and zip_path.is_file() and (max_bytes is None or zip_path.stat().st_size <= max_bytes):
+            return to_web_path(zip_path)
+        if cached == "oversize:" + digest and max_bytes is not None and not zip_path.exists():
+            return None
+    tmp = zip_path.with_suffix(".tmp")
+    try:
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for f in sorted(files, key=lambda p: p.name):
+                if not f.is_file():
+                    raise FileNotFoundError(f)
+                info = zipfile.ZipInfo(f.name, date_time=(1980, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with f.open("rb") as input_file, zf.open(info, "w") as target:
+                    shutil.copyfileobj(input_file, target)
+        if max_bytes is not None and tmp.stat().st_size > max_bytes:
+            zip_path.unlink(missing_ok=True)
+            stamp.write_text("oversize:" + digest + "\n")
+            return None
+        tmp.replace(zip_path)
+        stamp.write_text(digest + "\n")
+        return to_web_path(zip_path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def build_family_time_tree(family: str, daily: pd.DataFrame) -> list[dict[str, Any]]:
@@ -491,33 +506,41 @@ def build_family_downloads(family: str, latest: pd.DataFrame, daily: pd.DataFram
 
 
 def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
-    """Copy raw snapshots into docs downloads and build raw snapshot metadata."""
+    """Raw file links use an immutable source commit; no duplicate CSVs in Pages."""
     records = []
+    commit = os.environ.get("ICC_SOURCE_COMMIT", "")
+    repo = os.environ.get("GITHUB_REPOSITORY", "StevenFinch/Live-ICC-data")
+    if commit and not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Expected a full source commit SHA")
     for snap in snapshots:
         group = "usall" if snap.universe == "usall" else "sp500" if snap.universe == "sp500" else "other_indices"
-        out_dir = RAW_DOWNLOADS / group / snap.year / snap.month
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / snap.path.name
-        shutil.copy2(snap.path, out_path)
-        records.append({"raw_group": group, "date": snap.date, "year": snap.year, "month": snap.month, "universe": snap.universe, "n_firms": int(len(snap.df)), "csv": to_web_path(out_path)})
+        source = snap.path.relative_to(REPO).as_posix()
+        if commit:
+            csv_url = f"https://raw.githubusercontent.com/{repo}/{commit}/{source}"
+        else:
+            out_path = RAW_DOWNLOADS / group / snap.year / snap.month / snap.path.name
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(snap.path, out_path)
+            csv_url = to_web_path(out_path)
+        records.append({"raw_group": group, "date": snap.date, "year": snap.year, "month": snap.month, "universe": snap.universe, "n_firms": int(len(snap.df)), "csv": csv_url, "source_file": source, "sha256": file_sha256(snap.path), "filename_date": parse_snapshot_path(snap.path)["date"]})
     return records
 
 
 def build_raw_tree(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Build grouped raw snapshot tree with real year/month zip archives."""
+    """Build ZIPs directly from canonical raw files, without making CSV copies."""
     result = {}
     for group in ["usall", "sp500", "other_indices"]:
         group_records = [r for r in records if r["raw_group"] == group]
         years = []
         for year in sorted({r["year"] for r in group_records}, reverse=True):
             year_records = [r for r in group_records if r["year"] == year]
-            year_files = [DOCS_DIR / r["csv"].replace("./", "") for r in year_records]
+            year_files = [REPO / r["source_file"] for r in year_records]
             months = []
             for month in sorted({r["month"] for r in year_records}, reverse=True):
                 month_records = [r for r in year_records if r["month"] == month]
-                month_files = [DOCS_DIR / r["csv"].replace("./", "") for r in month_records]
-                months.append({"month": f"{year}-{month}", "n_files": len(month_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / year / f"raw_{group}_{year}_{month}_all.zip", month_files), "days": sorted(month_records, key=lambda r: (r["date"], r["universe"]), reverse=True)})
-            years.append({"year": year, "n_files": len(year_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / f"raw_{group}_{year}_all.zip", year_files), "months": months})
+                month_files = [REPO / r["source_file"] for r in month_records]
+                months.append({"month": f"{year}-{month}", "n_files": len(month_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / year / f"raw_{group}_{year}_{month}_all.zip", month_files, max_bytes=80 * 1024**2), "days": sorted(month_records, key=lambda r: (r["date"], r["universe"]), reverse=True)})
+            years.append({"year": year, "n_files": len(year_records), "download_all_zip": make_zip(RAW_DOWNLOADS / group / f"raw_{group}_{year}_all.zip", year_files, max_bytes=80 * 1024**2), "months": months})
         result[group] = {"label": {"usall": "All-market raw snapshots", "sp500": "S&P 500 raw snapshots", "other_indices": "Other index raw snapshots"}[group], "years": years}
     return result
 
@@ -549,14 +572,24 @@ def main() -> None:
     parser.add_argument("--universe", default="usall")
     _args = parser.parse_args()
     ensure_dirs()
+    if os.environ.get("ICC_SOURCE_COMMIT"):
+        # Only generated website copies, never the canonical data/ archives.
+        for name in ("raw", "zip", "zips"):
+            shutil.rmtree(DOWNLOADS / name, ignore_errors=True)
+        for path in RAW_DOWNLOADS.rglob("*.csv"):
+            path.unlink()
     snapshots = discover_snapshots()
+    target = os.environ.get("ICC_ASOF_DATE")
+    if target:
+        snapshots = [s for s in snapshots if s.date <= target]
     if not snapshots:
         raise RuntimeError("No valid raw ICC snapshots found under data/YYYYMM.")
     usall_snaps = [s for s in snapshots if s.universe == "usall"]
     if not usall_snaps:
         raise RuntimeError("No valid usall snapshot found.")
     latest_usall = sorted(usall_snaps, key=lambda s: s.date)[-1]
-    archive_etf_and_country(latest_usall)
+    if target and latest_usall.date != target:
+        raise RuntimeError(f"Expected US-all date {target}, got {latest_usall.date}")
     latest_mkt, daily_mkt, monthly_mkt = build_marketwide(snapshots)
     latest_val, daily_val, monthly_val = build_value(snapshots)
     latest_ind, daily_ind, monthly_ind = build_industry(snapshots)
@@ -573,6 +606,8 @@ def main() -> None:
     raw_records = copy_raw_snapshots(snapshots)
     raw_tree = build_raw_tree(raw_records)
     write_json(DOCS_DATA / "downloads_catalog.json", {"families": family_catalog, "raw_snapshots": raw_tree})
+    derived_manifest = [{"source_file": p.relative_to(REPO).as_posix(), "sha256": file_sha256(p)} for p in sorted((DATA_DIR / "derived").glob("*/*/*.csv"))]
+    write_json(DOCS_DATA / "source_manifest.json", {"asof_date": latest_usall.date, "source_commit": os.environ.get("ICC_SOURCE_COMMIT"), "raw": raw_records, "derived": derived_manifest})
     overview_rows = []
     for family in FAMILY_ORDER:
         latest, _daily, monthly = family_data[family]
@@ -594,3 +629,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

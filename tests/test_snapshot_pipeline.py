@@ -1,0 +1,129 @@
+from datetime import datetime
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import pandas as pd
+
+from backend.market_calendar import EASTERN, require_live_session
+from backend.snapshot_store import atomic_csv, find_raw, save_raw, validate_raw
+from backend.pipeline_guard import decide
+from backend.validate_daily_snapshot import find_derived, validate_derived
+from backend import build_docs_data as build
+from backend.validate_public_site import validate_site
+
+DAY = "2026-12-04"
+
+
+def frame(n=3, day=DAY):
+    return pd.DataFrame({
+        "ticker": [f"T{i}" for i in range(n)], "mktcap": range(1, n+1),
+        "ICC": [0.02 + i / (n * 8) for i in range(n)],
+        "date": day, "sector": "Technology", "bm": [0.01 + i / n for i in range(n)],
+    })
+
+
+class StoreTests(unittest.TestCase):
+    def test_invalid_rows_and_mixed_dates_rejected(self):
+        df = frame()
+        df.loc[0, "date"] = "2026-12-03"
+        with self.assertRaises(ValueError):
+            validate_raw(df, DAY)
+        with self.assertRaises(ValueError):
+            validate_raw(frame(), DAY, min_rows=4)
+        duplicate = pd.concat([frame(), frame()], ignore_index=True)
+        with self.assertRaises(ValueError):
+            validate_raw(duplicate, DAY)
+
+    def test_existing_snapshot_is_immutable_and_bad_revision_does_not_win(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = save_raw(root, "test", DAY, frame())
+            contents = path.read_bytes()
+            atomic_csv(path.with_stem(path.stem + "_r1"), frame(day="2026-12-03"))
+            self.assertEqual(find_raw(root, "test", DAY)[0], path)
+            self.assertEqual(save_raw(root, "test", DAY, frame(10)), path)
+            self.assertEqual(path.read_bytes(), contents)
+            self.assertIsNone(find_raw(root, "test", "2026-12-07"))
+
+    def test_date_override_cannot_backdate_live_quotes(self):
+        with patch.dict(os.environ, {"ICC_ASOF_DATE": DAY}):
+            with self.assertRaises(RuntimeError):
+                require_live_session(datetime(2026, 12, 7, 18, tzinfo=EASTERN))
+        with patch.dict(os.environ, {"ICC_ASOF_DATE": "2026-12-07"}):
+            with self.assertRaises(RuntimeError):
+                require_live_session(datetime(2026, 12, 7, 10, tzinfo=EASTERN))
+
+    def test_failed_derived_panel_not_eligible(self):
+        panel = pd.DataFrame({"date": [DAY], "ticker": ["SPY"], "icc": [None], "method": ["Unavailable"], "status": ["error"]})
+        members = pd.DataFrame({"date": [DAY]})
+        with self.assertRaises(ValueError):
+            validate_derived(panel, members, DAY, "ticker")
+
+    def test_before_close_skips_no_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            mode, _, _ = decide(Path(temp), datetime(2026, 12, 15, 10, 33, tzinfo=EASTERN), manual=True, rebuild_only=False)
+            self.assertEqual(mode, "skip")
+
+    def test_after_close_collects(self):
+        with tempfile.TemporaryDirectory() as temp:
+            mode, date, _ = decide(Path(temp), datetime(2026, 12, 15, 17, 30, tzinfo=EASTERN), manual=False, rebuild_only=False)
+            self.assertEqual((mode, date), ("collect", "2026-12-15"))
+
+    def test_legacy_filename_disagreement_is_frozen_but_new_mismatch_rejected(self):
+        import hashlib
+        import json
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            path = data / "202612/icc_live_test_2026_1203.csv"
+            atomic_csv(path, frame())
+            blob = path.read_bytes()
+            digest = hashlib.sha1(f"blob {len(blob)}\0".encode() + blob).hexdigest()
+            config = root / "config"
+            config.mkdir()
+            (config / "legacy_snapshot_manifest.json").write_text(json.dumps({"cutoff_date": DAY, "snapshots": [{"path": path.relative_to(root).as_posix(), "date": DAY, "universe": "test", "git_blob_sha": digest, "n_firms": 3}]}))
+            with patch.multiple(build, REPO=root, DATA_DIR=data), patch.dict(os.environ, {"ICC_ASOF_DATE": DAY}):
+                snapshots = build.discover_snapshots()
+                self.assertEqual(len(snapshots), 1)
+                self.assertEqual(snapshots[0].date, DAY)
+                atomic_csv(path, frame(4))
+                with self.assertRaisesRegex(ValueError, "Published historical source changed"):
+                    build.discover_snapshots()
+
+
+class OfflinePublicationTests(unittest.TestCase):
+    def test_real_archived_session_offline_build_and_reproducibility(self):
+        """Use the known source date (last healthy snapshot when incident was audited)."""
+        root = Path(__file__).resolve().parents[1]
+        from backend.validate_daily_snapshot import publication_ready
+        if not publication_ready(root / "data", DAY):
+            self.skipTest("known historical fixtures not available in this checkout")
+        with tempfile.TemporaryDirectory() as temp:
+            # Copy only two exact archived raw panels plus the two archived derived pairs.
+            import shutil
+            from backend.snapshot_store import file_sha256
+            work = Path(temp)
+            data = work / "data"
+            docs = work / "docs"
+            files = [find_raw(root / "data", u, DAY)[0] for u in ("usall", "sp500")]
+            for kind in ("etf", "country_adr"):
+                files.extend(find_derived(root / "data", kind, DAY))
+            for p in files:
+                dest = work / p.relative_to(root)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, dest)
+            before = {p.relative_to(work): file_sha256(p) for p in data.rglob("*.csv")}
+            commit = "a" * 40
+            with patch.multiple(build, REPO=work, DATA_DIR=data, DOCS_DIR=docs, DOCS_DATA=docs / "data", DOWNLOADS=docs / "data/downloads", RAW_DOWNLOADS=docs / "data/downloads/raw_snapshots", FAMILY_DOWNLOADS=docs / "data/downloads/families"), patch.dict(os.environ, {"ICC_ASOF_DATE": DAY, "ICC_SOURCE_COMMIT": commit}), patch("sys.argv", ["build_docs_data"]):
+                self.assertEqual(decide(data, datetime(2026, 12, 15, 10, 33, tzinfo=EASTERN), manual=True, rebuild_only=False)[:2], ("rebuild", DAY))
+                build.main()
+                validate_site(docs, DAY, commit)
+                first = {p.relative_to(docs): file_sha256(p) for p in docs.rglob("*") if p.is_file()}
+                build.main()
+                second = {p.relative_to(docs): file_sha256(p) for p in docs.rglob("*") if p.is_file()}
+                self.assertEqual(first, second)
+            self.assertEqual(before, {p.relative_to(work): file_sha256(p) for p in data.rglob("*.csv")})
+            self.assertFalse(list((docs / "data/downloads/raw_snapshots").rglob("*.csv")))

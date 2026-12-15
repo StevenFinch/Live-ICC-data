@@ -1,407 +1,151 @@
 name: Daily ICC + Build Website + Deploy Pages
 
 on:
+  pull_request:
+    branches: [data-website-2]
+    paths:
+      - "backend/**"
+      - "tests/**"
+      - "docs/app.js"
+      - "run_daily_icc.py"
+      - "requirements.txt"
+      - ".github/workflows/site-build-deploy.yml"
   workflow_dispatch:
     inputs:
-      force_recalc:
-        description: "Force recalculation of raw usall/sp500/index ICC snapshots"
+      rebuild_only:
+        description: "Rebuild website from last complete archived session without collecting live data"
         required: false
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
-      force_country_adr_rebuild:
-        description: "Force rebuild of Country / Region ADR universe"
-        required: false
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
-      force_derived_refresh:
-        description: "Force deletion and regeneration of ETF and Country / Region derived data for the target date"
-        required: false
-        default: "true"
-        type: choice
-        options:
-          - "true"
-          - "false"
-
+        default: false
+        type: boolean
   schedule:
-    # Run after 5pm US Eastern time all year.
-    # 21:30 UTC = 4:30pm EDT in summer and 5:30pm EST in winter.
-    - cron: "30 21 * * 1-5"
+    # 22:30 UTC is 5:30pm EST / 6:30pm EDT; always after regular close.
+    - cron: "30 22 * * 1-5"
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: daily-icc-pages
+  group: daily-icc-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q backend run_daily_icc.py tests
+      - run: python -m unittest discover -s tests -v
+      - run: node --check docs/app.js
+      - name: Full offline archive regression (PR only)
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 15
+        env:
+          ICC_ASOF_DATE: "2026-12-04"
+        run: |
+          export ICC_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          python -m backend.validate_daily_snapshot
+          python -m backend.build_docs_data --universe usall
+          python -m backend.validate_public_site
+          git diff --exit-code -- data
 
+  build-and-deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/data-website-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    defaults:
-      run:
-        shell: bash
-        working-directory: ${{ github.workspace }}
-
     env:
       PYTHONPATH: ${{ github.workspace }}
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - name: Mark workspace as safe
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-      - name: Debug workspace
-        run: |
-          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
-          pwd
-          ls -la
-          echo "Workflow event: ${{ github.event_name }}"
-          echo "Branch: ${{ github.ref_name }}"
-          echo "Backend directory:"
-          ls -la backend || true
-
-      - name: Ensure backend is a package
-        run: |
-          mkdir -p backend
-          if [ ! -f backend/__init__.py ]; then
-            echo '"""Backend package for Live ICC data library."""' > backend/__init__.py
-          fi
-          python - <<'PY'
-          import os
-          import sys
-          print("cwd =", os.getcwd())
-          print("PYTHONPATH =", os.environ.get("PYTHONPATH"))
-          print("sys.path[0:5] =", sys.path[0:5])
-          import backend
-          print("backend package import OK:", backend.__file__)
-          PY
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-            pip install openpyxl tzdata lxml html5lib || true
-          else
-            pip install pandas numpy yfinance requests lxml html5lib openpyxl python-dateutil tzdata
-          fi
-
-      - name: Decide target trading date and whether raw recalculation is needed
+      - run: pip install -r requirements.txt
+      - name: Choose collection or offline rebuild
         id: guard
         env:
-          FORCE_RECALC: ${{ github.event.inputs.force_recalc || 'false' }}
-        run: |
-          python - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-
-          data_dir = Path("data")
-          now = datetime.now(ZoneInfo("America/New_York"))
-
-          snap_re = re.compile(r"^icc_live_usall_(\d{4})_(\d{4})(?:_r\d+)?\.csv$")
-
-          def previous_business_day(d):
-              d = d - timedelta(days=1)
-              while d.weekday() >= 5:
-                  d -= timedelta(days=1)
-              return d
-
-          # Scheduled runs happen after 5pm ET by design.
-          # Manual runs before 5pm ET should target the previous business day.
-          if now.weekday() >= 5:
-              target_date = previous_business_day(now.date())
-              reason = "weekend"
-          elif now.hour < 17:
-              target_date = previous_business_day(now.date())
-              reason = "before 5pm ET"
-          else:
-              target_date = now.date()
-              reason = "after 5pm ET"
-
-          latest_valid_date = None
-          latest_valid_file = None
-
-          # Find the latest valid non-empty usall snapshot.
-          for p in data_dir.glob("*/*.csv"):
-              m = snap_re.match(p.name)
-              if not m:
-                  continue
-              try:
-                  if p.stat().st_size <= 0:
-                      continue
-              except FileNotFoundError:
-                  continue
-
-              dt = datetime.strptime(f"{m.group(1)}{m.group(2)}", "%Y%m%d").date()
-              if latest_valid_date is None or dt > latest_valid_date:
-                  latest_valid_date = dt
-                  latest_valid_file = str(p)
-
-          force_recalc = os.environ.get("FORCE_RECALC", "false").lower() == "true"
-          need_recalc = force_recalc or latest_valid_date is None or latest_valid_date < target_date
-
-          yyyymm = target_date.strftime("%Y%m")
-          date_tag = target_date.strftime("%Y_%m%d")
-
-          print(f"now_et={now.isoformat()}")
-          print(f"reason={reason}")
-          print(f"target_date={target_date.isoformat()}")
-          print(f"target_yyyymm={yyyymm}")
-          print(f"target_date_tag={date_tag}")
-          print(f"latest_valid_usall_date={latest_valid_date.isoformat() if latest_valid_date else ''}")
-          print(f"latest_valid_usall_file={latest_valid_file or ''}")
-          print(f"force_recalc={str(force_recalc).lower()}")
-          print(f"need_recalc={str(need_recalc).lower()}")
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"target_date={target_date.isoformat()}\n")
-              f.write(f"target_yyyymm={yyyymm}\n")
-              f.write(f"target_date_tag={date_tag}\n")
-              f.write(f"latest_valid_usall_date={latest_valid_date.isoformat() if latest_valid_date else ''}\n")
-              f.write(f"latest_valid_usall_file={latest_valid_file or ''}\n")
-              f.write(f"force_recalc={'true' if force_recalc else 'false'}\n")
-              f.write(f"need_recalc={'true' if need_recalc else 'false'}\n")
-              f.write(f"reason={reason}\n")
-          PY
-
-      - name: Show guard decision
-        run: |
-          echo "target_date = ${{ steps.guard.outputs.target_date }}"
-          echo "target_yyyymm = ${{ steps.guard.outputs.target_yyyymm }}"
-          echo "target_date_tag = ${{ steps.guard.outputs.target_date_tag }}"
-          echo "latest_valid_usall_date = ${{ steps.guard.outputs.latest_valid_usall_date }}"
-          echo "latest_valid_usall_file = ${{ steps.guard.outputs.latest_valid_usall_file }}"
-          echo "force_recalc = ${{ steps.guard.outputs.force_recalc }}"
-          echo "need_recalc = ${{ steps.guard.outputs.need_recalc }}"
-          echo "reason = ${{ steps.guard.outputs.reason }}"
-
-      - name: Run daily ICC raw snapshots
-        if: steps.guard.outputs.need_recalc == 'true'
-        env:
-          IGNORE_TIME_GUARD: "0"
-          PYTHONPATH: ${{ github.workspace }}
+          REBUILD_ONLY: ${{ inputs.rebuild_only || 'false' }}
+        run: python -m backend.pipeline_guard
+      - name: Publish target session to downstream steps
+        if: steps.guard.outputs.mode != 'skip'
+        run: echo "ICC_ASOF_DATE=${{ steps.guard.outputs.target_date }}" >> "$GITHUB_ENV"
+      - name: Collect core ICC snapshots
+        if: steps.guard.outputs.mode == 'collect'
+        timeout-minutes: 105
         run: python run_daily_icc.py
-
-      - name: Run extra index raw snapshots
-        if: steps.guard.outputs.need_recalc == 'true'
-        env:
-          PYTHONPATH: ${{ github.workspace }}
+      - name: Checkpoint raw snapshots before external derived requests
+        if: steps.guard.outputs.mode == 'collect'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive raw ICC ${ICC_ASOF_DATE} [skip ci]"
+            git push origin HEAD:data-website-2
+          fi
+      - name: Collect other indices (optional)
+        if: steps.guard.outputs.mode == 'collect'
+        timeout-minutes: 20
+        continue-on-error: true
         run: python -m backend.run_extra_indices
-
-      - name: Force remove target-date derived outputs before refresh
-        if: github.event.inputs.force_derived_refresh == 'true' || github.event_name == 'schedule'
-        env:
-          TARGET_YYYYMM: ${{ steps.guard.outputs.target_yyyymm }}
-          TARGET_DATE_TAG: ${{ steps.guard.outputs.target_date_tag }}
-        run: |
-          echo "Removing target-date derived outputs for ${TARGET_DATE_TAG} if they exist."
-
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/etf_icc_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/etf_members_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/etf/${TARGET_YYYYMM}/"*${TARGET_DATE_TAG}*.csv || true
-
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/country_adr_icc_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/country_adr_members_${TARGET_DATE_TAG}.csv" || true
-          rm -f "data/derived/country_adr/${TARGET_YYYYMM}/"*${TARGET_DATE_TAG}*.csv || true
-
-          echo "Remaining ETF derived files:"
-          find data/derived/etf -type f -name "*.csv" 2>/dev/null | sort | tail -10 || true
-
-          echo "Remaining Country / Region derived files:"
-          find data/derived/country_adr -type f -name "*.csv" 2>/dev/null | sort | tail -10 || true
-
-      - name: Ensure ETF and Country / Region derived data
-        timeout-minutes: 45
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-          COUNTRY_ADR_FORCE_REBUILD: ${{ github.event.inputs.force_country_adr_rebuild || 'false' }}
-        run: |
-          if [ -f backend/ensure_daily_derived.py ]; then
-            python -m backend.ensure_daily_derived
-          else
-            echo "backend/ensure_daily_derived.py not found."
-            exit 1
-          fi
-
-      - name: Validate derived data was generated
-        env:
-          TARGET_YYYYMM: ${{ steps.guard.outputs.target_yyyymm }}
-          TARGET_DATE_TAG: ${{ steps.guard.outputs.target_date_tag }}
-        run: |
-          echo "Checking target derived files for ${TARGET_DATE_TAG}"
-
-          ETF_FILE="data/derived/etf/${TARGET_YYYYMM}/etf_icc_${TARGET_DATE_TAG}.csv"
-          COUNTRY_FILE="data/derived/country_adr/${TARGET_YYYYMM}/country_adr_icc_${TARGET_DATE_TAG}.csv"
-
-          if [ ! -s "$ETF_FILE" ]; then
-            echo "Missing ETF derived file: $ETF_FILE"
-            echo "Available ETF derived files:"
-            find data/derived/etf -type f -name "*.csv" 2>/dev/null | sort | tail -20 || true
-            exit 1
-          fi
-
-          if [ ! -s "$COUNTRY_FILE" ]; then
-            echo "Missing Country / Region derived file: $COUNTRY_FILE"
-            echo "Available Country / Region derived files:"
-            find data/derived/country_adr -type f -name "*.csv" 2>/dev/null | sort | tail -20 || true
-            exit 1
-          fi
-
-          echo "ETF derived file exists: $ETF_FILE"
-          echo "Country / Region derived file exists: $COUNTRY_FILE"
-
-      - name: Checkpoint commit derived ETF and Country / Region data
-        env:
-          BRANCH_NAME: ${{ github.ref_name }}
+      - name: Collect ETF and Country / Region data once
+        if: steps.guard.outputs.mode == 'collect'
+        timeout-minutes: 30
+        run: python -m backend.ensure_daily_derived
+      - name: Validate required source panels
+        if: steps.guard.outputs.mode != 'skip'
+        run: python -m backend.validate_daily_snapshot
+      - name: Checkpoint validated source data and pin commit
+        if: steps.guard.outputs.mode != 'skip'
         run: |
           set -euo pipefail
-          BRANCH="${BRANCH_NAME}"
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git fetch origin "${BRANCH}" || true
-
-          ts=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-
-          git add -A data/derived backend/__init__.py || true
-
-          if git diff --cached --quiet; then
-            echo "No derived data changes to checkpoint."
-          else
-            git commit -m "Checkpoint ETF Country Region derived data ${ts} [skip ci]" || true
-            git pull --rebase --autostash origin "${BRANCH}" || true
-            git push origin HEAD:"${BRANCH}" || true
+          git add -A data
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive derived ICC ${ICC_ASOF_DATE} [skip ci]"
+            git push origin HEAD:data-website-2
           fi
-
-      - name: Build website data under docs/data
-        timeout-minutes: 60
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-          COUNTRY_ADR_FORCE_REBUILD: "false"
+          echo "ICC_SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Build website from archived inputs only
+        if: steps.guard.outputs.mode != 'skip'
+        timeout-minutes: 30
         run: python -m backend.build_docs_data --universe usall
-
-      - name: Clean Country / Region public outputs if tool exists
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-        run: |
-          if [ -f backend/clean_country_outputs.py ]; then
-            python -m backend.clean_country_outputs
-          else
-            echo "backend/clean_country_outputs.py not found, skip."
-          fi
-
-      - name: Sanitize public data if tool exists
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-        run: |
-          if [ -f backend/public_data_sanitizer.py ]; then
-            python -m backend.public_data_sanitizer
-          else
-            echo "backend/public_data_sanitizer.py not found, skip."
-          fi
-
-      - name: Validate generated website data
-        run: |
-          echo "Checking generated docs/data files..."
-
-          test -s docs/data/marketwide.json
-          test -s docs/data/value.json
-          test -s docs/data/industry.json
-          test -s docs/data/indices.json
-          test -s docs/data/etf.json
-          test -s docs/data/country.json
-          test -s docs/data/downloads_catalog.json
-
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          def latest_dates(path):
-              data = json.loads(Path(path).read_text())
-              rows = data.get("latest", [])
-              return sorted({r.get("date") for r in rows if r.get("date")})
-
-          etf_dates = latest_dates("docs/data/etf.json")
-          country_dates = latest_dates("docs/data/country.json")
-
-          print("etf latest dates:", etf_dates)
-          print("country latest dates:", country_dates)
-
-          if len(etf_dates) > 1:
-              raise SystemExit(f"ETF latest has mixed dates: {etf_dates}")
-          if len(country_dates) > 1:
-              raise SystemExit(f"Country / Region latest has mixed dates: {country_dates}")
-          PY
-
-          echo "Generated docs/data files are valid."
-
-      - name: Generate FILES.md manifest if tool exists
-        run: |
-          if [ -f tools/generate_files_manifest.py ]; then
-            python tools/generate_files_manifest.py
-          else
-            echo "tools/generate_files_manifest.py not found, skip."
-          fi
-
-      - name: Commit final site data back to repo
-        env:
-          BRANCH_NAME: ${{ github.ref_name }}
+      - name: Validate all public data, download links and Pages size
+        if: steps.guard.outputs.mode != 'skip'
+        run: python -m backend.validate_public_site
+      - name: Commit generated website
+        if: steps.guard.outputs.mode != 'skip'
         run: |
           set -euo pipefail
-          BRANCH="${BRANCH_NAME}"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git fetch origin "${BRANCH}" || true
-
-          ts=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-
-          git add -A data docs backend/__init__.py FILES.md || true
-
-          if git diff --cached --quiet; then
-            echo "No final site data changes to commit."
-          else
-            git commit -m "Update ICC site data ${ts} [skip ci]" || true
-            git pull --rebase --autostash origin "${BRANCH}" || true
-            git push origin HEAD:"${BRANCH}" || true
+          git add -A docs
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish ICC ${ICC_ASOF_DATE} [skip ci]"
+            git push origin HEAD:data-website-2
           fi
-
       - name: Setup Pages
+        if: steps.guard.outputs.mode != 'skip'
         uses: actions/configure-pages@v5
-
       - name: Upload Pages artifact
+        if: steps.guard.outputs.mode != 'skip'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
-
       - name: Deploy to GitHub Pages
+        if: steps.guard.outputs.mode != 'skip'
         id: deployment
         uses: actions/deploy-pages@v4
