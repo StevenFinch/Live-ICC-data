@@ -77,6 +77,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin "${GITHUB_REF_NAME}"
           git add -A data/reconstruction data/2026*
+          # compileall/imports touch tracked bytecode in this legacy repository.
+          # Restore it before rebasing the data-only commit.
+          git restore --worktree --source=HEAD -- backend/__pycache__ || true
+          git restore --worktree --source=HEAD -- tests/__pycache__ || true
           if git diff --cached --quiet; then
             echo "No new reconstructed raw snapshots to commit."
           else
