@@ -453,8 +453,8 @@ def run(
         github_output = os.environ.get("GITHUB_OUTPUT")
         if github_output:
             with open(github_output, "a", encoding="utf-8") as output:
-                output.write(f"end_date={end_date.isoformat()}\\n")
-                output.write(f"saved_count={len(existing_backcasts)}\\n")
+                output.write(f"end_date={end_date.isoformat()}\n")
+                output.write(f"saved_count={len(existing_backcasts)}\n")
         print(json.dumps(payload, indent=2))
         return payload
 
