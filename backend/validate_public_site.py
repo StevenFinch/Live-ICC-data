@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 FAMILIES = ("marketwide", "value", "industry", "indices", "etf", "country")
+INDEX_FAMILIES = {"dow30", "ndx100", "rut1000", "sp100", "sp400", "sp500", "sp600"}
 MAX_SITE_BYTES = 850 * 1024**2
 MAX_FILE_BYTES = 90 * 1024**2
 
@@ -34,8 +35,14 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
                 raise ValueError(f"Future derived observations in {family}: {latest_dates}")
         elif family != "indices" and latest_dates != {target}:
             raise ValueError(f"Wrong latest session in {family}: {latest_dates}")
-        if family == "indices" and not any(r.get("family") == "sp500" and r["date"] == target for r in latest):
-            raise ValueError("S&P 500 index is missing for publication session")
+        if family == "indices":
+            allow_stale_indices = os.environ.get("ICC_ALLOW_STALE_INDICES", "false").lower() == "true"
+            index_dates = {r.get("family"): r["date"] for r in latest}
+            stale = {name: index_dates.get(name) for name in sorted(INDEX_FAMILIES) if index_dates.get(name) != target}
+            if stale and not allow_stale_indices:
+                raise ValueError(f"Index families missing publication session {target}: {stale}")
+            if index_dates.get("sp500") != target:
+                raise ValueError("S&P 500 index is missing for publication session")
         if family == "marketwide" and {r["family"] for r in latest} != {"all_market", "sp500"}:
             raise ValueError("Marketwide series missing")
         value_key = "ivp" if family == "value" else "icc" if family in {"etf", "country"} else "daily_icc"
@@ -49,6 +56,24 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
     raw_records = {r["csv"]: r for r in manifest["raw"]}
     if not raw_records or not manifest["derived"]:
         raise ValueError("Missing source manifest")
+
+    # Backward-compatible files are still consumed by older charts and scripts.
+    for legacy_name, family_name in (("market_icc.json", "marketwide"), ("index_icc.json", "indices")):
+        legacy = json.loads((data / legacy_name).read_text())
+        canonical = json.loads((data / f"{family_name}.json").read_text())
+        if legacy.get("latest") != canonical.get("latest"):
+            raise ValueError(f"Stale legacy latest payload: {legacy_name}")
+        daily = legacy.get("daily") or []
+        if not daily or max(row.get("date", "") for row in daily) != target:
+            raise ValueError(f"Stale legacy daily history: {legacy_name}")
+        if legacy.get("downloads", {}).get("daily") != canonical.get("downloads", {}).get("daily_history_csv"):
+            raise ValueError(f"Legacy download path mismatch: {legacy_name}")
+
+    snapshot_index = json.loads((data / "all_snapshot_files.json").read_text())
+    manifest_sources = {row["source_file"] for row in manifest["raw"]}
+    index_sources = {row["source_file"] for row in snapshot_index.get("rows", [])}
+    if snapshot_index.get("asof_date") != target or index_sources != manifest_sources:
+        raise ValueError("Legacy all_snapshot_files index is stale or incomplete")
 
     def check(item):
         if isinstance(item, dict):

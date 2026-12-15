@@ -42,8 +42,9 @@ DEFAULT_UNIVERSES = (
 BACKCAST_METHOD = "yfinance_close_frozen_fundamentals_backcast"
 BACKCAST_NOTE = (
     "Yahoo Finance historical daily Close combined with frozen seed-date FE1, "
-    "growth, dividend, shares and book value. This is not point-in-time analyst "
-    "consensus and must not be interpreted as an original historical forecast."
+    "growth, dividend, shares, book value and universe membership. Seed age is "
+    "recorded in NYSE sessions. This is not point-in-time analyst consensus or "
+    "point-in-time index membership."
 )
 
 
@@ -262,6 +263,9 @@ def build_reconstructed_snapshot(
     """Recompute ICC from historical close and frozen seed-date fundamentals."""
     rows = []
     date_key = asof.isoformat()
+    seed_age_sessions = len(
+        trading_sessions(date.fromisoformat(seed_date) + timedelta(days=1), asof)
+    )
 
     for _, source in seed.iterrows():
         ticker = normalize_ticker(source.get("ticker"))
@@ -313,6 +317,7 @@ def build_reconstructed_snapshot(
             "price_source": "yfinance:daily_close",
             "fundamentals_asof": seed_date,
             "membership_asof": seed_date,
+            "seed_age_sessions": seed_age_sessions,
             "source_snapshot": seed_path,
             "g2_defaulted": bool(growth_defaulted),
             "reconstruction_note": BACKCAST_NOTE,
@@ -369,7 +374,7 @@ def run(
         if len(sessions) > max_seed_age_sessions:
             skipped.append({
                 "universe": universe,
-                "reason": "seed fundamentals/membership too stale for a defensible short-gap backcast",
+                "reason": "seed fundamentals/membership exceed the configured age limit",
                 "seed_date": seed_date_text,
                 "session_age": len(sessions),
                 "max_seed_age_sessions": max_seed_age_sessions,
@@ -426,6 +431,15 @@ def run(
                     except Exception:
                         seed_row_counts[seed_path] = None
                 seed_rows = seed_row_counts[seed_path]
+                try:
+                    seed_age_sessions = len(
+                        trading_sessions(
+                            date.fromisoformat(seed_date) + timedelta(days=1),
+                            date.fromisoformat(meta["date"]),
+                        )
+                    ) if seed_date else None
+                except ValueError:
+                    seed_age_sessions = None
                 coverage = round(len(frame) / seed_rows, 4) if seed_rows else None
                 existing_backcasts.append({
                     "universe": meta["universe"],
@@ -436,6 +450,7 @@ def run(
                     "coverage": coverage,
                     "seed_date": seed_date,
                     "seed_snapshot": seed_path,
+                    "seed_age_sessions": seed_age_sessions,
                     "sha256": file_sha256(path),
                     "price_source": "yfinance:daily_close",
                     "fundamentals_policy": "frozen_seed_snapshot",
@@ -452,6 +467,7 @@ def run(
             "limitations": [
                 "Only missing sessions after the most recent valid original snapshot are reconstructed.",
                 "FE1, g2, dividend, shares, book value and universe membership are frozen at seed_date.",
+                "Long-gap backcasts may use stale fundamentals and index membership; inspect seed_age_sessions.",
                 "The result is a historical-price backcast, not point-in-time historical analyst consensus.",
                 "Existing valid snapshots and the frozen legacy archive through 2026-12-04 are never overwritten.",
                 "Seeds older than max_seed_age_sessions are skipped rather than silently carried forward.",
@@ -524,6 +540,7 @@ def run(
                     "date": date_key,
                     "rows": len(reconstructed),
                     "coverage": round(coverage, 4),
+                    "seed_age_sessions": int(reconstructed["seed_age_sessions"].max()),
                     "dry_run": True,
                 })
                 continue
@@ -543,6 +560,7 @@ def run(
                 "coverage": round(coverage, 4),
                 "seed_date": job["seed_date"],
                 "seed_snapshot": job["seed_path_relative"],
+                "seed_age_sessions": int(reconstructed["seed_age_sessions"].max()),
                 "sha256": file_sha256(path),
                 "price_source": "yfinance:daily_close",
                 "fundamentals_policy": "frozen_seed_snapshot",

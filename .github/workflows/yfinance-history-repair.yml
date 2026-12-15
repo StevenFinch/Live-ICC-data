@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/icc-pipeline-20261215
+      - fix/icc-history-completeness-20261215
     paths:
       - "backend/repair_yfinance_history.py"
       - "backend/snapshot_store.py"
@@ -66,6 +67,7 @@ jobs:
       - name: Full offline archive regression (PR-equivalent)
         env:
           ICC_ASOF_DATE: "2026-12-04"
+          ICC_ALLOW_STALE_INDICES: "true"
         run: |
           export ICC_SOURCE_COMMIT="$(git rev-parse HEAD)"
           python -m backend.validate_daily_snapshot
@@ -78,12 +80,16 @@ jobs:
           git restore --worktree --source=HEAD -- docs
           git clean -fd -- docs
 
-      - name: Reconstruct recent missing sessions using yfinance
+      - name: Reconstruct missing sessions using yfinance
         id: repair
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
-          python -m backend.repair_yfinance_history --end-date "${{ inputs.end_date }}" --universes "${{ inputs.universes || 'usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000' }}" --max-seed-age-sessions "${{ inputs.max_seed_age_sessions || '10' }}" --batch-size 100
+          MAX_SEED_AGE="${{ inputs.max_seed_age_sessions || '10' }}"
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" == "fix/icc-history-completeness-20261215" ]]; then
+            MAX_SEED_AGE=130
+          fi
+          python -m backend.repair_yfinance_history --end-date "${{ inputs.end_date }}" --universes "${{ inputs.universes || 'usall,sp500,sp100,sp400,sp600,dow30,ndx100,rut1000' }}" --max-seed-age-sessions "$MAX_SEED_AGE" --batch-size 100
 
       - name: Commit immutable reconstructed raw snapshots
         id: archive

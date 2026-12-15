@@ -81,7 +81,16 @@ def snapshot_method(snap: Snapshot) -> str:
         .unique()
     )
     seed_label = seed_dates[0] if len(seed_dates) == 1 else "multiple seed dates"
-    return f"YFinance historical-close backcast; frozen fundamentals as of {seed_label}"
+    seed_ages = pd.to_numeric(
+        df.get("seed_age_sessions", pd.Series(dtype=float)),
+        errors="coerce",
+    ).dropna()
+    age_label = (
+        f"; seed age {int(seed_ages.max())} NYSE sessions"
+        if not seed_ages.empty
+        else ""
+    )
+    return f"YFinance historical-close backcast; frozen fundamentals as of {seed_label}{age_label}"
 
 
 def ensure_dirs() -> None:
@@ -242,7 +251,7 @@ def discover_snapshots() -> list[Snapshot]:
         core_columns = ["ticker", "date", "mktcap", "ICC", "bm", "sector"]
         audit_columns = [
             "icc_method", "data_status", "reconstruction_type", "price_source",
-            "fundamentals_asof", "membership_asof", "source_snapshot",
+            "fundamentals_asof", "membership_asof", "seed_age_sessions", "source_snapshot",
             "source_icc_method", "g2_defaulted", "reconstruction_note",
         ]
         keep_columns = [column for column in core_columns + audit_columns if column in df.columns]
@@ -574,6 +583,12 @@ def copy_raw_snapshots(snapshots: list[Snapshot]) -> list[dict[str, Any]]:
                 if "membership_asof" in snap.df.columns and snap.df["membership_asof"].notna().any()
                 else ""
             ),
+            "seed_age_sessions": (
+                int(pd.to_numeric(snap.df["seed_age_sessions"], errors="coerce").dropna().max())
+                if "seed_age_sessions" in snap.df.columns
+                and pd.to_numeric(snap.df["seed_age_sessions"], errors="coerce").notna().any()
+                else None
+            ),
         })
     return records
 
@@ -619,7 +634,58 @@ def write_family_json(family: str, latest: pd.DataFrame, daily: pd.DataFrame, mo
     write_json(DOCS_DATA / f"{family}.json", {"family": family, "label": FAMILY_LABELS[family], "note": FAMILY_NOTES[family], "latest": latest.to_dict(orient="records"), "monthly": display_monthly.to_dict(orient="records"), "downloads": downloads})
 
 
-def main() -> None:
+def write_legacy_compatibility_files(
+    docs_data: Path,
+    asof_date: str,
+    market: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
+    indices: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
+    family_catalog: dict[str, dict[str, Any]],
+    raw_records: list[dict[str, Any]],
+) -> None:
+    """Keep legacy JSON consumers in sync with the canonical family datasets."""
+    def frame_records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+        return drop_duplicate_columns(frame).to_dict(orient="records")
+
+    def legacy_downloads(family: str) -> dict[str, Any]:
+        item = family_catalog[family]
+        return {
+            "latest": item["latest_csv"],
+            "daily": item["daily_history_csv"],
+            "monthly": item["monthly_history_csv"],
+            "zip": item["all_zip"],
+        }
+
+    market_latest, market_daily, market_monthly = market
+    index_latest, index_daily, index_monthly = indices
+    write_json(docs_data / "market_icc.json", {
+        "latest": frame_records(market_latest),
+        "daily": frame_records(market_daily),
+        "monthly": frame_records(market_monthly),
+        "downloads": legacy_downloads("marketwide"),
+    })
+    write_json(docs_data / "index_icc.json", {
+        "latest": frame_records(index_latest),
+        "daily": frame_records(index_daily),
+        "monthly": frame_records(index_monthly),
+        "downloads": legacy_downloads("indices"),
+    })
+
+    legacy_rows = [{
+        "date": record["date"],
+        "yyyymm": f'{record["year"]}{record["month"]}',
+        "universe": record["universe"],
+        "n_firms": record["n_firms"],
+        "source_file": record["source_file"],
+        "download_path": record["csv"],
+    } for record in raw_records]
+    legacy_rows.sort(key=lambda row: (row["date"], row["universe"], row["source_file"]))
+    write_json(docs_data / "all_snapshot_files.json", {
+        "asof_date": asof_date,
+        "rows": legacy_rows,
+    })
+
+
+def main() ->
     parser = argparse.ArgumentParser()
     parser.add_argument("--universe", default="usall")
     _args = parser.parse_args()
@@ -656,6 +722,14 @@ def main() -> None:
         family_catalog[family] = downloads
         write_family_json(family, latest, daily, monthly, downloads)
     raw_records = copy_raw_snapshots(snapshots)
+    write_legacy_compatibility_files(
+        DOCS_DATA,
+        latest_usall.date,
+        (latest_mkt, daily_mkt, monthly_mkt),
+        (latest_idx, daily_idx, monthly_idx),
+        family_catalog,
+        raw_records,
+    )
     raw_tree = build_raw_tree(raw_records)
     write_json(DOCS_DATA / "downloads_catalog.json", {"families": family_catalog, "raw_snapshots": raw_tree})
     derived_manifest = [{"source_file": p.relative_to(REPO).as_posix(), "sha256": file_sha256(p)} for p in sorted((DATA_DIR / "derived").glob("*/*/*.csv"))]
