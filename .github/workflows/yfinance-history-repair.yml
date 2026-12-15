@@ -57,10 +57,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Compile and run offline regression tests
+      - name: Compile, test and validate frontend syntax
         run: |
           python -m compileall -q backend run_daily_icc.py tests
           python -m unittest discover -s tests -v
+          node --check docs/app.js
+
+      - name: Full offline archive regression (PR-equivalent)
+        env:
+          ICC_ASOF_DATE: "2026-12-04"
+        run: |
+          export ICC_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          python -m backend.validate_daily_snapshot
+          python -m backend.build_docs_data --universe usall
+          python -m backend.validate_public_site
+          git diff --exit-code -- data
 
       - name: Reconstruct recent missing sessions using yfinance
         id: repair
