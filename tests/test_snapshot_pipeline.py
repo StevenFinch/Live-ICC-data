@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import pandas as pd
@@ -313,6 +314,53 @@ class StoreTests(unittest.TestCase):
                 expected_index_snapshot_pairs(root, "2026-12-14")
 
 
+
+    def test_raw_archive_tree_keeps_monthly_zip_and_removes_annual_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs = root / "docs"
+            downloads = docs / "data" / "downloads" / "raw_snapshots"
+            first = root / "data" / "202612" / "icc_live_usall_2026_1214.csv"
+            second = root / "data" / "202612" / "icc_live_usall_2026_1211.csv"
+            first.parent.mkdir(parents=True)
+            first.write_text("ticker,ICC,date\nAAA,0.05,2026-12-14\n")
+            second.write_text("ticker,ICC,date\nBBB,0.06,2026-12-11\n")
+
+            annual = downloads / "usall" / "raw_usall_2026_all.zip"
+            annual.parent.mkdir(parents=True)
+            annual.write_bytes(b"obsolete annual bundle")
+            annual_stamp = annual.with_suffix(".zip.inputs.sha256")
+            annual_stamp.write_text("obsolete\n")
+
+            records = [
+                {
+                    "raw_group": "usall", "year": "2026", "month": "12",
+                    "date": "2026-12-14", "universe": "usall",
+                    "source_file": "data/202612/icc_live_usall_2026_1214.csv",
+                },
+                {
+                    "raw_group": "usall", "year": "2026", "month": "12",
+                    "date": "2026-12-11", "universe": "usall",
+                    "source_file": "data/202612/icc_live_usall_2026_1211.csv",
+                },
+            ]
+
+            with patch.multiple(build, REPO=root, DOCS_DIR=docs, RAW_DOWNLOADS=downloads):
+                tree = build.build_raw_tree(records)
+
+            year = tree["usall"]["years"][0]
+            month = year["months"][0]
+            self.assertIsNone(year["download_all_zip"])
+            self.assertIsNotNone(month["download_all_zip"])
+            self.assertFalse(annual.exists())
+            self.assertFalse(annual_stamp.exists())
+
+            monthly = downloads / "usall" / "2026" / "raw_usall_2026_12_all.zip"
+            with zipfile.ZipFile(monthly) as archive:
+                self.assertEqual(
+                    set(archive.namelist()),
+                    {first.name, second.name},
+                )
 
 class OfflinePublicationTests(unittest.TestCase):
     def test_real_archived_session_offline_build_and_reproducibility(self):
