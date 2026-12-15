@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102a43" />
   <title>Live ICC data library</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-page="overview">
   <header class="site-header">
-    <h1>Live ICC data library</h1>
-    <nav>
+    <div class="brand-row">
+      <div>
+        <p class="eyebrow">RESEARCH DATA PORTAL</p>
+        <h1>Live ICC data library</h1>
+      </div>
+      <span class="header-mark">ICC</span>
+    </div>
+    <nav aria-label="Main navigation">
       <a href="./index.html">Overview</a>
       <a href="./marketwide.html">Marketwide</a>
       <a href="./value.html">Value Premium</a>
@@ -19,17 +26,43 @@
       <a href="./indices.html">Indices</a>
       <a href="./downloads.html">Downloads</a>
     </nav>
-    <div id="status" class="status"></div>
+    <div id="status" class="status" aria-live="polite"></div>
   </header>
   <main class="page">
-    <section class="panel">
-      <h2>Latest daily and last three monthly observations</h2>
-      <p class="note">This table summarizes each dataset family. Download links are organized by dataset on each tab and on the Downloads page.</p>
-      <div id="overview-table"></div>
+    <section class="overview-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">MARKET-WIDE · INDUSTRY · INDEX · ETF · COUNTRY</p>
+        <h2>Explore implied cost of capital across markets</h2>
+        <p>Track market-wide ICC, value premium, industry and index series, with transparent methodology and downloadable historical observations.</p>
+      </div>
+      <div class="hero-meta">
+        <span>Latest core observation</span>
+        <strong id="overview-asof">—</strong>
+        <small>U.S. market and S&amp;P 500</small>
+      </div>
     </section>
     <section class="panel">
-      <h2>Quick download packages</h2>
-      <p class="note">Each package contains latest, daily-history, and monthly-history CSV files for one dataset family.</p>
+      <div class="section-heading">
+        <div>
+          <h2>Market overview</h2>
+          <p class="note">Aggregate values are shown only for series that are genuinely calculated as aggregates. Industry, index, ETF and country panels remain separate series rather than being collapsed into artificial averages.</p>
+        </div>
+      </div>
+      <div id="overview-stats" class="stat-grid"></div>
+      <div id="overview-table"></div>
+      <div class="method-legend">
+        <span><span class="badge icc">ICC calculation</span> Original ICC calculation</span>
+        <span><span class="badge backcast">Historical backcast</span> Yahoo Finance historical Close with frozen seed fundamentals</span>
+        <span><span class="badge estimate">P/E estimate</span> A separate estimate, not an ICC calculation</span>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Quick download packages</h2>
+          <p class="note">Each package contains the latest observation, daily history and monthly history for one dataset family.</p>
+        </div>
+      </div>
       <div id="overview-downloads" class="download-grid"></div>
     </section>
   </main>
