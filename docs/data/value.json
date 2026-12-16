@@ -4,25 +4,25 @@
   "note": "Value, growth, and implied value premium series built from firm-level ICC snapshots.",
   "latest": [
     {
-      "date": "2026-12-15",
-      "value_icc": 0.1361004133512579,
-      "growth_icc": 0.0941736935728139,
-      "ivp": 0.04192671977844399,
-      "n_firms": 3521,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_usall_2026_1215.csv"
+      "date": "2026-12-16",
+      "value_icc": 0.13128210254265812,
+      "growth_icc": 0.09716228559851652,
+      "ivp": 0.03411981694414161,
+      "n_firms": 3299,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1216.csv"
     }
   ],
   "monthly": [
     {
       "month": "2026-12",
-      "month_end_date": "2026-12-15",
-      "value_icc": 0.1361004133512579,
-      "growth_icc": 0.0941736935728139,
-      "ivp": 0.04192671977844399,
-      "n_firms": 3521,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_usall_2026_1215.csv"
+      "month_end_date": "2026-12-16",
+      "value_icc": 0.13128210254265812,
+      "growth_icc": 0.09716228559851652,
+      "ivp": 0.03411981694414161,
+      "n_firms": 3299,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1216.csv"
     },
     {
       "month": "2026-11",
@@ -5826,12 +5826,33 @@
         0.1361004133512579,
         "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
         "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Growth ICC",
+        0.09716228559851652,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "IVP",
+        0.03411981694414161,
+        "ICC calculation",
+        "IVP"
+      ],
+      [
+        "2026-12-16",
+        "Value ICC",
+        0.13128210254265812,
+        "ICC calculation",
+        "ICC"
       ]
     ],
     "metric_label": "ICC and IVP",
     "date_start": "2025-10-28",
-    "date_end": "2026-12-15",
-    "observation_count": 825
+    "date_end": "2026-12-16",
+    "observation_count": 828
   },
   "downloads": {
     "family": "value",
@@ -5844,14 +5865,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 230,
+        "n_files": 231,
         "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 8,
+            "n_files": 9,
             "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
             "days": [
+              {
+                "date": "2026-12-16",
+                "n_rows": 1,
+                "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-16.csv"
+              },
               {
                 "date": "2026-12-15",
                 "n_rows": 1,

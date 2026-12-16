@@ -28,40 +28,40 @@
       "source_file": "data/202612/icc_live_rut1000_2026_1214.csv"
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "family": "sp100",
-      "daily_icc": 0.08801974136132786,
-      "ew_icc": 0.08557122644487107,
+      "daily_icc": 0.08624318232533636,
+      "ew_icc": 0.08514935824083836,
       "n_firms": 101,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp100_2026_1215.csv"
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp100_2026_1216.csv"
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "family": "sp400",
-      "daily_icc": 0.09065957150606374,
-      "ew_icc": 0.09338597226660679,
-      "n_firms": 395,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp400_2026_1215.csv"
+      "daily_icc": 0.09014452950447976,
+      "ew_icc": 0.09232735948631647,
+      "n_firms": 397,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp400_2026_1216.csv"
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "family": "sp500",
-      "daily_icc": 0.08548002502791041,
-      "ew_icc": 0.08307804663907964,
-      "n_firms": 499,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp500_2026_1215.csv"
+      "daily_icc": 0.08384516693202837,
+      "ew_icc": 0.08136999229282173,
+      "n_firms": 472,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1216.csv"
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "family": "sp600",
-      "daily_icc": 0.09419591766465697,
-      "ew_icc": 0.1044729571458667,
-      "n_firms": 562,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp600_2026_1215.csv"
+      "daily_icc": 0.09403993683324463,
+      "ew_icc": 0.10295821707197184,
+      "n_firms": 568,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp600_2026_1216.csv"
     }
   ],
   "daily": [
@@ -6069,6 +6069,15 @@
       "source_file": "data/202612/icc_live_sp100_2026_1215.csv"
     },
     {
+      "date": "2026-12-16",
+      "family": "sp100",
+      "daily_icc": 0.08624318232533636,
+      "ew_icc": 0.08514935824083836,
+      "n_firms": 101,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp100_2026_1216.csv"
+    },
+    {
       "date": "2026-04-14",
       "family": "sp400",
       "daily_icc": 0.08386941894567364,
@@ -7453,6 +7462,15 @@
       "n_firms": 395,
       "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
       "source_file": "data/202612/icc_live_sp400_2026_1215.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "family": "sp400",
+      "daily_icc": 0.09014452950447976,
+      "ew_icc": 0.09232735948631647,
+      "n_firms": 397,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp400_2026_1216.csv"
     },
     {
       "date": "2025-10-28",
@@ -9948,6 +9966,15 @@
       "source_file": "data/202612/icc_live_sp500_2026_1215.csv"
     },
     {
+      "date": "2026-12-16",
+      "family": "sp500",
+      "daily_icc": 0.08384516693202837,
+      "ew_icc": 0.08136999229282173,
+      "n_firms": 472,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1216.csv"
+    },
+    {
       "date": "2026-04-14",
       "family": "sp600",
       "daily_icc": 0.09353224977878943,
@@ -11359,6 +11386,15 @@
       "n_firms": 562,
       "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
       "source_file": "data/202612/icc_live_sp600_2026_1215.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "family": "sp600",
+      "daily_icc": 0.09403993683324463,
+      "ew_icc": 0.10295821707197184,
+      "n_firms": 568,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp600_2026_1216.csv"
     }
   ],
   "monthly": [
@@ -11715,12 +11751,12 @@
     {
       "family": "sp100",
       "month": "2026-12",
-      "month_end_date": "2026-12-15",
-      "daily_icc": 0.08801974136132786,
-      "ew_icc": 0.08557122644487107,
+      "month_end_date": "2026-12-16",
+      "daily_icc": 0.08624318232533636,
+      "ew_icc": 0.08514935824083836,
       "n_firms": 101,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp100_2026_1215.csv"
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp100_2026_1216.csv"
     },
     {
       "family": "sp400",
@@ -11805,12 +11841,12 @@
     {
       "family": "sp400",
       "month": "2026-12",
-      "month_end_date": "2026-12-15",
-      "daily_icc": 0.09065957150606374,
-      "ew_icc": 0.09338597226660679,
-      "n_firms": 395,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp400_2026_1215.csv"
+      "month_end_date": "2026-12-16",
+      "daily_icc": 0.09014452950447976,
+      "ew_icc": 0.09232735948631647,
+      "n_firms": 397,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp400_2026_1216.csv"
     },
     {
       "family": "sp500",
@@ -11955,12 +11991,12 @@
     {
       "family": "sp500",
       "month": "2026-12",
-      "month_end_date": "2026-12-15",
-      "daily_icc": 0.08548002502791041,
-      "ew_icc": 0.08307804663907964,
-      "n_firms": 499,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp500_2026_1215.csv"
+      "month_end_date": "2026-12-16",
+      "daily_icc": 0.08384516693202837,
+      "ew_icc": 0.08136999229282173,
+      "n_firms": 472,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1216.csv"
     },
     {
       "family": "sp600",
@@ -12045,12 +12081,12 @@
     {
       "family": "sp600",
       "month": "2026-12",
-      "month_end_date": "2026-12-15",
-      "daily_icc": 0.09419591766465697,
-      "ew_icc": 0.1044729571458667,
-      "n_firms": 562,
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
-      "source_file": "data/202612/icc_live_sp600_2026_1215.csv"
+      "month_end_date": "2026-12-16",
+      "daily_icc": 0.09403993683324463,
+      "ew_icc": 0.10295821707197184,
+      "n_firms": 568,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp600_2026_1216.csv"
     }
   ],
   "downloads": {

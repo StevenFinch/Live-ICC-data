@@ -4,427 +4,499 @@
   "note": "Country / Region Level ICC from ADR and foreign-listing top-N composites. History starts when archiving begins.",
   "latest": [
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Argentina",
-      "icc": 0.1910677361226967,
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 9,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 8,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Australia",
-      "icc": 0.06315196156554846,
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 6,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Belgium",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Bermuda",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Brazil",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 8,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "British Virgin Islands",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Cambodia",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Canada",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 4,
-      "coverage_mktcap": 0.9972146889660073,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Belgium",
-      "icc": 0.15132261605480235,
-      "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 2,
-      "coverage_mktcap": 0.8685552929272042,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Bermuda",
-      "icc": 0.059536282529452866,
-      "n_candidates": null,
-      "n_selected": 7,
-      "n_icc_available": 3,
-      "coverage_mktcap": 0.7732502557413505,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Brazil",
-      "icc": 0.13618645408905367,
+      "date": "2026-12-16",
+      "country": "Cayman Islands",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 9,
-      "n_icc_available": 9,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Canada",
-      "icc": 0.09633563285146897,
-      "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Cayman Islands",
-      "icc": 0.2028885852331179,
-      "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 6,
-      "coverage_mktcap": 0.9678391931064269,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Chile",
-      "icc": 0.15015232717543334,
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 5,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 4,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "China",
-      "icc": 0.318384833482373,
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Colombia",
-      "icc": 0.13035291295667895,
-      "n_candidates": 2.0,
+      "date": "2026-12-16",
+      "country": "Cyprus",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Denmark",
+      "icc": null,
+      "n_candidates": null,
       "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "France",
-      "icc": 0.09364451602920919,
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 10,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Germany",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 10,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Gibraltar",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Greece",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 3,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Hong Kong",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 10,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "India",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 6,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Ireland",
+      "icc": 0.07364077751788443,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 7,
-      "coverage_mktcap": 0.9907022754202041,
+      "coverage_mktcap": 0.6510853175143667,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Germany",
-      "icc": 0.09041598878236531,
+      "date": "2026-12-16",
+      "country": "Israel",
+      "icc": 0.09999904941260372,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 9,
-      "coverage_mktcap": 0.9720382507991113,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Greece",
-      "icc": 0.14827939737216775,
-      "n_candidates": null,
-      "n_selected": 3,
-      "n_icc_available": 3,
+      "n_icc_available": 10,
       "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Hong Kong",
-      "icc": 0.2774792830446888,
-      "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 5,
-      "coverage_mktcap": 0.856135646960352,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "India",
-      "icc": 0.08574778474269423,
+      "date": "2026-12-16",
+      "country": "Italy",
+      "icc": 0.10178762581359475,
       "n_candidates": null,
       "n_selected": 6,
       "n_icc_available": 6,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Ireland",
-      "icc": 0.11558438829455044,
-      "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Israel",
-      "icc": 0.09886609638002779,
-      "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Italy",
-      "icc": 0.10067001718598396,
-      "n_candidates": null,
-      "n_selected": 7,
-      "n_icc_available": 7,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Japan",
-      "icc": 0.108589096779915,
+      "icc": 0.11492691726909256,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 9,
-      "coverage_mktcap": 0.9998414816757224,
+      "n_icc_available": 10,
+      "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Jersey",
-      "icc": 0.2912766000329934,
+      "icc": 0.3005706743191999,
       "n_candidates": null,
       "n_selected": 2,
       "n_icc_available": 2,
       "coverage_mktcap": 1.0,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Luxembourg",
-      "icc": 0.2180614916123394,
+      "icc": 0.2287665393740537,
       "n_candidates": null,
       "n_selected": 5,
       "n_icc_available": 5,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
+      "country": "Malaysia",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 5,
+      "n_icc_available": 1,
+      "coverage_mktcap": 0.017894282965080728,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
       "country": "Mexico",
-      "icc": 0.08231916623747172,
+      "icc": 0.08845154353718761,
       "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 8,
-      "coverage_mktcap": 0.9999952046498122,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
-    },
-    {
-      "date": "2026-12-04",
-      "country": "Netherlands",
-      "icc": 0.09471400925297566,
-      "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 8,
       "n_icc_available": 7,
-      "coverage_mktcap": 0.9597075983844425,
+      "coverage_mktcap": 0.9999966481379522,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "Peru",
-      "icc": 0.12429223465414656,
-      "n_candidates": 2.0,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_1204.csv"
+      "date": "2026-12-16",
+      "country": "Netherlands",
+      "icc": 0.09593759840329649,
+      "n_candidates": null,
+      "n_selected": 8,
+      "n_icc_available": 7,
+      "coverage_mktcap": 0.9998034284535736,
+      "method": "ADR Top-10 ICC calculation",
+      "status": "adr_top10_icc_calculation",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Singapore",
-      "icc": 0.13798717741162925,
+      "icc": 0.10264475823891445,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 3,
-      "coverage_mktcap": 0.6563931199493641,
+      "coverage_mktcap": 0.7418901028010003,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "South Africa",
-      "icc": 0.1503830914498032,
+      "icc": 0.14288647271626498,
       "n_candidates": null,
       "n_selected": 5,
       "n_icc_available": 5,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "South Korea",
-      "icc": 0.2439608112589349,
+      "icc": 0.23931534105989996,
       "n_candidates": null,
       "n_selected": 9,
       "n_icc_available": 9,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Spain",
-      "icc": 0.12496458227754335,
+      "icc": 0.10951337523668939,
       "n_candidates": null,
       "n_selected": 4,
       "n_icc_available": 3,
-      "coverage_mktcap": 0.9998938802196006,
+      "coverage_mktcap": 0.9998945414221179,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Sweden",
-      "icc": 0.057111689666054476,
+      "icc": 0.05898778768224898,
       "n_candidates": null,
-      "n_selected": 7,
+      "n_selected": 3,
       "n_icc_available": 2,
-      "coverage_mktcap": 0.989750329201033,
+      "coverage_mktcap": 0.9996749965921271,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Switzerland",
-      "icc": 0.07492381188435727,
+      "icc": 0.08215751749301209,
       "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 8,
       "n_icc_available": 6,
-      "coverage_mktcap": 0.9892954273122722,
+      "coverage_mktcap": 0.9951692002160477,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "Taiwan",
-      "icc": 0.1236230289589924,
+      "icc": 0.12916629994915774,
       "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 9,
       "n_icc_available": 8,
-      "coverage_mktcap": 0.9998748103911241,
+      "coverage_mktcap": 0.9999839632350678,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
-      "country": "United Arab Emirates",
-      "icc": 0.30737407140924256,
+      "date": "2026-12-16",
+      "country": "Turkey",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 2,
-      "coverage_mktcap": 0.9578005578042176,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 1,
+      "n_icc_available": 1,
+      "coverage_mktcap": 1.0,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
+      "country": "United Arab Emirates",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 4,
+      "n_icc_available": 1,
+      "coverage_mktcap": 0.8998967275002769,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
       "country": "United Kingdom",
-      "icc": 0.08059663574354797,
+      "icc": 0.09056643939579968,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 10,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-16",
       "country": "United States",
-      "icc": 0.09740237966536722,
+      "icc": 0.10459866124979396,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 9,
-      "coverage_mktcap": 0.9781305449670559,
+      "coverage_mktcap": 0.9895661663337019,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "date": "2026-12-16",
+      "country": "Uruguay",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 1,
+      "coverage_mktcap": 1.0,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     }
   ],
   "monthly": [
     {
       "country": "Argentina",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.1910677361226967,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 9,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 8,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Argentina",
@@ -455,15 +527,15 @@
     {
       "country": "Australia",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.06315196156554846,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 4,
-      "coverage_mktcap": 0.9972146889660073,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 6,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Australia",
@@ -494,15 +566,15 @@
     {
       "country": "Belgium",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.15132261605480235,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 2,
-      "coverage_mktcap": 0.8685552929272042,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Belgium",
@@ -533,15 +605,15 @@
     {
       "country": "Bermuda",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.059536282529452866,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 7,
-      "n_icc_available": 3,
-      "coverage_mktcap": 0.7732502557413505,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Bermuda",
@@ -572,15 +644,15 @@
     {
       "country": "Brazil",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.13618645408905367,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 9,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 8,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Brazil",
@@ -609,17 +681,43 @@
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_30.csv"
     },
     {
+      "country": "British Virgin Islands",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "country": "Cambodia",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
       "country": "Canada",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09633563285146897,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Canada",
@@ -650,15 +748,15 @@
     {
       "country": "Cayman Islands",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.2028885852331179,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 10,
-      "n_icc_available": 6,
-      "coverage_mktcap": 0.9678391931064269,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 9,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Cayman Islands",
@@ -689,15 +787,15 @@
     {
       "country": "Chile",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.15015232717543334,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 5,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 4,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Chile",
@@ -728,15 +826,15 @@
     {
       "country": "China",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.318384833482373,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "China",
@@ -805,6 +903,19 @@
     },
     {
       "country": "Cyprus",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "country": "Cyprus",
       "month": "2026-11",
       "month_end_date": "2026-11-03",
       "icc": 0.14399677165451719,
@@ -830,17 +941,17 @@
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_13.csv"
     },
     {
-      "country": "Cyprus",
-      "month": "2026-09",
-      "month_end_date": "2026-09-24",
-      "icc": 0.228746468027513,
+      "country": "Denmark",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_09_24.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Denmark",
@@ -867,19 +978,6 @@
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_23.csv"
-    },
-    {
-      "country": "Denmark",
-      "month": "2026-09",
-      "month_end_date": "2026-09-23",
-      "icc": 0.1013513907732442,
-      "n_candidates": null,
-      "n_selected": 3,
-      "n_icc_available": 2,
-      "coverage_mktcap": 0.9987550287717768,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_09_23.csv"
     },
     {
       "country": "Finland",
@@ -923,15 +1021,15 @@
     {
       "country": "France",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09364451602920919,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 7,
-      "coverage_mktcap": 0.9907022754202041,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "France",
@@ -962,15 +1060,15 @@
     {
       "country": "Germany",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09041598878236531,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 9,
-      "coverage_mktcap": 0.9720382507991113,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Germany",
@@ -999,17 +1097,30 @@
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_30.csv"
     },
     {
+      "country": "Gibraltar",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
       "country": "Greece",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.14827939737216775,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 3,
-      "n_icc_available": 3,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Greece",
@@ -1079,15 +1190,15 @@
     {
       "country": "Hong Kong",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.2774792830446888,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 5,
-      "coverage_mktcap": 0.856135646960352,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Hong Kong",
@@ -1118,15 +1229,15 @@
     {
       "country": "India",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.08574778474269423,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
       "n_selected": 6,
-      "n_icc_available": 6,
-      "coverage_mktcap": 1.0,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_icc_available": 0,
+      "coverage_mktcap": 0.0,
+      "method": "Unavailable",
+      "status": "unavailable",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "India",
@@ -1157,15 +1268,15 @@
     {
       "country": "Ireland",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.11558438829455044,
+      "month_end_date": "2026-12-16",
+      "icc": 0.07364077751788443,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 10,
-      "coverage_mktcap": 1.0,
+      "n_icc_available": 7,
+      "coverage_mktcap": 0.6510853175143667,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Ireland",
@@ -1196,15 +1307,15 @@
     {
       "country": "Israel",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09886609638002779,
+      "month_end_date": "2026-12-16",
+      "icc": 0.09999904941260372,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 10,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Israel",
@@ -1235,15 +1346,15 @@
     {
       "country": "Italy",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.10067001718598396,
+      "month_end_date": "2026-12-16",
+      "icc": 0.10178762581359475,
       "n_candidates": null,
-      "n_selected": 7,
-      "n_icc_available": 7,
+      "n_selected": 6,
+      "n_icc_available": 6,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Italy",
@@ -1274,15 +1385,15 @@
     {
       "country": "Japan",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.108589096779915,
+      "month_end_date": "2026-12-16",
+      "icc": 0.11492691726909256,
       "n_candidates": null,
       "n_selected": 10,
-      "n_icc_available": 9,
-      "coverage_mktcap": 0.9998414816757224,
+      "n_icc_available": 10,
+      "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Japan",
@@ -1313,15 +1424,15 @@
     {
       "country": "Jersey",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.2912766000329934,
+      "month_end_date": "2026-12-16",
+      "icc": 0.3005706743191999,
       "n_candidates": null,
       "n_selected": 2,
       "n_icc_available": 2,
       "coverage_mktcap": 1.0,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Jersey",
@@ -1352,15 +1463,15 @@
     {
       "country": "Luxembourg",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.2180614916123394,
+      "month_end_date": "2026-12-16",
+      "icc": 0.2287665393740537,
       "n_candidates": null,
       "n_selected": 5,
       "n_icc_available": 5,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Luxembourg",
@@ -1390,6 +1501,19 @@
     },
     {
       "country": "Malaysia",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 5,
+      "n_icc_available": 1,
+      "coverage_mktcap": 0.017894282965080728,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "country": "Malaysia",
       "month": "2026-10",
       "month_end_date": "2026-10-01",
       "icc": 0.073633843048923,
@@ -1415,30 +1539,17 @@
       "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_09_24.csv"
     },
     {
-      "country": "Malaysia",
-      "month": "2026-08",
-      "month_end_date": "2026-08-25",
-      "icc": 0.0963712856697097,
-      "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 4,
-      "coverage_mktcap": 0.3927504067915797,
-      "method": "ADR Top-10 ICC calculation",
-      "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202608/country_adr_icc_2026_08_25.csv"
-    },
-    {
       "country": "Mexico",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.08231916623747172,
+      "month_end_date": "2026-12-16",
+      "icc": 0.08845154353718761,
       "n_candidates": null,
-      "n_selected": 9,
-      "n_icc_available": 8,
-      "coverage_mktcap": 0.9999952046498122,
+      "n_selected": 8,
+      "n_icc_available": 7,
+      "coverage_mktcap": 0.9999966481379522,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Mexico",
@@ -1469,15 +1580,15 @@
     {
       "country": "Netherlands",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09471400925297566,
+      "month_end_date": "2026-12-16",
+      "icc": 0.09593759840329649,
       "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 8,
       "n_icc_available": 7,
-      "coverage_mktcap": 0.9597075983844425,
+      "coverage_mktcap": 0.9998034284535736,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Netherlands",
@@ -1612,15 +1723,15 @@
     {
       "country": "Singapore",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.13798717741162925,
+      "month_end_date": "2026-12-16",
+      "icc": 0.10264475823891445,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 3,
-      "coverage_mktcap": 0.6563931199493641,
+      "coverage_mktcap": 0.7418901028010003,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Singapore",
@@ -1651,15 +1762,15 @@
     {
       "country": "South Africa",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.1503830914498032,
+      "month_end_date": "2026-12-16",
+      "icc": 0.14288647271626498,
       "n_candidates": null,
       "n_selected": 5,
       "n_icc_available": 5,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "South Africa",
@@ -1690,15 +1801,15 @@
     {
       "country": "South Korea",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.2439608112589349,
+      "month_end_date": "2026-12-16",
+      "icc": 0.23931534105989996,
       "n_candidates": null,
       "n_selected": 9,
       "n_icc_available": 9,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "South Korea",
@@ -1729,15 +1840,15 @@
     {
       "country": "Spain",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.12496458227754335,
+      "month_end_date": "2026-12-16",
+      "icc": 0.10951337523668939,
       "n_candidates": null,
       "n_selected": 4,
       "n_icc_available": 3,
-      "coverage_mktcap": 0.9998938802196006,
+      "coverage_mktcap": 0.9998945414221179,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Spain",
@@ -1768,15 +1879,15 @@
     {
       "country": "Sweden",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.057111689666054476,
+      "month_end_date": "2026-12-16",
+      "icc": 0.05898778768224898,
       "n_candidates": null,
-      "n_selected": 7,
+      "n_selected": 3,
       "n_icc_available": 2,
-      "coverage_mktcap": 0.989750329201033,
+      "coverage_mktcap": 0.9996749965921271,
       "method": "Partial ADR estimate",
       "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Sweden",
@@ -1807,15 +1918,15 @@
     {
       "country": "Switzerland",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.07492381188435727,
+      "month_end_date": "2026-12-16",
+      "icc": 0.08215751749301209,
       "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 8,
       "n_icc_available": 6,
-      "coverage_mktcap": 0.9892954273122722,
+      "coverage_mktcap": 0.9951692002160477,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Switzerland",
@@ -1846,15 +1957,15 @@
     {
       "country": "Taiwan",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.1236230289589924,
+      "month_end_date": "2026-12-16",
+      "icc": 0.12916629994915774,
       "n_candidates": null,
-      "n_selected": 10,
+      "n_selected": 9,
       "n_icc_available": 8,
-      "coverage_mktcap": 0.9998748103911241,
+      "coverage_mktcap": 0.9999839632350678,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "Taiwan",
@@ -1884,6 +1995,19 @@
     },
     {
       "country": "Turkey",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 1,
+      "coverage_mktcap": 1.0,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
+    },
+    {
+      "country": "Turkey",
       "month": "2026-11",
       "month_end_date": "2026-11-03",
       "icc": 0.302011147129068,
@@ -1909,30 +2033,17 @@
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_13.csv"
     },
     {
-      "country": "Turkey",
-      "month": "2026-09",
-      "month_end_date": "2026-09-23",
-      "icc": 0.3072240833251991,
-      "n_candidates": null,
-      "n_selected": 2,
-      "n_icc_available": 2,
-      "coverage_mktcap": 1.0,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202609/country_adr_icc_2026_09_23.csv"
-    },
-    {
       "country": "United Arab Emirates",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.30737407140924256,
+      "month_end_date": "2026-12-16",
+      "icc": null,
       "n_candidates": null,
-      "n_selected": 5,
-      "n_icc_available": 2,
-      "coverage_mktcap": 0.9578005578042176,
-      "method": "Partial ADR estimate",
-      "status": "partial_adr_estimate",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "n_selected": 4,
+      "n_icc_available": 1,
+      "coverage_mktcap": 0.8998967275002769,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "United Arab Emirates",
@@ -1963,15 +2074,15 @@
     {
       "country": "United Kingdom",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.08059663574354797,
+      "month_end_date": "2026-12-16",
+      "icc": 0.09056643939579968,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 10,
       "coverage_mktcap": 1.0,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "United Kingdom",
@@ -2002,15 +2113,15 @@
     {
       "country": "United States",
       "month": "2026-12",
-      "month_end_date": "2026-12-04",
-      "icc": 0.09740237966536722,
+      "month_end_date": "2026-12-16",
+      "icc": 0.10459866124979396,
       "n_candidates": null,
       "n_selected": 10,
       "n_icc_available": 9,
-      "coverage_mktcap": 0.9781305449670559,
+      "coverage_mktcap": 0.9895661663337019,
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
-      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_04.csv"
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     },
     {
       "country": "United States",
@@ -2037,6 +2148,19 @@
       "method": "ADR Top-10 ICC calculation",
       "status": "adr_top10_icc_calculation",
       "source_file": "data/derived/country_adr/202610/country_adr_icc_2026_10_30.csv"
+    },
+    {
+      "country": "Uruguay",
+      "month": "2026-12",
+      "month_end_date": "2026-12-16",
+      "icc": null,
+      "n_candidates": null,
+      "n_selected": 1,
+      "n_icc_available": 1,
+      "coverage_mktcap": 1.0,
+      "method": "Unavailable",
+      "status": "too_few_adr_icc",
+      "source_file": "data/derived/country_adr/202612/country_adr_icc_2026_12_16.csv"
     }
   ],
   "trend": {
@@ -32807,12 +32931,131 @@
         0.09740237966536722,
         "ADR Top-10 ICC calculation",
         "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Ireland",
+        0.07364077751788443,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Israel",
+        0.09999904941260372,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Italy",
+        0.10178762581359475,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Japan",
+        0.11492691726909256,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Jersey",
+        0.3005706743191999,
+        "Partial ADR estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Luxembourg",
+        0.2287665393740537,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Mexico",
+        0.08845154353718761,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Netherlands",
+        0.09593759840329649,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Singapore",
+        0.10264475823891445,
+        "Partial ADR estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "South Africa",
+        0.14288647271626498,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "South Korea",
+        0.23931534105989996,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Spain",
+        0.10951337523668939,
+        "Partial ADR estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Sweden",
+        0.05898778768224898,
+        "Partial ADR estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Switzerland",
+        0.08215751749301209,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "Taiwan",
+        0.12916629994915774,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "United Kingdom",
+        0.09056643939579968,
+        "ADR Top-10 ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-16",
+        "United States",
+        0.10459866124979396,
+        "ADR Top-10 ICC calculation",
+        "ICC"
       ]
     ],
     "metric_label": "ICC",
     "date_start": "2026-05-14",
-    "date_end": "2026-12-04",
-    "observation_count": 4389
+    "date_end": "2026-12-16",
+    "observation_count": 4406
   },
   "downloads": {
     "family": "country",
@@ -32825,14 +33068,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 131,
+        "n_files": 132,
         "download_all_zip": "./data/downloads/families/country/archive/country_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 1,
+            "n_files": 2,
             "download_all_zip": "./data/downloads/families/country/archive/2026/country_2026_12_all.zip",
             "days": [
+              {
+                "date": "2026-12-16",
+                "n_rows": 40,
+                "csv": "./data/downloads/families/country/archive/2026/12/country_2026-12-16.csv"
+              },
               {
                 "date": "2026-12-04",
                 "n_rows": 34,
