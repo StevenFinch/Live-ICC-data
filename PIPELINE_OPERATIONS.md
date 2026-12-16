@@ -26,7 +26,13 @@ described as an original historical ICC observation.
   latest observation dates remain visible until a proper same-session rebuild.
 - A manual run with `rebuild_only` rebuilds the last complete archived session
   from local input files, independent of the market hours. Before today's
-  close, a standard manual run also falls back to this safe offline mode.
+  close, a standard manual run also falls back to this safe offline mode if
+  the prior completed session is already archived. A morning reconciliation
+  schedule (including Saturday for Friday) or production push repairs a missing
+  prior-session core snapshot via the labelled yfinance backcast, subject to
+  the 10-session seed-age limit and 80% coverage floor. The explicit manual
+  rebuild-only mode never contacts live or historical data providers. Failed
+  reconciliation cannot publish a missing or invalid core session.
 - The 1,184 pre-fix published raw source selections are frozen in
   `config/legacy_snapshot_manifest.json` with their Git blob digests. Six
   legacy filename/row-date disagreements retain their already-published
@@ -50,6 +56,9 @@ described as an original historical ICC observation.
   Its `coverage_manifest.json` records immutable Git blob IDs, SHA-256 digests
   and sizes. These audit files are not part of the production branch checkout
   or website build; canonical ICC raw snapshots remain in `data/YYYYMM`.
+  Coverage summaries use logical `data/coverage/...` paths independent of
+  the temporary runner location. Valid raw files are checkpointed before the
+  diagnostic archive or optional source stages, including after partial collection.
 
 This is an incremental storage optimization inside the existing public
 repository. The yfinance backcast is a clearly separated estimate layer, not a
