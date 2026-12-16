@@ -45,6 +45,6 @@ test("builds a descriptive, filesystem-safe filename", () => {
   const filename = buildFilename([
     { date: "2026-12-11", series: "All market", value: 0.09 },
     { date: "2026-12-14", series: "S&P 500", value: 0.08 }
-  ], "Marketwide ICC");
-  assert.equal(filename, "marketwide-icc_icc_2026-12-11_to_2026-12-14_2series.csv");
+  ], "marketwide");
+  assert.equal(filename, "marketwide_icc_2026-12-11_to_2026-12-14_2series.csv");
 });
