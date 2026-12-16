@@ -11,6 +11,11 @@
     return '"' + text.replace(/"/g, '""') + '"';
   }
 
+  function hasFiniteValue(row) {
+    return !!row && row.value !== null && row.value !== undefined && row.value !== "" &&
+      Number.isFinite(Number(row.value));
+  }
+
   function safeSlug(value) {
     return String(value || "icc")
       .toLowerCase()
@@ -20,14 +25,13 @@
 
   function buildCsv(rows) {
     const header = ["date", "series", "metric", "value_decimal", "value_percent", "method"];
-    const sorted = (Array.isArray(rows) ? rows : []).slice().sort((a, b) =>
+    const sorted = (Array.isArray(rows) ? rows : []).filter(hasFiniteValue).slice().sort((a, b) =>
       String(a.date || "").localeCompare(String(b.date || "")) ||
       String(a.series || "").localeCompare(String(b.series || ""))
     );
     const lines = [header.map(value => csvCell(value, false)).join(",")];
     for (const row of sorted) {
       const value = Number(row.value);
-      if (!Number.isFinite(value)) continue;
       const fields = [
         row.date,
         row.series,
@@ -45,8 +49,7 @@
 
   function buildFilename(rows, family) {
     const valid = (Array.isArray(rows) ? rows : []).filter(row =>
-      row && /^\d{4}-\d{2}-\d{2}$/.test(String(row.date || "")) &&
-      Number.isFinite(Number(row.value))
+      hasFiniteValue(row) && /^\d{4}-\d{2}-\d{2}$/.test(String(row.date || ""))
     );
     if (!valid.length) return safeSlug(family) + "_icc_empty.csv";
     const dates = valid.map(row => String(row.date)).sort();
