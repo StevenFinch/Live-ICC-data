@@ -4,14 +4,14 @@
     {
       "dataset": "All market",
       "page_url": "./marketwide.html",
-      "latest_date": "2026-12-14",
-      "latest_value": 0.0914184875572566,
+      "latest_date": "2026-12-15",
+      "latest_value": 0.09192384474487304,
       "metric_label": "ICC",
       "series_count": 1,
       "series_label": "Aggregate series",
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "month_1_date": "2026-12-14",
-      "month_1_value": 0.0914184875572566,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
+      "month_1_date": "2026-12-15",
+      "month_1_value": 0.09192384474487304,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.08695676718956387,
       "month_3_date": "2026-10-30",
@@ -20,14 +20,14 @@
     {
       "dataset": "S&P 500",
       "page_url": "./marketwide.html",
-      "latest_date": "2026-12-14",
-      "latest_value": 0.08486838772132599,
+      "latest_date": "2026-12-15",
+      "latest_value": 0.08548002502791041,
       "metric_label": "ICC",
       "series_count": 1,
       "series_label": "Aggregate series",
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "month_1_date": "2026-12-14",
-      "month_1_value": 0.08486838772132599,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
+      "month_1_date": "2026-12-15",
+      "month_1_value": 0.08548002502791041,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.08149818318383388,
       "month_3_date": "2026-10-30",
@@ -36,14 +36,14 @@
     {
       "dataset": "Value premium ICC",
       "page_url": "./value.html",
-      "latest_date": "2026-12-14",
-      "latest_value": 0.04281445488832697,
+      "latest_date": "2026-12-15",
+      "latest_value": 0.04192671977844399,
       "metric_label": "IVP",
       "series_count": 1,
       "series_label": "Aggregate spread",
-      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
-      "month_1_date": "2026-12-14",
-      "month_1_value": 0.04281445488832697,
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
+      "month_1_date": "2026-12-15",
+      "month_1_value": 0.04192671977844399,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.03427737074905063,
       "month_3_date": "2026-10-30",
@@ -52,7 +52,7 @@
     {
       "dataset": "Industry ICC",
       "page_url": "./industry.html",
-      "latest_date": "2026-12-14",
+      "latest_date": "2026-12-15",
       "latest_value": null,
       "metric_label": "Multiple series",
       "series_count": 12,
@@ -68,7 +68,7 @@
     {
       "dataset": "Index ICC",
       "page_url": "./indices.html",
-      "latest_date": "2026-12-14",
+      "latest_date": "2026-12-15",
       "latest_value": null,
       "metric_label": "Multiple series",
       "series_count": 7,
@@ -3969,12 +3969,26 @@
         0.08486838772132599,
         "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04",
         "ICC"
+      ],
+      [
+        "2026-12-15",
+        "all_market",
+        0.09192384474487304,
+        "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
+        "ICC"
+      ],
+      [
+        "2026-12-15",
+        "sp500",
+        0.08548002502791041,
+        "YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions",
+        "ICC"
       ]
     ],
     "metric_label": "ICC",
     "date_start": "2025-10-28",
-    "date_end": "2026-12-14",
-    "observation_count": 550
+    "date_end": "2026-12-15",
+    "observation_count": 552
   },
   "families": {
     "marketwide": {
@@ -3988,14 +4002,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 231,
+          "n_files": 232,
           "download_all_zip": "./data/downloads/families/marketwide/archive/marketwide_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 7,
+              "n_files": 8,
               "download_all_zip": "./data/downloads/families/marketwide/archive/2026/marketwide_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-15",
+                  "n_rows": 2,
+                  "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-15.csv"
+                },
                 {
                   "date": "2026-12-14",
                   "n_rows": 2,
@@ -5498,14 +5517,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 229,
+          "n_files": 230,
           "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 7,
+              "n_files": 8,
               "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-15",
+                  "n_rows": 1,
+                  "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-15.csv"
+                },
                 {
                   "date": "2026-12-14",
                   "n_rows": 1,
@@ -6998,14 +7022,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 229,
+          "n_files": 230,
           "download_all_zip": "./data/downloads/families/industry/archive/industry_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 7,
+              "n_files": 8,
               "download_all_zip": "./data/downloads/families/industry/archive/2026/industry_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-15",
+                  "n_rows": 12,
+                  "csv": "./data/downloads/families/industry/archive/2026/12/industry_2026-12-15.csv"
+                },
                 {
                   "date": "2026-12-14",
                   "n_rows": 12,
@@ -8498,14 +8527,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 247,
+          "n_files": 248,
           "download_all_zip": "./data/downloads/families/indices/archive/indices_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 10,
+              "n_files": 11,
               "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-15",
+                  "n_rows": 4,
+                  "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-15.csv"
+                },
                 {
                   "date": "2026-12-14",
                   "n_rows": 7,
