@@ -41,7 +41,7 @@
         row.method || "ICC calculation"
       ];
       lines.push(fields.map((field, index) =>
-        csvCell(field, index === 1 || index === 5)
+        csvCell(field, index === 0 || index === 1 || index === 2 || index === 5)
       ).join(","));
     }
     return lines.join("\r\n") + "\r\n";
@@ -60,8 +60,7 @@
 
   function download(rows, family) {
     const valid = (Array.isArray(rows) ? rows : []).filter(row =>
-      row && /^\d{4}-\d{2}-\d{2}$/.test(String(row.date || "")) &&
-      Number.isFinite(Number(row.value))
+      hasFiniteValue(row) && /^\d{4}-\d{2}-\d{2}$/.test(String(row.date || ""))
     );
     if (!valid.length) return false;
     if (typeof Blob === "undefined" || typeof URL === "undefined" ||
