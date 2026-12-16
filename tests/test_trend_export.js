@@ -48,3 +48,8 @@ test("builds a descriptive, filesystem-safe filename", () => {
   ], "marketwide");
   assert.equal(filename, "marketwide_icc_2026-12-11_to_2026-12-14_2series.csv");
 });
+
+test("does not start a browser download when no observations are selected", () => {
+  const { download } = require("../docs/trend-export.js");
+  assert.equal(download([], "marketwide"), false);
+});
