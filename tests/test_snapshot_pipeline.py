@@ -572,6 +572,9 @@ class OfflinePublicationTests(unittest.TestCase):
                 dest = work / p.relative_to(root)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, dest)
+            config = work / "config"
+            config.mkdir(parents=True, exist_ok=True)
+            (config / "legacy_snapshot_manifest.json").write_text(json.dumps({"snapshots": []}))
             before = {p.relative_to(work): file_sha256(p) for p in data.rglob("*.csv")}
             commit = "a" * 40
             with patch.multiple(build, REPO=work, DATA_DIR=data, DOCS_DIR=docs, DOCS_DATA=docs / "data", DOWNLOADS=docs / "data/downloads", RAW_DOWNLOADS=docs / "data/downloads/raw_snapshots", FAMILY_DOWNLOADS=docs / "data/downloads/families"), patch.dict(os.environ, {"ICC_ASOF_DATE": DAY, "ICC_SOURCE_COMMIT": commit}), patch("sys.argv", ["build_docs_data"]):
