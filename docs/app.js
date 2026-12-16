@@ -437,6 +437,10 @@ function renderTrendChart(trend, family) {
         '<label>From <input id="trend-start-date" type="date" min="' + startDate + '" max="' + endDate + '" value=""></label>' +
         '<label>To <input id="trend-end-date" type="date" min="' + startDate + '" max="' + endDate + '" value=""></label>' +
       '</div>' +
+      '<div class="trend-export-actions">' +
+        '<button type="button" id="trend-export-csv" class="trend-export-button">Export selected CSV</button>' +
+        '<span id="trend-export-status" aria-live="polite"></span>' +
+      '</div>' +
     '</div>' +
     '<div class="series-filter">' +
       '<div class="series-filter-heading">' +
@@ -452,6 +456,8 @@ function renderTrendChart(trend, family) {
   const startInput = $("trend-start-date");
   const endInput = $("trend-end-date");
   const countLabel = $("trend-selection-count");
+  const exportButton = $("trend-export-csv");
+  const exportStatus = $("trend-export-status");
 
   function renderSeriesOptions() {
     if (!options) return;
@@ -654,6 +660,9 @@ function renderTrendChart(trend, family) {
   function update() {
     renderSeriesOptions();
     const filteredRows = visibleRows();
+    if (exportButton) exportButton.disabled = filteredRows.length === 0;
+    if (exportStatus && !filteredRows.length) exportStatus.textContent = "No observations to export";
+    else if (exportStatus) exportStatus.textContent = "";
     renderSvg(filteredRows);
     renderStats(filteredRows);
     if (note) {
@@ -699,6 +708,21 @@ function renderTrendChart(trend, family) {
     if (input.checked) selected.add(input.dataset.trendSeries);
     else selected.delete(input.dataset.trendSeries);
     update();
+  });
+  if (exportButton) exportButton.addEventListener("click", () => {
+    const exportRows = visibleRows();
+    try {
+      if (!window.ICCTrendExport) throw new Error("CSV export module did not load. Refresh the page and try again.");
+      const downloaded = window.ICCTrendExport.download(exportRows, family);
+      if (exportStatus) {
+        const seriesCount = new Set(exportRows.map(row => row.series)).size;
+        exportStatus.textContent = downloaded
+          ? "Exported " + exportRows.length.toLocaleString() + " rows across " + seriesCount + " series."
+          : "No observations to export.";
+      }
+    } catch (error) {
+      if (exportStatus) exportStatus.textContent = error.message || "CSV export failed.";
+    }
   });
   const selectAll = $("trend-select-all");
   const clearAll = $("trend-clear-all");

@@ -529,6 +529,35 @@ tbody tr:hover td { background: #f2f7ff; }
   font: inherit;
   font-size: 11px;
 }
+.trend-export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trend-export-button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #b8cdfa;
+  border-radius: 8px;
+  background: #174ea6;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+.trend-export-button:hover:not(:disabled) { background: #123d83; }
+.trend-export-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+#trend-export-status {
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.4;
+}
 .series-filter {
   margin: 12px 0 16px;
   padding: 12px 13px;
