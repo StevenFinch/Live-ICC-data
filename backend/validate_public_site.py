@@ -184,7 +184,7 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
 
     # Historical completeness is always strict. Only same-day freshness of
     # optional index families is controlled by ICC_REQUIRE_ALL_INDEXES_CURRENT.
-    validate_index_history(data, catalog, manifest, target, Path(__file__).resolve().parents[1])
+    validate_index_history(data, catalog, manifest, target, docs.parent)
 
     def check(item):
         if isinstance(item, dict):
