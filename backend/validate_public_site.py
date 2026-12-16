@@ -75,6 +75,51 @@ def expected_index_snapshot_pairs(repo_root: Path, target: str) -> set[tuple[str
     return expected
 
 
+def validate_index_history(data: Path, catalog: dict, manifest: dict, target: str, repo_root: Path) -> None:
+    """Always verify historical index completeness, even when today's optional index fetch is stale."""
+    index_downloads = catalog.get("families", {}).get("indices", {})
+    history_rel = index_downloads.get("daily_history_csv")
+    if not history_rel:
+        raise ValueError("Missing indices daily-history download in catalog")
+    history_path = data.parent / str(history_rel).removeprefix("./")
+    if not history_path.exists():
+        raise ValueError(f"Missing indices daily-history file: {history_path}")
+    with history_path.open("r", encoding="utf-8", newline="") as handle:
+        history_rows = list(csv.DictReader(handle))
+
+    expected_pairs = expected_index_snapshot_pairs(repo_root, target)
+    manifest_pairs = {
+        (str(row.get("universe") or "").lower(), str(row.get("date") or ""))
+        for row in manifest["raw"]
+        if str(row.get("universe") or "").lower() in INDEX_FAMILIES
+    }
+    if manifest_pairs != expected_pairs:
+        missing_manifest = sorted(expected_pairs - manifest_pairs)
+        unexpected_manifest = sorted(manifest_pairs - expected_pairs)
+        raise ValueError(
+            "Source manifest index snapshots mismatch: "
+            f"missing={len(missing_manifest)}, unexpected={len(unexpected_manifest)}; "
+            f"first missing={missing_manifest[:12]}, first unexpected={unexpected_manifest[:12]}"
+        )
+
+    published_pairs = {
+        (
+            (row.get("family") or row.get("universe") or row.get("index") or "").lower(),
+            row.get("date") or row.get("asof_date") or "",
+        )
+        for row in history_rows
+        if (row.get("family") or row.get("universe") or row.get("index") or "").lower() in INDEX_FAMILIES
+    }
+    if published_pairs != expected_pairs:
+        missing_pairs = sorted(expected_pairs - published_pairs)
+        unexpected_pairs = sorted(published_pairs - expected_pairs)
+        raise ValueError(
+            "Published index daily history mismatch: "
+            f"missing={len(missing_pairs)}, unexpected={len(unexpected_pairs)}; "
+            f"first missing={missing_pairs[:12]}, first unexpected={unexpected_pairs[:12]}"
+        )
+
+
 def validate_site(docs: Path, target: str, source_commit: str) -> None:
     data = docs / "data"
     for family in FAMILIES:
@@ -137,50 +182,9 @@ def validate_site(docs: Path, target: str, source_commit: str) -> None:
     if snapshot_index.get("asof_date") != target or index_sources != manifest_sources:
         raise ValueError("Legacy all_snapshot_files index is stale or incomplete")
 
-    # Production must publish every frozen original, audited backcast, and new-session index snapshot.
-    if os.environ.get("ICC_REQUIRE_ALL_INDEXES_CURRENT", "false").lower() == "true":
-        index_downloads = catalog.get("families", {}).get("indices", {})
-        history_rel = index_downloads.get("daily_history_csv")
-        if not history_rel:
-            raise ValueError("Missing indices daily-history download in catalog")
-        history_path = data.parent / str(history_rel).removeprefix("./")
-        if not history_path.exists():
-            raise ValueError(f"Missing indices daily-history file: {history_path}")
-        with history_path.open("r", encoding="utf-8", newline="") as handle:
-            history_rows = list(csv.DictReader(handle))
-
-        repo_root = Path(__file__).resolve().parents[1]
-        expected_pairs = expected_index_snapshot_pairs(repo_root, target)
-        manifest_pairs = {
-            (str(row.get("universe") or "").lower(), str(row.get("date") or ""))
-            for row in manifest["raw"]
-            if str(row.get("universe") or "").lower() in INDEX_FAMILIES
-        }
-        if manifest_pairs != expected_pairs:
-            missing_manifest = sorted(expected_pairs - manifest_pairs)
-            unexpected_manifest = sorted(manifest_pairs - expected_pairs)
-            raise ValueError(
-                "Source manifest index snapshots mismatch: "
-                f"missing={len(missing_manifest)}, unexpected={len(unexpected_manifest)}; "
-                f"first missing={missing_manifest[:12]}, first unexpected={unexpected_manifest[:12]}"
-            )
-
-        published_pairs = {
-            (
-                (row.get("family") or row.get("universe") or row.get("index") or "").lower(),
-                row.get("date") or row.get("asof_date") or "",
-            )
-            for row in history_rows
-            if (row.get("family") or row.get("universe") or row.get("index") or "").lower() in INDEX_FAMILIES
-        }
-        if published_pairs != expected_pairs:
-            missing_pairs = sorted(expected_pairs - published_pairs)
-            unexpected_pairs = sorted(published_pairs - expected_pairs)
-            raise ValueError(
-                "Published index daily history mismatch: "
-                f"missing={len(missing_pairs)}, unexpected={len(unexpected_pairs)}; "
-                f"first missing={missing_pairs[:12]}, first unexpected={unexpected_pairs[:12]}"
-            )
+    # Historical completeness is always strict. Only same-day freshness of
+    # optional index families is controlled by ICC_REQUIRE_ALL_INDEXES_CURRENT.
+    validate_index_history(data, catalog, manifest, target, Path(__file__).resolve().parents[1])
 
     def check(item):
         if isinstance(item, dict):
