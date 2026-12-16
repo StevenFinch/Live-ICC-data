@@ -44,6 +44,9 @@ on:
   schedule:
     # 22:30 UTC is 5:30pm EST / 6:30pm EDT; always after regular close.
     - cron: "30 22 * * 1-5"
+    # Morning reconciliation: repair a missed prior close without pretending
+    # current quotes are historical. No-op when its core data already exists.
+    - cron: "15 12 * * 1-6"
 
 permissions:
   contents: read
@@ -125,11 +128,12 @@ jobs:
         env:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
-      - name: Archive core coverage diagnostics
-        if: steps.guard.outputs.mode == 'collect'
-        run: bash tools/archive_coverage_branch.sh
+      - name: Reconcile missed prior-session raw snapshots with yfinance
+        if: steps.guard.outputs.mode == 'repair'
+        timeout-minutes: 95
+        run: python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --max-seed-age-sessions 10 --batch-size 100
       - name: Checkpoint raw snapshots before external derived requests
-        if: steps.guard.outputs.mode == 'collect'
+        if: ${{ !cancelled() && (steps.guard.outputs.mode == 'collect' || steps.guard.outputs.mode == 'repair') }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -139,6 +143,9 @@ jobs:
             git commit -m "Archive raw ICC ${ICC_ASOF_DATE} [skip ci]"
             git push origin HEAD:data-website-2
           fi
+      - name: Archive core coverage diagnostics
+        if: ${{ !cancelled() && steps.guard.outputs.mode == 'collect' }}
+        run: bash tools/archive_coverage_branch.sh
       - name: Collect other indices (optional)
         id: extra_indices
         if: steps.guard.outputs.mode == 'collect'
@@ -165,7 +172,7 @@ jobs:
       - name: Validate required source panels
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode == 'rebuild' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
         run: python -m backend.validate_daily_snapshot
       - name: Checkpoint validated source data and pin commit
         if: steps.guard.outputs.mode != 'skip'
@@ -186,7 +193,7 @@ jobs:
       - name: Validate all public data, download links and Pages size
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode == 'rebuild' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
           ICC_REQUIRE_ALL_INDEXES_CURRENT: ${{ steps.extra_indices.outcome == 'success' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
       - name: Refresh repository file index

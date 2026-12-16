@@ -416,7 +416,8 @@ def _write_coverage(universe_name: str, symbols: List[str], panel: pd.DataFrame,
         "fetched_mktcap_total": float(fetched_mktcap_total) if pd.notna(fetched_mktcap_total) else None,
         "icc_mktcap_total": float(icc_mktcap_total) if pd.notna(icc_mktcap_total) else None,
         "mktcap_coverage_among_fetched": mktcap_coverage,
-        "diagnostics_csv": str(diag_out.relative_to(ROOT)),
+        # Use the stable logical archive path, not the runner filesystem.
+        "diagnostics_csv": f"data/coverage/{diag_out.name}",
     }
 
     with open(summary_out, "w", encoding="utf-8") as f:
