@@ -11,8 +11,7 @@ on:
       - "tests/**"
       - "data/**"
       - "config/**"
-      - "docs/app.js"
-      - "docs/data/**"
+      - "docs/**"
       - "run_daily_icc.py"
       - "requirements.txt"
       - "FILES.md"
@@ -27,8 +26,7 @@ on:
       - "tests/**"
       - "data/**"
       - "config/**"
-      - "docs/app.js"
-      - "docs/data/**"
+      - "docs/**"
       - "run_daily_icc.py"
       - "requirements.txt"
       - "FILES.md"
@@ -95,7 +93,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       PYTHONPATH: ${{ github.workspace }}
-      ICC_REQUIRE_ALL_INDEXES_CURRENT: "true"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -143,23 +140,32 @@ jobs:
             git push origin HEAD:data-website-2
           fi
       - name: Collect other indices (optional)
+        id: extra_indices
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 20
         continue-on-error: true
         env:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python -m backend.run_extra_indices
+      - name: Record optional index source failures
+        if: steps.guard.outputs.mode == 'collect' && steps.extra_indices.outcome == 'failure'
+        run: echo "::warning::One or more optional index sources were unavailable. Their last valid observations will be retained with original dates."
       - name: Archive optional index coverage diagnostics
         if: steps.guard.outputs.mode == 'collect'
         run: bash tools/archive_coverage_branch.sh
       - name: Collect ETF and Country / Region data once
+        id: derived
         if: steps.guard.outputs.mode == 'collect'
         timeout-minutes: 30
+        continue-on-error: true
         run: python -m backend.ensure_daily_derived
+      - name: Record optional derived-panel refresh failures
+        if: steps.guard.outputs.mode == 'collect' && steps.derived.outcome == 'failure'
+        run: echo "::warning::ETF or Country / Region refresh failed. The last valid archived panel will be retained with its actual observation date."
       - name: Validate required source panels
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ steps.guard.outputs.mode == 'rebuild' && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode == 'rebuild' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
         run: python -m backend.validate_daily_snapshot
       - name: Checkpoint validated source data and pin commit
         if: steps.guard.outputs.mode != 'skip'
@@ -180,7 +186,8 @@ jobs:
       - name: Validate all public data, download links and Pages size
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ steps.guard.outputs.mode == 'rebuild' && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode == 'rebuild' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_REQUIRE_ALL_INDEXES_CURRENT: ${{ steps.extra_indices.outcome == 'success' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
       - name: Refresh repository file index
         if: steps.guard.outputs.mode != 'skip'
