@@ -15,7 +15,7 @@ from backend.snapshot_store import atomic_csv, find_raw, save_raw, validate_raw
 from backend.pipeline_guard import decide
 from backend.validate_daily_snapshot import find_derived, publication_ready, validate_derived
 from backend import build_docs_data as build
-from backend.validate_public_site import expected_index_snapshot_pairs, validate_site
+from backend.validate_public_site import expected_index_snapshot_pairs, validate_index_history, validate_site
 
 DAY = "2026-12-04"
 
@@ -132,6 +132,89 @@ class TrendPayloadTests(unittest.TestCase):
         self.assertEqual(payload["series"], ["Energy", "Technology"])
         self.assertEqual(payload["observation_count"], 3)
         self.assertEqual([row[1] for row in payload["rows"]], ["Energy", "Energy", "Technology"])
+
+
+class DerivedLookupTests(unittest.TestCase):
+    def write_etf_pair(self, root: Path, tag: str, day: str) -> None:
+        folder = root / "derived" / "etf" / "202612"
+        folder.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({
+            "date": [day],
+            "ticker": ["SPY"],
+            "icc": [0.08],
+            "method": ["ICC calculation"],
+            "status": ["ok"],
+        }).to_csv(folder / f"etf_icc_{tag}.csv", index=False)
+        pd.DataFrame({"date": [day], "ticker": ["SPY"]}).to_csv(
+            folder / f"etf_constituents_{tag}.csv", index=False
+        )
+
+    def test_find_derived_accepts_full_and_legacy_compact_date_tags(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_etf_pair(root, "2026_12_14", "2026-12-14")
+            panel, members = find_derived(root, "etf", "2026-12-14")
+            self.assertTrue(panel.is_file())
+            self.assertTrue(members.is_file())
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_etf_pair(root, "2026_1214", "2026-12-14")
+            panel, members = find_derived(root, "etf", "2026-12-14")
+            self.assertTrue(panel.is_file())
+            self.assertTrue(members.is_file())
+
+    def test_find_derived_never_reuses_a_stale_panel_for_a_new_target_date(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_etf_pair(root, "2026_12_04", "2026-12-04")
+            self.assertIsNone(find_derived(root, "etf", "2026-12-14"))
+
+
+class IndexHistoryValidationTests(unittest.TestCase):
+    def make_index_fixture(self, root: Path) -> tuple[Path, dict, dict]:
+        (root / "config").mkdir(parents=True)
+        (root / "config" / "legacy_snapshot_manifest.json").write_text(json.dumps({
+            "cutoff_date": "2026-12-04",
+            "snapshots": [{
+                "path": "data/202612/icc_live_dow30_2026_1204.csv",
+                "date": "2026-12-04",
+                "universe": "dow30",
+                "n_firms": 30,
+            }],
+        }))
+        docs_data = root / "docs" / "data"
+        downloads = docs_data / "downloads"
+        downloads.mkdir(parents=True)
+        history = downloads / "indices_daily.csv"
+        history.write_text("family,date\nDow30,2026-12-04\n")
+        catalog = {"families": {"indices": {"daily_history_csv": "./data/downloads/indices_daily.csv"}}}
+        manifest = {"raw": [{"universe": "dow30", "date": "2026-12-04"}]}
+        return docs_data, catalog, manifest
+
+    def test_index_history_integrity_is_preserved_even_when_latest_optional_series_is_stale(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs_data, catalog, manifest = self.make_index_fixture(root)
+            # The archived history can legitimately end before the publication
+            # target when an optional live index source was rate-limited.
+            validate_index_history(docs_data, catalog, manifest, "2026-12-14", root)
+
+    def test_index_history_validator_rejects_missing_archived_series(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs_data, catalog, manifest = self.make_index_fixture(root)
+            (docs_data / "downloads" / "indices_daily.csv").write_text("family,date\n")
+            with self.assertRaisesRegex(ValueError, "Published index daily history mismatch"):
+                validate_index_history(docs_data, catalog, manifest, "2026-12-14", root)
+
+    def test_index_history_validator_rejects_manifest_omissions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs_data, catalog, manifest = self.make_index_fixture(root)
+            manifest["raw"] = []
+            with self.assertRaisesRegex(ValueError, "Source manifest index snapshots mismatch"):
+                validate_index_history(docs_data, catalog, manifest, "2026-12-14", root)
 
 
 class StoreTests(unittest.TestCase):
