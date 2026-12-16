@@ -177,6 +177,10 @@ def main() -> None:
     print(f"[run_extra_indices] failed={bad}")
     if bad:
         print(f"::warning::Unavailable optional indices for this session: {', '.join(bad)}. Earlier observations retain their original dates.")
+        # Return a failing step outcome so the workflow can publish the core
+        # session while explicitly relaxing only the optional-index freshness
+        # requirement. The workflow marks this step continue-on-error.
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
