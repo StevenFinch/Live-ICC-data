@@ -1,0 +1,106 @@
+{
+  "created_at_utc": "2026-12-16T05:08:15.661043+00:00",
+  "end_date": "2026-12-15",
+  "limitations": [
+    "Only missing sessions after the most recent valid original snapshot are reconstructed.",
+    "FE1, g2, dividend, shares, book value and universe membership are frozen at seed_date.",
+    "The result is a historical-price backcast, not point-in-time historical analyst consensus.",
+    "Existing valid snapshots and the frozen legacy archive through 2026-12-04 are never overwritten.",
+    "Seeds older than max_seed_age_sessions are skipped rather than silently carried forward."
+  ],
+  "max_seed_age_sessions": 10,
+  "method": "yfinance_close_frozen_fundamentals_backcast",
+  "minimum_seed_coverage": 0.8,
+  "price_field": "Close",
+  "saved": [
+    {
+      "coverage": 0.9852,
+      "date": "2026-12-15",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_usall_2026_1215.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 3862,
+      "seed_age_sessions": 7,
+      "seed_date": "2026-12-04",
+      "seed_snapshot": "data/202612/icc_live_usall_2026_1204_r1.csv",
+      "sha256": "febd02c011d4cf756c2aa98b6b3e06d0866b4652fad8124e50b65a1859debbf5",
+      "universe": "usall"
+    },
+    {
+      "coverage": 0.996,
+      "date": "2026-12-15",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_sp500_2026_1215.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 499,
+      "seed_age_sessions": 7,
+      "seed_date": "2026-12-04",
+      "seed_snapshot": "data/202612/icc_live_sp500_2026_1204_r1.csv",
+      "sha256": "756409261fb38ad08373905dfefe889aef8493808efd39fe0d0cc7df7134eb7a",
+      "universe": "sp500"
+    },
+    {
+      "coverage": 1.0,
+      "date": "2026-12-15",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_sp100_2026_1215.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 101,
+      "seed_age_sessions": 7,
+      "seed_date": "2026-12-04",
+      "seed_snapshot": "data/202612/icc_live_sp100_2026_1204.csv",
+      "sha256": "f80a078922a09580b4c23a508c019cc8da39adaa31cb59db6fb76f62f9b31cee",
+      "universe": "sp100"
+    },
+    {
+      "coverage": 0.995,
+      "date": "2026-12-15",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_sp400_2026_1215.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 395,
+      "seed_age_sessions": 7,
+      "seed_date": "2026-12-04",
+      "seed_snapshot": "data/202612/icc_live_sp400_2026_1204.csv",
+      "sha256": "9b78815a0cc58aeb28e28a5f719a24e73d9c6cd2326aae7e5508fd92ce3bedd2",
+      "universe": "sp400"
+    },
+    {
+      "coverage": 0.9947,
+      "date": "2026-12-15",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_sp600_2026_1215.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 562,
+      "seed_age_sessions": 7,
+      "seed_date": "2026-12-04",
+      "seed_snapshot": "data/202612/icc_live_sp600_2026_1204.csv",
+      "sha256": "9c21b26d922217284bf2f2e9d69f62267f132318cbc0d7c32c23cb4d4d0fc4cd",
+      "universe": "sp600"
+    }
+  ],
+  "skipped": [
+    {
+      "max_seed_age_sessions": 10,
+      "reason": "seed fundamentals/membership exceed the configured age limit",
+      "seed_date": "2026-08-14",
+      "session_age": 85,
+      "universe": "dow30"
+    },
+    {
+      "max_seed_age_sessions": 10,
+      "reason": "seed fundamentals/membership exceed the configured age limit",
+      "seed_date": "2026-07-08",
+      "session_age": 112,
+      "universe": "ndx100"
+    },
+    {
+      "max_seed_age_sessions": 10,
+      "reason": "seed fundamentals/membership exceed the configured age limit",
+      "seed_date": "2026-06-30",
+      "session_age": 117,
+      "universe": "rut1000"
+    }
+  ],
+  "source": "Yahoo Finance via yfinance"
+}
