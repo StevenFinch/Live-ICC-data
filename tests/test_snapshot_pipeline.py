@@ -15,6 +15,7 @@ from backend.snapshot_store import atomic_csv, find_raw, save_raw, validate_raw
 from backend.pipeline_guard import decide
 from backend.validate_daily_snapshot import find_derived, publication_ready, validate_derived
 from backend import build_docs_data as build
+from backend import ensure_daily_derived
 from backend.validate_public_site import expected_index_snapshot_pairs, validate_index_history, validate_site
 
 DAY = "2026-12-04"
@@ -169,6 +170,16 @@ class DerivedLookupTests(unittest.TestCase):
             root = Path(temp)
             self.write_etf_pair(root, "2026_12_04", "2026-12-04")
             self.assertIsNone(find_derived(root, "etf", "2026-12-14"))
+
+
+class DailyDerivedRefreshTests(unittest.TestCase):
+    def test_derived_refresh_refuses_to_use_a_previous_session_raw_snapshot(self):
+        with patch("backend.ensure_daily_derived.find_raw", return_value=None), patch.dict(
+            os.environ, {"ICC_ASOF_DATE": "2026-12-14"}
+        ), patch("backend.ensure_daily_derived.build_etf_icc_panel") as build_etf:
+            with self.assertRaisesRegex(RuntimeError, "No valid US-all snapshot for 2026-12-14"):
+                ensure_daily_derived.main()
+            build_etf.assert_not_called()
 
 
 class IndexHistoryValidationTests(unittest.TestCase):
