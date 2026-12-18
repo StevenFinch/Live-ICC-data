@@ -275,6 +275,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Basic Materials,0.09036974555074669,0.13134747045066386,200,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Basic Materials,0.09120299593650474,0.13202717487876672,200,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Basic Materials,0.0939376416284107,0.1241692572929784,183,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Basic Materials,0.08760177330201954,0.12263444244821234,169,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Communication Services,0.05953687575701796,0.1219159414665263,157,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Communication Services,0.05881954312675829,0.12243311666128026,157,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Communication Services,0.060764049358956275,0.12347205671376911,157,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -551,6 +552,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Communication Services,0.08122098615484023,0.1432527009930065,177,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Communication Services,0.08183152528942816,0.14318081039348807,174,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Communication Services,0.07724889308821128,0.13903653389190837,166,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Communication Services,0.07529666069251043,0.13504629613417532,155,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Consumer Cyclical,0.08267123195871734,0.10990011682610934,393,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Consumer Cyclical,0.08299348609272875,0.1119257862492193,393,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Consumer Cyclical,0.08497267329760005,0.11328693788007532,394,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -827,6 +829,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Consumer Cyclical,0.0688433131107713,0.12028015882830917,403,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Consumer Cyclical,0.06925713003292133,0.1222350504053043,402,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Consumer Cyclical,0.06985335429231124,0.11943692686970593,383,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Consumer Cyclical,0.0786854608183021,0.11852503391031842,365,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Consumer Defensive,0.06695429274525691,0.11015184456119406,156,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Consumer Defensive,0.06791176366952116,0.11203982214220094,156,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Consumer Defensive,0.06799312656394167,0.11069237685592438,155,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -1103,6 +1106,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Consumer Defensive,0.05962930317007472,0.1236447667060916,186,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Consumer Defensive,0.06023991807544762,0.12437278265777545,182,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Consumer Defensive,0.06069462869601841,0.11952897768512326,170,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Consumer Defensive,0.059324256052971605,0.11910768203344303,164,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Energy,0.10015134668652578,0.12214798656373078,186,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Energy,0.09986913787490567,0.1217321223134363,185,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Energy,0.10059913945948323,0.1218123043656697,186,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -1379,6 +1383,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Energy,0.09249695917251738,0.13464590831621046,210,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Energy,0.09415027057137804,0.1360260719733047,210,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Energy,0.09505761733616523,0.13787623950611844,195,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Energy,0.10043317014681674,0.1396793027136771,183,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Financial Services,0.08301749732853017,0.12023340288008143,624,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Financial Services,0.08487925313679955,0.12149489406293558,624,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Financial Services,0.08497536395148625,0.12145951732014472,623,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -1655,6 +1660,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Financial Services,0.0944490603460423,0.12947814598346313,1030,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Financial Services,0.09539887237869231,0.13482807547655248,991,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Financial Services,0.08880058513674363,0.129984159593795,943,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Financial Services,0.08746118226680333,0.12935931618376592,874,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Healthcare,0.08382170560372026,0.09228806642095509,308,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Healthcare,0.08392967304822532,0.09289339298286253,308,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Healthcare,0.08359080602067039,0.09313876748985825,305,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -1931,6 +1937,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Healthcare,0.08623973415084762,0.10814755594071661,379,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Healthcare,0.08692751138357034,0.1094635337122007,379,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Healthcare,0.08590408443338958,0.11030951308876391,361,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Healthcare,0.08430808715814998,0.1063970238330134,336,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Industrials,0.06621253024723339,0.09206088778390291,435,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Industrials,0.06553539923054084,0.09225355341213876,435,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Industrials,0.06594072786373507,0.09298896221000998,435,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -2207,6 +2214,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Industrials,0.06926918238497426,0.11053486036609006,513,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Industrials,0.06979361737060463,0.11166382082727899,509,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Industrials,0.06656734833983428,0.11120046622249108,474,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Industrials,0.07509147854479738,0.1112248363264907,436,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Real Estate,0.0671880687208415,0.09142588682648153,183,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Real Estate,0.06795695662791133,0.09211042527039326,183,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Real Estate,0.06977424493443456,0.09308062511389652,183,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -2483,6 +2491,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Real Estate,0.05193105728093876,0.1012637905711495,181,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Real Estate,0.05208078692638046,0.10262949322041606,181,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Real Estate,0.052230281816358054,0.10325714691666414,165,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Real Estate,0.05144473258958913,0.10292116579935909,152,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Technology,0.06350844089218927,0.08316667644982602,489,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Technology,0.06403280789332919,0.08382341776721898,489,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Technology,0.06523833050258776,0.08436455020629459,490,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -2759,6 +2768,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Technology,0.11586570109606194,0.11505538683759535,547,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Technology,0.11586244268913813,0.11453005627618291,545,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Technology,0.11446386160617673,0.11244914580940629,515,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Technology,0.10829455553417695,0.1094504127446355,477,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Unknown,0.15914413011944215,0.13967247102982683,2,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Unknown,0.15987429833187253,0.14057551060174261,2,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Unknown,0.16146902856350506,0.14154162969404804,2,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -3033,6 +3043,7 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Unknown,0.10036133162827643,0.11129127786537275,6,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Unknown,0.10225310104254541,0.1121097277553386,6,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Unknown,0.10930908169347976,0.08829654856482065,4,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Unknown,0.10093875354688354,0.09383611407704696,5,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
 2025-10-28,Utilities,0.08217653620499474,0.09509527428140432,91,ICC calculation,data/202510/icc_live_usall_2025_1028.csv
 2025-10-29,Utilities,0.08273082761740808,0.09571147851706677,91,ICC calculation,data/202510/icc_live_usall_2025_1029.csv
 2025-10-30,Utilities,0.08259759700496673,0.0958778910166733,91,ICC calculation,data/202510/icc_live_usall_2025_1030.csv
@@ -3309,3 +3320,4 @@ date,group,daily_icc,ew_icc,n_firms,method,source_file
 2026-12-14,Utilities,0.07649552039092418,0.09621257221413088,83,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04,data/202612/icc_live_usall_2026_1214.csv
 2026-12-15,Utilities,0.07697124519224398,0.0966136037562998,83,YFinance historical-close backcast; frozen fundamentals as of 2026-12-04; seed age 7 NYSE sessions,data/202612/icc_live_usall_2026_1215.csv
 2026-12-16,Utilities,0.07785698753170985,0.09630276065443424,75,ICC calculation,data/202612/icc_live_usall_2026_1216.csv
+2026-12-17,Utilities,0.07511733243623153,0.09055542281535148,67,ICC calculation,data/202612/icc_live_usall_2026_1217.csv
