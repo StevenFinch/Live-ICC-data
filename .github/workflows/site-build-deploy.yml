@@ -130,11 +130,15 @@ jobs:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
       - name: Restore missing S&P 500 from matching-session US-all
-        if: ${{ !cancelled() && steps.guard.outputs.mode == 'repair' }}
+        id: recovery
+        if: steps.guard.outputs.mode == 'repair'
         run: |
           python -m backend.recover_sp500_from_usall --date "$ICC_ASOF_DATE"
+          if [ -f "data/${ICC_ASOF_DATE:0:4}${ICC_ASOF_DATE:5:2}/icc_live_sp500_${ICC_ASOF_DATE:0:4}_${ICC_ASOF_DATE:5:2}${ICC_ASOF_DATE:8:2}.csv" ]; then
+            echo "restored=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Reconcile missed prior-session raw snapshots with yfinance
-        if: steps.guard.outputs.mode == 'repair'
+        if: steps.guard.outputs.mode == 'repair' && steps.recovery.outputs.restored != 'true'
         timeout-minutes: 95
         run: python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --max-seed-age-sessions 10 --batch-size 100
       - name: Checkpoint raw snapshots before external derived requests
