@@ -30,8 +30,8 @@ def same_session_index_subset(data: Path, asof: str, symbols: list[str]):
         return None
     _, current = source
     requested = {s.upper().replace(".", "-") for s in symbols}
-    eligible = current.loc[current["ticker"].isin(requested)].copy()
-    required = max(MIN_ROWS["sp500"], int(len(requested) * 0.80 + 0.999999))
+    eligible = current.loc[current["ticker"].astype(str).isin(requested)].copy()
+    required = max(MIN_ROWS["sp500"], -(-4 * len(requested) // 5))
     if len(eligible) < required:
         print(f"[daily] same-session S&P 500 subset incomplete: {len(eligible)}/{len(requested)}, needs {required}")
         return None
