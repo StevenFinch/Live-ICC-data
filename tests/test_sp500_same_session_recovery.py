@@ -13,12 +13,12 @@ from backend import recover_sp500_from_usall
 
 DAY = "2026-12-17"
 SYMBOLS = [f"T{i:04d}" for i in range(500)]
-EXTRA = [f"EXTRA{i:04d}" for i in range(650)]
+EXTRA = [f"EXTRA{i:04d}" for i in range(850)]
 
 
 def make_usall(day: str, count: int) -> pd.DataFrame:
     return pd.DataFrame({
-        "ticker": (SYMBOLS + EXTRA)[:count],
+        "ticker": (SYMBOLS[:425] + EXTRA + SYMBOLS[425:])[:count],
         "mktcap": [1_000_000_000] * count,
         "ICC": [0.08] * count,
         "date": [day] * count,
@@ -41,13 +41,13 @@ class SameSessionRecoveryTests(unittest.TestCase):
     def test_low_coverage_never_publishes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            atomic_csv(root / "202612/icc_live_usall_2026_1217.csv", make_usall(DAY, 690))
+            atomic_csv(root / "202612/icc_live_usall_2026_1217.csv", make_usall(DAY, 1075))
             self.assertIsNone(same_session_index_subset(root, DAY, SYMBOLS))
 
     def test_old_session_is_not_relabelled(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            atomic_csv(root / "202612/icc_live_usall_2026_1216.csv", make_usall("2026-12-16", 1080))
+            atomic_csv(root / "202612/icc_live_usall_2026_1216.csv", make_usall("2026-12-16", 1075))
             self.assertIsNone(same_session_index_subset(root, DAY, SYMBOLS))
 
     def test_recovery_is_immutable_and_idempotent(self):
