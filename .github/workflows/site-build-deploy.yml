@@ -6,6 +6,7 @@ on:
       - data-website-2
       - fix/icc-offline-rebuild-latest-core-20261215
       - fix/icc-frozen-seed-backcast-compat-20261215
+      - fix/icc-sp500-401-coverage-20261217
     paths:
       - "backend/**"
       - "tests/**"
@@ -128,6 +129,10 @@ jobs:
         env:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
+      - name: Restore missing S&P 500 from matching-session US-all
+        if: ${{ !cancelled() && steps.guard.outputs.mode == 'repair' }}
+        run: |
+          python -m backend.recover_sp500_from_usall --date "$ICC_ASOF_DATE"
       - name: Reconcile missed prior-session raw snapshots with yfinance
         if: steps.guard.outputs.mode == 'repair'
         timeout-minutes: 95
