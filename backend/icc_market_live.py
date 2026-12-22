@@ -344,11 +344,21 @@ def get_live_panel_with_diagnostics(symbols: List[str]) -> Tuple[pd.DataFrame, p
     rows: List[Dict[str, Any]] = []
     diags: List[Dict[str, Any]] = []
 
+    consecutive_failed = 0
     for i, sym in enumerate(symbols, 1):
         rec, diag = _fetch(sym)
         diags.append(diag)
         if rec:
             rows.append(rec)
+            consecutive_failed = 0
+        else:
+            consecutive_failed += 1
+        if consecutive_failed >= 100:
+            logging.error(
+                "Circuit breaker: 100 consecutive unusable Yahoo fundamentals "
+                "responses after %d tickers; stopping with diagnostics", i
+            )
+            break
         if i % PAUSE_EVERY == 0:
             time.sleep(PAUSE_SEC)
 
