@@ -124,11 +124,20 @@ jobs:
         if: steps.guard.outputs.mode != 'skip'
         run: echo "ICC_ASOF_DATE=${{ steps.guard.outputs.target_date }}" >> "$GITHUB_ENV"
       - name: Collect core ICC snapshots
+        id: collect
         if: steps.guard.outputs.mode == 'collect'
+        continue-on-error: true
         timeout-minutes: 105
         env:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
+      - name: Recover current-session core using labelled daily-close backcasts
+        id: outage_repair
+        if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'failure'
+        timeout-minutes: 95
+        run: |
+          python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --universes "usall,sp500" --max-seed-age-sessions 10 --batch-size 100
+          python -c 'from pathlib import Path; import os; from backend.validate_daily_snapshot import core_ready; assert core_ready(Path("data"), os.environ["ICC_ASOF_DATE"]), "Recovery did not meet original core quality floors"'
       - name: Restore missing S&P 500 from matching-session US-all
         id: recovery
         if: steps.guard.outputs.mode == 'repair'
@@ -140,7 +149,7 @@ jobs:
         timeout-minutes: 95
         run: python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --max-seed-age-sessions 10 --batch-size 100
       - name: Checkpoint raw snapshots before external derived requests
-        if: ${{ !cancelled() && (steps.guard.outputs.mode == 'collect' || steps.guard.outputs.mode == 'repair') }}
+        if: ${{ !cancelled() && (steps.guard.outputs.mode == 'repair' || (steps.guard.outputs.mode == 'collect' && (steps.collect.outcome == 'success' || steps.outage_repair.outcome == 'success'))) }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -155,7 +164,7 @@ jobs:
         run: bash tools/archive_coverage_branch.sh
       - name: Collect other indices (optional)
         id: extra_indices
-        if: steps.guard.outputs.mode == 'collect'
+        if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'success'
         timeout-minutes: 20
         continue-on-error: true
         env:
@@ -169,7 +178,7 @@ jobs:
         run: bash tools/archive_coverage_branch.sh
       - name: Collect ETF and Country / Region data once
         id: derived
-        if: steps.guard.outputs.mode == 'collect'
+        if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'success'
         timeout-minutes: 30
         continue-on-error: true
         run: python -m backend.ensure_daily_derived
@@ -179,7 +188,7 @@ jobs:
       - name: Validate required source panels
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.collect.outcome == 'failure' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
         run: python -m backend.validate_daily_snapshot
       - name: Checkpoint validated source data and pin commit
         if: steps.guard.outputs.mode != 'skip'
@@ -200,7 +209,7 @@ jobs:
       - name: Validate all public data, download links and Pages size
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.collect.outcome == 'failure' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
           ICC_REQUIRE_ALL_INDEXES_CURRENT: ${{ steps.extra_indices.outcome == 'success' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
       - name: Refresh repository file index
