@@ -49,13 +49,13 @@
       "source_file": "data/202612/icc_live_sp400_2026_1221.csv"
     },
     {
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "family": "sp500",
-      "daily_icc": 0.08228211945760741,
-      "ew_icc": 0.08077380079226802,
+      "daily_icc": 0.0834540586023064,
+      "ew_icc": 0.08086136531518007,
       "n_firms": 469,
-      "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_sp500_2026_1221.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-21; seed age 1 NYSE sessions",
+      "source_file": "data/202612/icc_live_sp500_2026_1222.csv"
     },
     {
       "date": "2026-12-21",
@@ -221,12 +221,12 @@
     {
       "family": "sp500",
       "month": "2026-12",
-      "month_end_date": "2026-12-21",
-      "daily_icc": 0.08228211945760741,
-      "ew_icc": 0.08077380079226802,
+      "month_end_date": "2026-12-22",
+      "daily_icc": 0.0834540586023064,
+      "ew_icc": 0.08086136531518007,
       "n_firms": 469,
-      "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_sp500_2026_1221.csv"
+      "method": "YFinance historical-close backcast; frozen fundamentals as of 2026-12-21; seed age 1 NYSE sessions",
+      "source_file": "data/202612/icc_live_sp500_2026_1222.csv"
     },
     {
       "family": "sp500",
@@ -9165,12 +9165,19 @@
         0.09282684363640087,
         "ICC calculation",
         "ICC"
+      ],
+      [
+        "2026-12-22",
+        "sp500",
+        0.0834540586023064,
+        "YFinance historical-close backcast; frozen fundamentals as of 2026-12-21; seed age 1 NYSE sessions",
+        "ICC"
       ]
     ],
     "metric_label": "ICC",
     "date_start": "2025-10-28",
-    "date_end": "2026-12-21",
-    "observation_count": 1268
+    "date_end": "2026-12-22",
+    "observation_count": 1269
   },
   "downloads": {
     "family": "indices",
@@ -9183,14 +9190,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 252,
+        "n_files": 253,
         "download_all_zip": "./data/downloads/families/indices/archive/indices_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 15,
+            "n_files": 16,
             "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_12_all.zip",
             "days": [
+              {
+                "date": "2026-12-22",
+                "n_rows": 1,
+                "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-22.csv"
+              },
               {
                 "date": "2026-12-21",
                 "n_rows": 4,

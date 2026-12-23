@@ -1,0 +1,3 @@
+date,family,daily_icc,ew_icc,n_firms,method,source_file
+2026-12-22,all_market,0.08762765267244374,0.11882172766979308,3001,ICC calculation,data/202612/icc_live_usall_2026_1222.csv
+2026-12-22,sp500,0.0834540586023064,0.08086136531518007,469,YFinance historical-close backcast; frozen fundamentals as of 2026-12-21; seed age 1 NYSE sessions,data/202612/icc_live_sp500_2026_1222.csv
