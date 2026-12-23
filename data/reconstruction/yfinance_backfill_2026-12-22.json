@@ -1,0 +1,38 @@
+{
+  "created_at_utc": "2026-12-23T03:24:54.226657+00:00",
+  "end_date": "2026-12-22",
+  "limitations": [
+    "Only missing sessions after the most recent valid original snapshot are reconstructed.",
+    "FE1, g2, dividend, shares, book value and universe membership are frozen at seed_date.",
+    "The result is a historical-price backcast, not point-in-time historical analyst consensus.",
+    "Existing valid snapshots and the frozen legacy archive through 2026-12-04 are never overwritten.",
+    "Seeds older than max_seed_age_sessions are skipped rather than silently carried forward."
+  ],
+  "max_seed_age_sessions": 10,
+  "method": "yfinance_close_frozen_fundamentals_backcast",
+  "minimum_seed_coverage": 0.8,
+  "price_field": "Close",
+  "saved": [
+    {
+      "coverage": 1.0,
+      "date": "2026-12-22",
+      "fundamentals_policy": "frozen_seed_snapshot",
+      "path": "data/202612/icc_live_sp500_2026_1222.csv",
+      "price_source": "yfinance:daily_close",
+      "rows": 469,
+      "seed_age_sessions": 1,
+      "seed_date": "2026-12-21",
+      "seed_snapshot": "data/202612/icc_live_sp500_2026_1221.csv",
+      "sha256": "658a37a0d4a05ea1ab1e5296fbf4348691465f76398630a39c71ef4d2b3d9a1f",
+      "universe": "sp500"
+    }
+  ],
+  "skipped": [
+    {
+      "reason": "already current",
+      "seed_date": "2026-12-22",
+      "universe": "usall"
+    }
+  ],
+  "source": "Yahoo Finance via yfinance"
+}
