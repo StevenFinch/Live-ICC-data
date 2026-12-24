@@ -19,6 +19,9 @@ described as an original historical ICC observation.
 - Extra indices remain optional when a source is unavailable. Their last
   actual observation date is displayed. New panels use matching same-session
   US-all observations and request only missing constituent estimates.
+  Dow 30, Nasdaq-100 and Russell 1000 now read their dedicated Wikipedia
+  `List of ... companies` pages after the lists moved off the index articles.
+  Missing historical memberships must not be filled with today's constituents.
 - ETF and country data are collected once using the former website-build
   methodology, validated and archived with constituent files. The build stage
   never requests live holdings, ADRs or quotes. A historical raw-price backcast

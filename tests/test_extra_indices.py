@@ -2,9 +2,11 @@ from contextlib import redirect_stdout
 from datetime import date
 from io import StringIO
 import unittest
+
+import pandas as pd
 from unittest.mock import patch
 
-from backend import run_extra_indices
+from backend import run_extra_indices, icc_market_live
 
 
 class ExtraIndexStatusTests(unittest.TestCase):
@@ -30,6 +32,47 @@ class ExtraIndexStatusTests(unittest.TestCase):
             side_effect=[(True, "saved sp100"), (True, "saved dow30")],
         ), redirect_stdout(StringIO()):
             self.assertIsNone(run_extra_indices.main())
+
+
+class ExtraIndexConstituentTests(unittest.TestCase):
+    def test_moved_constituent_pages_are_used_and_parsed(self):
+        cases = [
+            ("dow30", "List_of_Dow_Jones_Industrial_Average_companies", "Symbol", 30),
+            ("ndx100", "List_of_NASDAQ-100_companies", "Ticker", 101),
+            ("rut1000", "List_of_Russell_1000_companies", "Symbol", 1000),
+        ]
+        for universe, page, column, count in cases:
+            with self.subTest(universe=universe):
+                # Distinct alphabetic symbols through 1,000 rows, matching the
+                # current dedicated Wikipedia table layouts.
+                expected = [
+                    "X" + chr(65 + i // 676) + chr(65 + (i // 26) % 26) + chr(65 + i % 26)
+                    for i in range(count)
+                ]
+                members = pd.DataFrame({"Company": ["Example"] * count, column: expected})
+                history = pd.DataFrame({"Year": [2024, 2025], "Return": [1, 2]})
+                html = history.to_html(index=False) + members.to_html(index=False)
+                with patch.object(run_extra_indices, "get_text", return_value=html) as get:
+                    self.assertEqual(run_extra_indices.FETCHERS[universe](), expected)
+                    get.assert_called_once_with("https://en.wikipedia.org/wiki/" + page)
+
+    def test_history_only_page_does_not_become_membership_data(self):
+        html = pd.DataFrame({"Year": range(1900, 1930), "Return": range(30)}).to_html(index=False)
+        with patch.object(run_extra_indices, "get_text", return_value=html):
+            with self.assertRaisesRegex(RuntimeError, "No plausible constituent table"):
+                run_extra_indices.fetch_dow30()
+
+    def test_partial_membership_still_fails_count_guard(self):
+        table = pd.DataFrame({"Company": ["Example"], "Symbol": ["ABC"]})
+        with patch.object(run_extra_indices, "read_html_tables", return_value=[table]):
+            with self.assertRaisesRegex(RuntimeError, "No plausible constituent table"):
+                run_extra_indices.fetch_rut1000()
+
+    def test_direct_cli_membership_lookup_uses_shared_parser(self):
+        icc_market_live._index_tickers.cache_clear()
+        self.addCleanup(icc_market_live._index_tickers.cache_clear)
+        with patch.dict(run_extra_indices.FETCHERS, {"dow30": lambda: ["ABC"]}):
+            self.assertEqual(icc_market_live._index_tickers("dow30"), ["ABC"])
 
 
 if __name__ == "__main__":

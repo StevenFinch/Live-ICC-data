@@ -27,13 +27,15 @@ USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/122.0.0.0 Safari/537.36"
 )
+# Wikipedia moved these constituent lists off the main index articles.
+# Use the dedicated current-membership pages, not the history articles.
 INDEX_URLS = {
     "sp100": "https://en.wikipedia.org/wiki/S%26P_100",
-    "dow30": "https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average",
-    "ndx100": "https://en.wikipedia.org/wiki/Nasdaq-100",
+    "dow30": "https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies",
+    "ndx100": "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",
     "sp400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
     "sp600": "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies",
-    "rut1000": "https://en.wikipedia.org/wiki/Russell_1000_Index",
+    "rut1000": "https://en.wikipedia.org/wiki/List_of_Russell_1000_companies",
 }
 RUN_ORDER = ["sp100", "dow30", "ndx100", "sp400", "sp600", "rut1000"]
 
@@ -116,8 +118,10 @@ def fetch_constituents(universe: str, minimum: int, maximum: int) -> list[str]:
             if minimum <= len(tickers) <= maximum:
                 candidates.append(tickers)
     if not candidates:
-        raise RuntimeError(f"No plausible constituent table for {universe}")
-    return max(candidates, key=len)
+        raise RuntimeError(f"No plausible constituent table for {universe} at {INDEX_URLS[universe]}")
+    selected = max(candidates, key=len)
+    print(f"[run_extra_indices] {universe}: {len(selected)} constituents from {INDEX_URLS[universe]}")
+    return selected
 
 
 def fetch_sp100(): return fetch_constituents("sp100", 90, 110)

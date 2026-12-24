@@ -99,8 +99,8 @@ def get_us_tickers() -> List[str]:
 _INDEX_URL = {
     "sp500": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
     "sp100": "https://en.wikipedia.org/wiki/S%26P_100",
-    "dow30": "https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average",
-    "ndx100": "https://en.wikipedia.org/wiki/Nasdaq-100",
+    "dow30": "https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies",
+    "ndx100": "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",
 }
 
 
@@ -180,6 +180,11 @@ def _fetch_index_tickers(url: str) -> list[str]:
 @lru_cache(maxsize=None)
 def _index_tickers(code: str) -> List[str]:
     """Return index constituent tickers."""
+    if code != "sp500":
+        # Keep the direct CLI and scheduled extra-index collector on the same
+        # validated constituent-table parser and source URLs.
+        from backend.run_extra_indices import FETCHERS
+        return FETCHERS[code]()
     return _fetch_index_tickers(_INDEX_URL[code])
 
 
