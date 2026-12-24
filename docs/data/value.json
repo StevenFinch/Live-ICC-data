@@ -4,25 +4,25 @@
   "note": "Value, growth, and implied value premium series built from firm-level ICC snapshots.",
   "latest": [
     {
-      "date": "2026-12-23",
-      "value_icc": 0.12413582355910627,
-      "growth_icc": 0.09453945571255042,
-      "ivp": 0.02959636784655585,
-      "n_firms": 3251,
+      "date": "2026-12-24",
+      "value_icc": 0.12586791068964276,
+      "growth_icc": 0.09509634817935347,
+      "ivp": 0.030771562510289285,
+      "n_firms": 3179,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_usall_2026_1223.csv"
+      "source_file": "data/202612/icc_live_usall_2026_1224.csv"
     }
   ],
   "monthly": [
     {
       "month": "2026-12",
-      "month_end_date": "2026-12-23",
-      "value_icc": 0.12413582355910627,
-      "growth_icc": 0.09453945571255042,
-      "ivp": 0.02959636784655585,
-      "n_firms": 3251,
+      "month_end_date": "2026-12-24",
+      "value_icc": 0.12586791068964276,
+      "growth_icc": 0.09509634817935347,
+      "ivp": 0.030771562510289285,
+      "n_firms": 3179,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_usall_2026_1223.csv"
+      "source_file": "data/202612/icc_live_usall_2026_1224.csv"
     },
     {
       "month": "2026-11",
@@ -5952,12 +5952,33 @@
         0.12413582355910627,
         "ICC calculation",
         "ICC"
+      ],
+      [
+        "2026-12-24",
+        "Growth ICC",
+        0.09509634817935347,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-24",
+        "IVP",
+        0.030771562510289285,
+        "ICC calculation",
+        "IVP"
+      ],
+      [
+        "2026-12-24",
+        "Value ICC",
+        0.12586791068964276,
+        "ICC calculation",
+        "ICC"
       ]
     ],
     "metric_label": "ICC and IVP",
     "date_start": "2025-10-28",
-    "date_end": "2026-12-23",
-    "observation_count": 843
+    "date_end": "2026-12-24",
+    "observation_count": 846
   },
   "downloads": {
     "family": "value",
@@ -5970,14 +5991,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 236,
+        "n_files": 237,
         "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 14,
+            "n_files": 15,
             "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
             "days": [
+              {
+                "date": "2026-12-24",
+                "n_rows": 1,
+                "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-24.csv"
+              },
               {
                 "date": "2026-12-23",
                 "n_rows": 1,
