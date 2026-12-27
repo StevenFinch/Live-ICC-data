@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from backend.market_calendar import EASTERN, latest_completed_session_date
@@ -58,6 +58,11 @@ def main():
         # an explicit manual rebuild_only request always stays offline.
         recover_missing=event in {"schedule", "push"} or (event == "workflow_dispatch" and not rebuild_only),
     )
+    if mode == "skip" and event == "schedule" and not rebuild_only:
+        from backend.reconcile_recent import reconcile
+        if reconcile(date.fromisoformat(target)):
+            mode = "rebuild"
+            reason = "recent core history recovered, retaining latest publication date"
     values = {"mode": mode, "target_date": target, "reason": reason}
     for key, value in values.items():
         print(f"{key}={value}")

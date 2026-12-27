@@ -1,12 +1,15 @@
 """Read-only integration check of ICC sources. Never build or save a snapshot."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
+import json
 import os
+from pathlib import Path
 
 from backend import icc_market_live as live
 from backend.holdings_sources import fetch_best_holdings
 from backend.market_calendar import EASTERN, is_market_open, latest_completed_session_date
+from backend.reconcile_recent import inspect_recent
 from backend.repair_yfinance_history import download_close_prices
 from backend.run_extra_indices import ALTERNATE_URLS, FETCHERS, constituents_from_url
 
@@ -53,6 +56,14 @@ def main():
             raise ValueError(f"missing close for {missing}")
         return f"{len(prices)}/{len(SAMPLE)} dated closes"
 
+    def recent():
+        manifest = json.loads(Path("docs/data/source_manifest.json").read_text())
+        published = date.fromisoformat(manifest["asof_date"])
+        behind, gaps = inspect_recent(published)
+        if behind or gaps:
+            raise ValueError(f"unpublished core files={behind}, missing sessions={gaps}")
+        return f"publication {published}, no missing recent core sessions"
+
     def holdings(ticker):
         panel = fetch_best_holdings(ticker)
         total = panel.weight.sum()
@@ -68,6 +79,7 @@ def main():
             raise ValueError(f"membership differs for {diff}")
         return f"{len(symbols)} matching symbols"
 
+    check("archive", recent)
     for name in ("usall", "sp500", *FETCHERS):
         check(name, lambda: universe(name))
     for name, lower, upper in (("dow30", 30, 30), ("ndx100", 90, 115), ("sp500", 490, 520)):

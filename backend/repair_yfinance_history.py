@@ -86,7 +86,7 @@ def find_seed_snapshot(universe: str, end_date: date) -> tuple[Path, str, pd.Dat
                 if frame["data_status"].fillna("").astype(str).ne("").any():
                     continue
             clean = validate_raw(frame, snapshot_date, min_rows=minimum)
-            required = {"price", "dividend", "shares", "FE1", "g2"}
+            required = {"price", "dividend", "shares", "FE1", "g2", "icc_method"}
             missing = required - set(clean.columns)
             if missing:
                 print(f"[seed] skip {path}: missing columns {sorted(missing)}")
@@ -267,20 +267,26 @@ def build_reconstructed_snapshot(
 
     for _, source in seed.iterrows():
         ticker = normalize_ticker(source.get("ticker"))
+        method = source.get("icc_method")
+        if pd.isna(method) or not str(method).strip() or method == BACKCAST_METHOD:
+            continue
         price = prices.get(ticker, {}).get(date_key)
         if price is None or not np.isfinite(price) or price <= 0:
             continue
 
         shares = pd.to_numeric(pd.Series([source.get("shares")]), errors="coerce").iloc[0]
-        if pd.isna(shares) or shares <= 0:
+        if not np.isfinite(shares) or shares <= 0:
             seed_price = pd.to_numeric(pd.Series([source.get("price")]), errors="coerce").iloc[0]
             seed_mktcap = pd.to_numeric(pd.Series([source.get("mktcap")]), errors="coerce").iloc[0]
-            if pd.isna(seed_price) or seed_price <= 0 or pd.isna(seed_mktcap) or seed_mktcap <= 0:
+            if not np.isfinite([seed_price, seed_mktcap]).all() or min(seed_price, seed_mktcap) <= 0:
                 continue
             shares = float(seed_mktcap) / float(seed_price)
+        market_cap = float(price) * float(shares)
+        if not np.isfinite(market_cap) or market_cap <= 0:
+            continue
 
         fe1 = pd.to_numeric(pd.Series([source.get("FE1")]), errors="coerce").iloc[0]
-        if pd.isna(fe1) or fe1 <= 0:
+        if not np.isfinite(fe1) or fe1 <= 0:
             continue
         growth = pd.to_numeric(pd.Series([source.get("g2")]), errors="coerce").iloc[0]
         growth_defaulted = pd.isna(growth)
@@ -289,6 +295,7 @@ def build_reconstructed_snapshot(
         dividend = pd.to_numeric(pd.Series([source.get("dividend")]), errors="coerce").iloc[0]
         if pd.isna(dividend) or dividend < 0:
             dividend = 0.0
+        book = pd.to_numeric(pd.Series([source.get("bvps")]), errors="coerce").iloc[0]
 
         icc = _solve_icc(float(price), float(fe1), float(growth), float(dividend))
         if icc is None or not np.isfinite(icc):
@@ -300,15 +307,12 @@ def build_reconstructed_snapshot(
             "price": float(price),
             "dividend": float(dividend),
             "shares": float(shares),
-            "mktcap": float(price) * float(shares),
+            "mktcap": market_cap,
+            "g2": float(growth),
             "ICC": float(icc),
-            "bm": (
-                float(source["bvps"]) * float(shares) / (float(price) * float(shares))
-                if pd.notna(source.get("bvps")) and float(price) > 0
-                else np.nan
-            ),
+            "bm": float(book) / float(price) if np.isfinite(book) else np.nan,
             "date": date_key,
-            "source_icc_method": str(source.get("icc_method", "")),
+            "source_icc_method": str(method).strip(),
             "icc_method": BACKCAST_METHOD,
             "data_status": "reconstructed_backcast",
             "reconstruction_type": "historical_price_plus_frozen_seed_fundamentals",
@@ -349,6 +353,7 @@ def run(
     min_coverage: float,
     batch_size: int,
     dry_run: bool = False,
+    target_only: bool = False,
 ) -> dict[str, Any]:
     latest_closed = latest_completed_session_date()
     if end_date > latest_closed:
@@ -387,7 +392,8 @@ def run(
         minimum = required_rows(universe, len(seed_df), min_coverage)
         missing = [
             session for session in sessions
-            if find_raw(DATA_DIR, universe, session.isoformat(), minimum=minimum) is None
+            if (not target_only or session == end_date)
+            and find_raw(DATA_DIR, universe, session.isoformat()) is None
         ]
         if not missing:
             skipped.append({"universe": universe, "reason": "all target snapshots already valid", "seed_date": seed_date_text})
@@ -403,6 +409,8 @@ def run(
             "minimum_rows": minimum,
         })
 
+    if not jobs and target_only:
+        return {"saved": [], "skipped": skipped}
     if not jobs:
         # Idempotent retry path: the prior attempt may have committed raw files
         # before failing later in the site-build stage. Preserve and re-index
@@ -516,7 +524,9 @@ def run(
 
         for session in job["sessions"]:
             date_key = session.isoformat()
-            if find_raw(DATA_DIR, universe, date_key, minimum=minimum) is not None:
+            # The seed coverage test applies to new estimates. It must not
+            # displace a smaller but valid observation from that session.
+            if find_raw(DATA_DIR, universe, date_key) is not None:
                 continue
 
             reconstructed = build_reconstructed_snapshot(
@@ -593,12 +603,12 @@ def run(
         "saved": saved,
         "skipped": skipped,
     }
-    if not dry_run:
+    if not dry_run and (saved or not target_only):
         manifest_path = write_manifest(end_date, payload)
         payload["manifest_path"] = manifest_path.relative_to(REPO).as_posix()
 
     github_output = os.environ.get("GITHUB_OUTPUT")
-    if github_output:
+    if github_output and not target_only:
         with open(github_output, "a", encoding="utf-8") as output:
             output.write(f"end_date={end_date.isoformat()}\n")
             output.write(f"saved_count={len(saved)}\n")
