@@ -1,7 +1,10 @@
 """Offline reproductions for transient quota failures and interrupted publication."""
+from contextlib import redirect_stdout
 from datetime import date, datetime
+from io import StringIO
 import json
 import os
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -18,7 +21,7 @@ from backend import icc_market_live as live
 from backend import pipeline_guard as guard
 from backend import repair_yfinance_history as history
 from backend.market_calendar import EASTERN
-from backend.snapshot_store import find_raw, save_raw
+from backend.snapshot_store import file_sha256, find_raw, save_raw
 
 
 DAY = "2026-12-24"
@@ -156,8 +159,42 @@ class RecoveryTests(unittest.TestCase):
         with patch.object(history.yf, "download", return_value=pd.DataFrame()) as download, patch.object(
             history.time, "sleep"
         ):
-            self.assertEqual(history.download_close_prices(MEMBERS, SESSION, SESSION), {})
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(history.download_close_prices(MEMBERS, SESSION, SESSION), {})
+            self.assertIn("::warning::No price data", output.getvalue())
         self.assertEqual(download.call_count, 9)
+
+    def test_archived_sp500_outage_reproduces_and_retries_without_writes_to_raw(self):
+        # Only replay the saved Close field. The estimator must reproduce the
+        # archived ICCs independently from the prior session's fundamentals.
+        repo = Path(__file__).resolve().parents[1]
+        day = "2026-12-22"
+        original = find_raw(repo / "data", "sp500", "2026-12-21")
+        expected = find_raw(repo / "data", "sp500", day)
+        if original is None or expected is None:
+            self.skipTest("December 21-22 archive fixtures unavailable")
+        prices = {r.ticker: {day: r.price} for r in expected[1].itertuples()}
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_OUTPUT": ""}), patch.multiple(
+            history, REPO=Path(tmp), DATA_DIR=Path(tmp) / "data"
+        ), patch.object(history, "download_close_prices", return_value=prices) as download, patch.object(
+            history, "latest_completed_session_date", return_value=SESSION
+        ), redirect_stdout(StringIO()):
+            seed = Path(tmp) / original[0].relative_to(repo)
+            seed.parent.mkdir(parents=True)
+            shutil.copyfile(original[0], seed)
+            options = dict(end_date=date.fromisoformat(day), universes=["sp500"], max_seed_age_sessions=10,
+                           min_coverage=.8, batch_size=100)
+            history.run(**options)
+            path, actual = find_raw(history.DATA_DIR, "sp500", day)
+            self.assertTrue(actual.data_status.eq("reconstructed_backcast").all())
+            self.assertTrue(actual.fundamentals_asof.eq("2026-12-21").all())
+            pd.testing.assert_series_equal(actual.set_index("ticker").ICC, expected[1].set_index("ticker").ICC,
+                                           check_exact=False, atol=1e-12, rtol=0)
+            digest = file_sha256(path)
+            history.run(**options)
+            self.assertEqual(file_sha256(path), digest)
+            self.assertEqual(file_sha256(seed), file_sha256(original[0]))
+            download.assert_called_once()
 
     def test_noop_dry_run_does_not_write_manifest(self):
         with TemporaryDirectory() as tmp, patch.object(history, "DATA_DIR", Path(tmp)), patch.object(
