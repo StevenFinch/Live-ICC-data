@@ -1,0 +1,33 @@
+name: ICC read-only provider check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [data-website-2]
+
+permissions:
+  contents: read
+
+jobs:
+  providers:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(github.event.pull_request.body, '[provider-check]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --retries 5 -r requirements.txt
+      - name: Check lists, dated ICC quotes, closing prices and ETF holdings
+        env:
+          ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-provider-check
+        run: python -u -m backend.check_providers
+      - name: Verify no changes to archives or site
+        if: always()
+        run: test -z "$(git status --porcelain --untracked-files=all -- data docs)"

@@ -220,7 +220,7 @@ def _pv(eps: List[float], b1: float, r: float, T: int = 15, g_long: float = 0.04
 
 def _solve_icc(price: float, fe1: float, g2: float, div: float) -> Optional[float]:
     """Solve for the implied cost of capital."""
-    if min(price, fe1) <= 0 or not np.isfinite(price):
+    if min(price, fe1, g2) <= 0 or not np.isfinite([price, fe1, g2, div]).all():
         return None
     eps = _eps_path(fe1, g2)
     b1 = np.clip(1 - div / fe1, 0, 1)
@@ -268,8 +268,12 @@ def _fetch(sym: str) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
 
         stamp = info.get("regularMarketTime")
         session = os.environ.get("ICC_ASOF_DATE")
+        if session and diag["has_price"] and stamp is None:
+            diag.update(fetch_status="failed", unavailable_reason="missing_quote_time")
+            return None, diag
         if session and stamp is not None:
             quote_day = dt.datetime.fromtimestamp(float(stamp), ZoneInfo("America/New_York")).date()
+            diag["quote_date"] = quote_day.isoformat()
             if quote_day.isoformat() != session:
                 diag.update(fetch_status="failed", unavailable_reason="wrong_quote_date")
                 return None, diag
@@ -369,14 +373,22 @@ def get_live_panel_with_diagnostics(
     """Keep successes across one delayed retry, with one final diagnostic per symbol."""
     symbols = list(dict.fromkeys(symbols))
     rows, diags = {}, {}
-    transient = {"rate_limit", "missing_price", "missing_market_cap", "wrong_quote_date"}
+    delayed = {"missing_price", "wrong_quote_date"}
+    transient = {"rate_limit", "missing_market_cap", "missing_quote_time"}
+
+    def pause(seconds):
+        if deadline is not None:
+            seconds = min(seconds, deadline - time.monotonic())
+        if seconds > 0:
+            time.sleep(seconds)
+
     pending = symbols
     for attempt in range(2 if retry_transient else 1):
         if not pending or (deadline is not None and time.monotonic() >= deadline):
             break
         if attempt:
             logging.info("Cooling down before retrying %d unresolved symbols", len(pending))
-            time.sleep(30)
+            pause(30)
         consecutive_failed = limited = 0
         for i, sym in enumerate(pending, 1):
             if deadline is not None and time.monotonic() >= deadline:
@@ -397,21 +409,29 @@ def get_live_panel_with_diagnostics(
             # One persistent rate-limit window used to consume dozens of symbols.
             # Back off across the whole session before probing the next symbol.
             if limited in (2, 5, 10):
-                time.sleep({2: 10, 5: 30, 10: 60}[limited])
+                pause({2: 10, 5: 30, 10: 60}[limited])
             # Real quota windows have included 29 consecutive failures
             # followed by valid data. Keep the breaker above those bursts.
             if consecutive_failed >= 100 or limited >= 40:
                 logging.warning("Stopping pass after %d consecutive unusable responses", consecutive_failed)
                 break
             if i % PAUSE_EVERY == 0:
-                time.sleep(PAUSE_SEC)
+                pause(PAUSE_SEC)
 
-        # Never retry ineligible companies, and never refetch an accepted row.
-        pending = [
-            sym for sym in symbols if sym not in diags
-            or diags[sym].get("unavailable_reason") in transient
-            or str(diags[sym].get("unavailable_reason")).startswith("exception:")
-        ]
+        if attempt == 0 and retry_transient:
+            # A run of stale listings must not trip both breakers before any
+            # unseen listings get a chance. Preserve order within each group.
+            unseen, temporary, stale = [], [], []
+            for sym in symbols:
+                if sym not in diags:
+                    unseen.append(sym)
+                elif sym not in rows:
+                    reason = diags[sym].get("unavailable_reason")
+                    if reason in transient or str(reason).startswith("exception:"):
+                        temporary.append(sym)
+                    elif reason in delayed:
+                        stale.append(sym)
+            pending = unseen + temporary + stale
 
     df = pd.DataFrame(rows.values())
     diag_df = pd.DataFrame(diags.values())
