@@ -87,18 +87,23 @@ def build_candidate_universe() -> pd.DataFrame:
     return base[base["ticker"] != ""].drop_duplicates("ticker").reset_index(drop=True)
 
 
-def enrich_with_yfinance(candidates: pd.DataFrame) -> pd.DataFrame:
+def enrich_with_yfinance(candidates: pd.DataFrame, cached: dict | None = None) -> pd.DataFrame:
     """Add country and market cap using yfinance."""
     rows = []
     for _, r in candidates.iterrows():
         ticker = r["ticker"]
         country = str(r.get("country_hint") or "")
         name = str(r.get("name") or "")
-        market_cap = np.nan
+        prior = (cached or {}).get(ticker, {})
+        market_cap = prior.get("mktcap", np.nan)
+        if pd.notna(prior.get("country")) and prior["country"]:
+            rows.append({"ticker": ticker, "country": prior["country"], "name": prior.get("name", name),
+                         "mktcap": market_cap, "source": r.get("source", "")})
+            continue
         try:
             info = yf.Ticker(ticker).get_info()
             country = info.get("country") or country
-            market_cap = info.get("marketCap") or np.nan
+            market_cap = info.get("marketCap") or market_cap
             name = info.get("shortName") or info.get("longName") or name
         except Exception:
             pass
@@ -119,9 +124,17 @@ def build_country_region_icc_panel(
     asof_date: str,
     repo_root: Path | None = None,
     output_root: Path | None = None,
+    base_usall: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build and optionally archive Country / Region ADR Top-N ICC."""
-    candidates = enrich_with_yfinance(build_candidate_universe())
+    cached = {}
+    if base_usall is not None:
+        from backend.snapshot_store import validate_raw
+        base = validate_raw(base_usall, asof_date)
+        if "data_status" in base and base["data_status"].fillna("").ne("").any():
+            raise ValueError("Country panel requires original same-session ICC rows")
+        cached = base.set_index("ticker").to_dict("index")
+    candidates = enrich_with_yfinance(build_candidate_universe(), cached)
     rows, members = [], []
     if candidates.empty:
         panel = pd.DataFrame(columns=["date", "country", "icc", "n_selected", "n_icc_available", "coverage_mktcap", "method", "status"])
@@ -136,7 +149,17 @@ def build_country_region_icc_panel(
         method, status = "Unavailable", "unavailable"
         if n_selected > 0:
             try:
-                live = get_live_panel_for_tickers(g["ticker"].astype(str).tolist())
+                selected = g["ticker"].astype(str).tolist()
+                available = [{"ticker": t, "ICC": cached[t]["ICC"]} for t in selected if t in cached]
+                missing = [t for t in selected if t not in cached]
+                if missing:
+                    try:
+                        extra = get_live_panel_for_tickers(missing)
+                        if not extra.empty:
+                            available.extend(extra[["ticker", "ICC"]].to_dict("records"))
+                    except Exception as exc:
+                        print(f"[country] retained {len(available)} rows for {country} after {type(exc).__name__}")
+                live = pd.DataFrame(available, columns=["ticker", "ICC"])
                 if not live.empty:
                     live = live.copy()
                     live["ticker"] = live["ticker"].astype(str).map(normalize_symbol)

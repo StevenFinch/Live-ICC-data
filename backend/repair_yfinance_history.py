@@ -161,7 +161,7 @@ def _download_one_batch(
     timeout: int = 45,
     retries: int = 2,
 ) -> dict[str, dict[str, float]]:
-    """Download one ticker batch; recursively split empty batches to isolate failures."""
+    """Download one ticker batch with a bounded number of provider calls."""
     for attempt in range(retries + 1):
         try:
             frame = yf.download(
@@ -187,29 +187,9 @@ def _download_one_batch(
         if attempt < retries:
             time.sleep(1.5 * (attempt + 1))
 
-    if len(tickers) > 10:
-        midpoint = len(tickers) // 2
-        left = _download_one_batch(tickers[:midpoint], start, end, retries=1)
-        right = _download_one_batch(tickers[midpoint:], start, end, retries=1)
-        left.update(right)
-        return left
-
-    # Last-resort individual history calls for small failed batches only.
-    recovered: dict[str, dict[str, float]] = {}
-    for ticker in tickers:
-        try:
-            history = yf.Ticker(ticker).history(
-                start=start.isoformat(),
-                end=(end + timedelta(days=1)).isoformat(),
-                interval="1d",
-                auto_adjust=False,
-                actions=False,
-                timeout=timeout,
-            )
-            recovered.update(extract_close_prices(history, [ticker]))
-        except Exception as exc:
-            print(f"[yfinance] {ticker} history failed: {type(exc).__name__}: {exc}")
-    return recovered
+    # The caller will retry only the missing prices in small batches. Do
+    # not recursively expand an outage into thousands of individual calls.
+    return {}
 
 
 def download_close_prices(
@@ -218,11 +198,13 @@ def download_close_prices(
     end: date,
     *,
     batch_size: int = 100,
+    needed: dict[str, set[str]] | None = None,
 ) -> dict[str, dict[str, float]]:
     """Download daily Yahoo Close prices in bounded batches."""
     unique = sorted({normalize_ticker(t) for t in tickers if normalize_ticker(t)})
     all_prices: dict[str, dict[str, float]] = {}
     total_batches = math.ceil(len(unique) / batch_size) if unique else 0
+    empty_batches = 0
     for index in range(0, len(unique), batch_size):
         batch = unique[index:index + batch_size]
         batch_number = index // batch_size + 1
@@ -232,20 +214,36 @@ def download_close_prices(
         )
         batch_prices = _download_one_batch(batch, start, end)
         all_prices.update(batch_prices)
+        empty_batches = 0 if batch_prices else empty_batches + 1
+        if empty_batches == 3:
+            print("::warning::No price data in three consecutive batches. Stopping provider requests.")
+            return all_prices
         print(
             f"[yfinance] batch {batch_number}/{total_batches} recovered "
             f"{len(batch_prices)}/{len(batch)} tickers"
         )
         time.sleep(0.25)
 
-    # Retry symbols absent from otherwise partially successful batches in smaller
-    # groups. Yahoo occasionally omits a subset of tickers without raising.
-    missing = [ticker for ticker in unique if ticker not in all_prices]
+    # A ticker can have some dates and still be missing the target close.
+    # Preserve earlier successes even if the retry returns a shorter series.
+    missing = [
+        ticker for ticker in unique if ticker not in all_prices or
+        (needed and needed.get(ticker, set()).difference(all_prices[ticker]))
+    ]
     if missing:
-        print(f"[yfinance] retrying {len(missing)} tickers omitted by the first pass")
+        print(f"[yfinance] retrying {len(missing)} incomplete histories")
+        empty_batches = 0
         for index in range(0, len(missing), 10):
             retry_batch = missing[index:index + 10]
-            all_prices.update(_download_one_batch(retry_batch, start, end, retries=1))
+            retry = _download_one_batch(retry_batch, start, end, retries=1)
+            for ticker, dates in retry.items():
+                history = all_prices.setdefault(ticker, {})
+                for day, close in dates.items():
+                    history.setdefault(day, close)
+            empty_batches = 0 if retry else empty_batches + 1
+            if empty_batches == 3:
+                print("::warning::No further closes returned by Yahoo during retry")
+                break
             time.sleep(0.25)
 
     print(f"[yfinance] close histories recovered for {len(all_prices)}/{len(unique)} tickers")
@@ -331,6 +329,12 @@ def write_manifest(end_date: date, payload: dict[str, Any]) -> Path:
     out_dir = DATA_DIR / "reconstruction"
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"yfinance_backfill_{end_date.isoformat()}.json"
+    if path.exists():
+        # A second attempt may have recovered a different universe.
+        previous = json.loads(path.read_text(encoding="utf-8"))
+        records = {row["path"]: row for row in previous.get("saved", []) if row.get("path")}
+        records.update({row["path"]: row for row in payload["saved"]})
+        payload = dict(payload, saved=list(records.values()))
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     temp.replace(path)
@@ -355,7 +359,6 @@ def run(
     if end_date not in trading_sessions(end_date, end_date):
         raise ValueError(f"Requested end date {end_date} is not an NYSE trading session")
 
-    calendar = mcal.get_calendar("NYSE")
     jobs = []
     skipped = []
 
@@ -384,7 +387,7 @@ def run(
         minimum = required_rows(universe, len(seed_df), min_coverage)
         missing = [
             session for session in sessions
-            if find_raw(DATA_DIR, universe, session.isoformat(), minimum=minimum) is None
+            if find_raw(DATA_DIR, universe, session.isoformat()) is None
         ]
         if not missing:
             skipped.append({"universe": universe, "reason": "all target snapshots already valid", "seed_date": seed_date_text})
@@ -478,8 +481,9 @@ def run(
             "skipped": skipped,
             "note": "No new gaps required reconstruction; existing backcasts were re-indexed.",
         }
-        manifest_path = write_manifest(end_date, payload)
-        payload["manifest_path"] = manifest_path.relative_to(REPO).as_posix()
+        if not dry_run:
+            manifest_path = write_manifest(end_date, payload)
+            payload["manifest_path"] = manifest_path.relative_to(REPO).as_posix()
         github_output = os.environ.get("GITHUB_OUTPUT")
         if github_output:
             with open(github_output, "a", encoding="utf-8") as output:
@@ -488,18 +492,19 @@ def run(
         print(json.dumps(payload, indent=2))
         return payload
 
-    all_tickers = sorted({
-        normalize_ticker(ticker)
-        for job in jobs
-        for ticker in job["seed"]["ticker"].dropna().astype(str)
-        if normalize_ticker(ticker)
-    })
+    needed: dict[str, set[str]] = {}
+    for job in jobs:
+        days = {day.isoformat() for day in job["sessions"]}
+        for ticker in job["seed"]["ticker"]:
+            needed.setdefault(normalize_ticker(ticker), set()).update(days)
+    all_tickers = sorted(needed)
     earliest = min(job["sessions"][0] for job in jobs)
     prices = download_close_prices(
         all_tickers,
         earliest,
         end_date,
         batch_size=batch_size,
+        needed=needed,
     )
 
     saved = []
@@ -511,7 +516,7 @@ def run(
 
         for session in job["sessions"]:
             date_key = session.isoformat()
-            if find_raw(DATA_DIR, universe, date_key, minimum=minimum) is not None:
+            if find_raw(DATA_DIR, universe, date_key) is not None:
                 continue
 
             reconstructed = build_reconstructed_snapshot(

@@ -1,6 +1,7 @@
 """Choose collection, offline rebuild, or no-op without inventing historical data."""
 from __future__ import annotations
 
+import json
 import os
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,17 @@ def decide(data: Path, now: datetime, *, manual: bool, rebuild_only: bool, recov
     # still run. A delayed or next-morning recovery uses historical closes only.
     if recover_missing and today != target and not core_ready(data, target):
         return "repair", target, "latest completed prior session is missing valid core snapshots; historical-close backcast"
+    if recover_missing and today != target and not manual and not rebuild_only:
+        # An interrupted run may already have committed all raw files. Only
+        # treat it as published once the post-deployment manifest caught up.
+        docs = data.parent / "docs"
+        if docs.is_dir():
+            try:
+                published = json.loads((docs / "data/source_manifest.json").read_text())["asof_date"]
+            except (OSError, ValueError, KeyError, TypeError):
+                published = None
+            if published != target:
+                return "rebuild", target, "core archived but site publication is incomplete"
     if manual or rebuild_only:
         candidates = {
             meta["date"] for p in data.glob("*/*.csv")

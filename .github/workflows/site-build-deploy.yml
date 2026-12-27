@@ -60,11 +60,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
+      - run: python -m pip install --retries 5 -r requirements.txt
       - run: python -m compileall -q backend run_daily_icc.py tests
       - run: python -m unittest discover -s tests -v
       - run: node --check docs/app.js
@@ -74,20 +74,26 @@ jobs:
       - name: Full offline archive regression (PR only)
         if: github.event_name == 'pull_request'
         timeout-minutes: 15
-        env:
-          ICC_ASOF_DATE: "2026-12-04"
         run: |
+          set -euo pipefail
           export ICC_SOURCE_COMMIT="$(git rev-parse HEAD)"
-          python -m backend.validate_daily_snapshot
-          python -m backend.build_docs_data --universe usall
-          python -m backend.validate_public_site
-          git diff --exit-code -- data
+          latest="$(python -c 'import json; print(json.load(open("docs/data/source_manifest.json"))["asof_date"])')"
+          for day in 2026-12-04 "$latest"; do
+            export ICC_ASOF_DATE="$day"
+            if [[ "$day" == "$latest" ]]; then export ICC_ALLOW_STALE_DERIVED=true; fi
+            python -m backend.validate_daily_snapshot
+            python -m backend.build_docs_data --universe usall
+            python -m backend.validate_public_site
+            git diff --exit-code -- data
+            git restore -- docs
+            git clean -fd -- docs
+          done
 
   build-and-deploy:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/data-website-2'
     runs-on: ubuntu-latest
-    timeout-minutes: 175
+    timeout-minutes: 300
     permissions:
       contents: write
       pages: write
@@ -98,7 +104,7 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - name: Sync latest production branch before building
@@ -107,10 +113,10 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --depth=1 origin refs/heads/data-website-2:refs/remotes/origin/data-website-2
           git checkout -B data-website-2 refs/remotes/origin/data-website-2
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
+      - run: python -m pip install --retries 5 -r requirements.txt
       - name: Choose collection or offline rebuild
         id: guard
         env:
@@ -131,13 +137,24 @@ jobs:
         env:
           ICC_COVERAGE_DIR: ${{ runner.temp }}/icc-coverage
         run: python run_daily_icc.py
+      - name: Preserve original snapshots before contacting the recovery provider
+        if: ${{ !cancelled() && steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'failure' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ':(glob)data/??????/icc_live_*.csv'
+          if [[ -d data/membership ]]; then git add -- data/membership; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Preserve partial original ICC ${ICC_ASOF_DATE} [skip ci]"
+            git push origin HEAD:data-website-2
+          fi
       - name: Recover current-session core using labelled daily-close backcasts
         id: outage_repair
         if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'failure'
         timeout-minutes: 95
         run: |
           python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --universes "usall,sp500" --max-seed-age-sessions 10 --batch-size 100
-          python -c 'from pathlib import Path; import os; from backend.validate_daily_snapshot import core_ready; assert core_ready(Path("data"), os.environ["ICC_ASOF_DATE"]), "Recovery did not meet original core quality floors"'
       - name: Restore missing S&P 500 from matching-session US-all
         id: recovery
         if: steps.guard.outputs.mode == 'repair'
@@ -149,12 +166,13 @@ jobs:
         timeout-minutes: 95
         run: python -m backend.repair_yfinance_history --end-date "$ICC_ASOF_DATE" --max-seed-age-sessions 10 --batch-size 100
       - name: Checkpoint raw snapshots before external derived requests
-        if: ${{ !cancelled() && (steps.guard.outputs.mode == 'repair' || (steps.guard.outputs.mode == 'collect' && (steps.collect.outcome == 'success' || steps.outage_repair.outcome == 'success'))) }}
+        if: ${{ !cancelled() && (steps.guard.outputs.mode == 'repair' || steps.guard.outputs.mode == 'collect') }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data
+          git reset -q -- ':(glob)data/**/*.tmp'
           if ! git diff --cached --quiet; then
             git commit -m "Archive raw ICC ${ICC_ASOF_DATE} [skip ci]"
             git push origin HEAD:data-website-2
@@ -162,9 +180,29 @@ jobs:
       - name: Archive core coverage diagnostics
         if: ${{ !cancelled() && steps.guard.outputs.mode == 'collect' }}
         run: bash tools/archive_coverage_branch.sh
+      - name: Verify core and identify original US-all inputs
+        id: core
+        if: steps.guard.outputs.mode != 'skip'
+        run: |
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from backend.snapshot_store import find_raw
+          from run_daily_icc import original_rows
+          day = os.environ["ICC_ASOF_DATE"]
+          for name in ("usall", "sp500"):
+              raw = find_raw(Path("data"), name, day)
+              if raw is None:
+                  raise RuntimeError(f"Missing valid {name} for {day} after recovery")
+              original = original_rows(raw[1])
+              if not original:
+                  print(f"::warning::{name} on {day} uses labelled historical-close estimates")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  print(f"{name}={str(original).lower()}", file=out)
+          PYTHON
       - name: Collect other indices (optional)
         id: extra_indices
-        if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'success'
+        if: steps.guard.outputs.mode == 'collect' && steps.core.outputs.usall == 'true'
         timeout-minutes: 20
         continue-on-error: true
         env:
@@ -173,12 +211,9 @@ jobs:
       - name: Record optional index source failures
         if: steps.guard.outputs.mode == 'collect' && steps.extra_indices.outcome == 'failure'
         run: echo "::warning::One or more optional index sources were unavailable. Their last valid observations will be retained with original dates."
-      - name: Archive optional index coverage diagnostics
-        if: steps.guard.outputs.mode == 'collect'
-        run: bash tools/archive_coverage_branch.sh
       - name: Collect ETF and Country / Region data once
         id: derived
-        if: steps.guard.outputs.mode == 'collect' && steps.collect.outcome == 'success'
+        if: steps.guard.outputs.mode == 'collect' && steps.core.outputs.usall == 'true'
         timeout-minutes: 30
         continue-on-error: true
         run: python -m backend.ensure_daily_derived
@@ -188,7 +223,7 @@ jobs:
       - name: Validate required source panels
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.collect.outcome == 'failure' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.derived.outcome != 'success') && 'true' || 'false' }}
         run: python -m backend.validate_daily_snapshot
       - name: Checkpoint validated source data and pin commit
         if: steps.guard.outputs.mode != 'skip'
@@ -209,12 +244,24 @@ jobs:
       - name: Validate all public data, download links and Pages size
         if: steps.guard.outputs.mode != 'skip'
         env:
-          ICC_ALLOW_STALE_DERIVED: ${{ (steps.guard.outputs.mode != 'collect' || steps.collect.outcome == 'failure' || steps.derived.outcome == 'failure') && 'true' || 'false' }}
+          ICC_ALLOW_STALE_DERIVED: ${{ (steps.derived.outcome != 'success') && 'true' || 'false' }}
           ICC_REQUIRE_ALL_INDEXES_CURRENT: ${{ steps.extra_indices.outcome == 'success' && 'true' || 'false' }}
         run: python -m backend.validate_public_site
       - name: Refresh repository file index
         if: steps.guard.outputs.mode != 'skip'
         run: python tools/generate_files_manifest.py
+      - name: Setup Pages
+        if: steps.guard.outputs.mode != 'skip'
+        uses: actions/configure-pages@v6
+      - name: Upload Pages artifact
+        if: steps.guard.outputs.mode != 'skip'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./docs
+      - name: Deploy to GitHub Pages
+        if: steps.guard.outputs.mode != 'skip'
+        id: deployment
+        uses: actions/deploy-pages@v5
       - name: Commit generated website
         if: steps.guard.outputs.mode != 'skip'
         run: |
@@ -224,15 +271,3 @@ jobs:
             git commit -m "Publish ICC ${ICC_ASOF_DATE} [skip ci]"
             git push origin HEAD:data-website-2
           fi
-      - name: Setup Pages
-        if: steps.guard.outputs.mode != 'skip'
-        uses: actions/configure-pages@v5
-      - name: Upload Pages artifact
-        if: steps.guard.outputs.mode != 'skip'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./docs
-      - name: Deploy to GitHub Pages
-        if: steps.guard.outputs.mode != 'skip'
-        id: deployment
-        uses: actions/deploy-pages@v4

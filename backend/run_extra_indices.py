@@ -30,6 +30,7 @@ USER_AGENT = (
 # Wikipedia moved these constituent lists off the main index articles.
 # Use the dedicated current-membership pages, not the history articles.
 INDEX_URLS = {
+    "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
     "sp100": "https://en.wikipedia.org/wiki/S%26P_100",
     "dow30": "https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies",
     "ndx100": "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",
@@ -153,6 +154,8 @@ def run_one(universe: str) -> tuple[bool, str]:
     base = find_raw(REPO / "data", "usall", asof)
     if base is None:
         raise RuntimeError(f"US-all input missing for {asof}")
+    if "data_status" in base[1] and base[1]["data_status"].fillna("").ne("").any():
+        raise RuntimeError("Cannot mix reconstructed US-all rows with current index constituents")
     panel = base[1][base[1]["ticker"].isin(deduped)].copy()
     missing = sorted(set(deduped) - set(panel["ticker"]))
     if missing:

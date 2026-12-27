@@ -68,3 +68,28 @@ repository. The yfinance backcast is a clearly separated estimate layer, not a
 replacement for point-in-time historical consensus. A separate archival
 repository/object store remains a future migration; do not delete canonical
 archives or rewrite git history.
+
+## Recovery and publication checks
+
+- Live collection archives the validated S&P 500 member list under
+  `data/membership/YYYYMM/sp500_YYYY-MM-DD.csv`. Prior-session recovery
+  reads only the exact session's list and original firm rows. Without both,
+  recovery uses the labelled historical-close path. The raw file floors still
+  apply, and new live S&P 500 panels require 80% of the member list.
+- The live collector requests index members early, slows down on quota
+  errors, and makes one delayed pass for transient failures and unattempted
+  symbols. A sweep interrupted before all candidates are attempted cannot
+  become the US-all snapshot. An independently complete S&P 500 snapshot
+  can still be saved. Diagnostics count each ticker once and record retries.
+- ETF coverage is measured against actual portfolio weights. The collector
+  no longer rescales a short holdings list to 100% or guesses the weights
+  from unrelated columns. Country estimates reuse original same-day firm
+  data where available. Each derived panel can finish independently.
+- Raw snapshots are checkpointed before an outage repair and again before
+  optional collection. A repaired US-all snapshot cannot feed live derived
+  estimates. After validation the daily job deploys Pages before committing
+  the website manifest. A scheduled reconciliation rebuilds a lagging
+  manifest from archived inputs even if the core files already exist.
+- Production history repair and daily publication share a concurrency group.
+  An older repair end date cannot move the website behind its published date.
+  Use `--dry-run` for a read-only reconstruction preview.
