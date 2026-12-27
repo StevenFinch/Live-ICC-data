@@ -8,7 +8,7 @@ from backend import icc_market_live as live
 from backend.holdings_sources import fetch_best_holdings
 from backend.market_calendar import EASTERN, is_market_open, latest_completed_session_date
 from backend.repair_yfinance_history import download_close_prices
-from backend.run_extra_indices import FETCHERS
+from backend.run_extra_indices import ALTERNATE_URLS, FETCHERS, constituents_from_url
 
 
 SAMPLE = ["AAPL", "AMZN", "GOOG", "JPM", "META", "MSFT", "NVDA", "WMT"]
@@ -60,8 +60,18 @@ def main():
             raise ValueError(f"unexpected holdings, {len(panel)} rows and {total:.2%} weight")
         return f"{panel.source.iloc[0]}, {len(panel)} holdings, {total:.2%} reported weight"
 
+    def alternate(name, lower, upper):
+        symbols = set(constituents_from_url(ALTERNATE_URLS[name], lower, upper))
+        current = set(live._index_tickers(name))
+        diff = sorted(symbols ^ current)
+        if diff:
+            raise ValueError(f"membership differs for {diff}")
+        return f"{len(symbols)} matching symbols"
+
     for name in ("usall", "sp500", *FETCHERS):
         check(name, lambda: universe(name))
+    for name, lower, upper in (("dow30", 30, 30), ("ndx100", 90, 115), ("sp500", 490, 520)):
+        check(f"{name} alternate", lambda: alternate(name, lower, upper))
     check("live", quotes)
     check("history", history)
     for etf in ("SPY", "VTI"):

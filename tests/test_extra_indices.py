@@ -4,6 +4,7 @@ from io import StringIO
 import unittest
 
 import pandas as pd
+import requests
 from unittest.mock import patch
 
 from backend import run_extra_indices, icc_market_live
@@ -35,6 +36,23 @@ class ExtraIndexStatusTests(unittest.TestCase):
 
 
 class ExtraIndexConstituentTests(unittest.TestCase):
+    def test_rate_limited_dow_uses_independent_list_without_repeating_denied_request(self):
+        expected = ["X" + chr(65 + i // 26) + chr(65 + i % 26) for i in range(30)]
+        refused, alternate = requests.Response(), requests.Response()
+        refused.status_code, alternate.status_code = 429, 200
+        alternate._content = pd.DataFrame({"Symbol": expected}).to_html(index=False).encode()
+        with patch.object(run_extra_indices.requests, "get", side_effect=[refused, alternate]) as get:
+            self.assertEqual(run_extra_indices.fetch_dow30(), expected)
+        self.assertEqual([call.args[0] for call in get.call_args_list], [
+            run_extra_indices.INDEX_URLS["dow30"], run_extra_indices.ALTERNATE_URLS["dow30"],
+        ])
+
+    def test_short_dow_fallback_is_rejected(self):
+        partial = pd.DataFrame({"Symbol": ["ABC"] * 30})
+        with patch.object(run_extra_indices, "read_html_tables", side_effect=[RuntimeError("429"), [partial]]):
+            with self.assertRaisesRegex(RuntimeError, "No plausible constituent table"):
+                run_extra_indices.fetch_dow30()
+
     def test_moved_constituent_pages_are_used_and_parsed(self):
         cases = [
             ("dow30", "List_of_Dow_Jones_Industrial_Average_companies", "Symbol", 30),
