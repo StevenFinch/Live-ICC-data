@@ -54,13 +54,11 @@ class SameSessionRecoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             atomic_csv(root / "202612/icc_live_usall_2026_1217.csv", make_usall(DAY, 1075))
+            atomic_csv(root / "membership/202612/sp500_2026-12-17.csv",
+                       pd.DataFrame({"date": DAY, "ticker": SYMBOLS}))
             with patch.object(recover_sp500_from_usall, "DATA", root), patch(
-                "backend.market_calendar.latest_completed_session_date", return_value=pd.Timestamp(DAY).date()
-            ), patch(
                 "backend.recover_sp500_from_usall.latest_completed_session_date",
                 return_value=pd.Timestamp(DAY).date()
-            ), patch(
-                "backend.recover_sp500_from_usall._index_tickers", return_value=SYMBOLS
             ):
                 self.assertEqual(recover_sp500_from_usall.recover(DAY), "saved")
                 path = find_raw(root, "sp500", DAY)[0]

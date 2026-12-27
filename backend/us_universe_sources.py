@@ -172,7 +172,7 @@ def _load_datahub_fallback() -> pd.DataFrame:
     rows = []
     for name, url in DATAHUB_FALLBACK.items():
         try:
-            raw = pd.read_csv(url, dtype=str)
+            raw = pd.read_csv(io.StringIO(_get_text(url)), dtype=str)
             sym_col = raw.columns[0]
             tmp = pd.DataFrame()
             tmp["ticker"] = raw[sym_col].map(_normalize_symbol)

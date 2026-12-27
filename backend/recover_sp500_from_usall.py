@@ -11,8 +11,7 @@ from datetime import date
 
 from backend.market_calendar import latest_completed_session_date
 from backend.snapshot_store import find_raw, save_raw
-from backend.icc_market_live import _index_tickers
-from run_daily_icc import DATA, same_session_index_subset
+from run_daily_icc import DATA, membership, same_session_index_subset
 
 
 def recover(asof: str) -> str:
@@ -26,7 +25,14 @@ def recover(asof: str) -> str:
     if find_raw(DATA, "usall", asof) is None:
         print(f"[recovery] no same-session US-all for {asof}; defer to separately labelled historical backcast")
         return "unavailable"
-    symbols = sorted(set(_index_tickers("sp500")))
+    try:
+        symbols = membership(DATA, asof, live=False)
+    except (OSError, ValueError) as exc:
+        print(f"[recovery] invalid archived membership: {exc}")
+        return "unavailable"
+    if not symbols:
+        print(f"[recovery] no archived membership for {asof}. Use labelled backcast.")
+        return "unavailable"
     panel = same_session_index_subset(DATA, asof, symbols)
     if panel is None:
         print(f"[recovery] insufficient same-session S&P 500 coverage for {asof}; refusing publication")

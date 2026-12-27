@@ -578,7 +578,7 @@ def read_derived_family(kind: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataF
             if not expected:
                 continue
             day = "-".join(expected.groups())
-            if target and day == target and selected and path != selected[0]:
+            if target and day == target and (not selected or path != selected[0]):
                 continue
             if "date" not in df or df["date"].isna().any() or set(df["date"].astype(str)) != {day}:
                 print(f"[build_docs_data] skip mismatched derived dates {path}")

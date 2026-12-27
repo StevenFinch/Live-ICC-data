@@ -54,6 +54,9 @@ def http_get(url: str, timeout: int = 25, retries: int = 3) -> requests.Response
     for attempt in range(1, retries + 1):
         try:
             r = requests.get(url, headers=headers, timeout=timeout)
+            if r.status_code in {400, 403, 404, 410}:
+                last_error = RuntimeError(f"HTTP {r.status_code}")
+                break
             r.raise_for_status()
             return r
         except Exception as exc:
@@ -78,7 +81,7 @@ def normalize_weight(x: Any) -> float:
         v = float(s)
     except Exception:
         return np.nan
-    return v / 100.0 if v > 1.5 else v
+    return v / 100.0 if "%" in str(x) else v
 
 
 def read_etf_config(config_path: Path | None) -> pd.DataFrame:
@@ -101,51 +104,34 @@ def parse_holdings_table(df: pd.DataFrame) -> pd.DataFrame:
     """Parse a generic holdings table into symbol and weight columns."""
     if df is None or df.empty:
         return pd.DataFrame(columns=["symbol", "weight"])
+    if str(df.index.name).lower() in {"symbol", "ticker"} and df.index.name not in df.columns:
+        df = df.reset_index()
     df = df.copy()
-    df.columns = [str(c).strip() for c in df.columns]
-    lower = {c.lower(): c for c in df.columns}
-
-    sym_col = None
-    for key in ["ticker", "symbol", "holding ticker", "identifier"]:
-        if key in lower:
-            sym_col = lower[key]
-            break
-    if sym_col is None:
-        for c in df.columns:
-            vals = df[c].astype(str).str.upper()
-            if vals.str.match(r"^[A-Z0-9\.\-]{1,8}$").mean() > 0.4:
-                sym_col = c
-                break
-
-    weight_col = None
-    for key in ["weight", "% weight", "weight (%)", "holding weight", "market value weight"]:
-        if key in lower:
-            weight_col = lower[key]
-            break
-    if weight_col is None:
-        for c in df.columns[::-1]:
-            vals = df[c].map(normalize_weight)
-            if vals.notna().sum() >= max(3, len(df) * 0.2) and vals.dropna().between(0, 1).mean() > 0.5:
-                weight_col = c
-                break
-
-    if sym_col is None:
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    df = df.loc[:, ~df.columns.duplicated()]
+    sym_col = next((c for c in ("ticker", "symbol", "holding ticker") if c in df), None)
+    weight_col = next((c for c in (
+        "weight", "% weight", "weight (%)", "weight %", "holding weight",
+        "market value weight", "% assets", "% of assets", "holding percent",
+    ) if c in df), None)
+    if sym_col is None or weight_col is None:
         return pd.DataFrame(columns=["symbol", "weight"])
 
-    out = pd.DataFrame({
-        "symbol": df[sym_col].map(normalize_symbol),
-        "weight": df[weight_col].map(normalize_weight) if weight_col is not None else np.nan,
-    })
-    out = out[(out["symbol"] != "") & out["symbol"].notna()].copy()
-    if out.empty:
+    # Keep actual portfolio weights. A partial listing must not masquerade as
+    # full coverage, and small percentages use the same units as large ones.
+    values = df[weight_col]
+    explicit = values.astype(str).str.contains("%", regex=False)
+    weights = values.map(normalize_weight)
+    symbols = df[sym_col].astype("string").str.strip().str.upper().str.replace(".", "-", regex=False)
+    valid = symbols.str.fullmatch(r"[A-Z][A-Z0-9-]{0,11}", na=False)
+    weights = weights[valid & weights.gt(0) & np.isfinite(weights)].copy()
+    if weights.empty:
         return pd.DataFrame(columns=["symbol", "weight"])
-    if out["weight"].isna().all():
-        out["weight"] = 1.0 / len(out)
-    else:
-        out = out[out["weight"].notna() & (out["weight"] > 0)].copy()
-        total = out["weight"].sum()
-        if total > 0:
-            out["weight"] = out["weight"] / total
+    if "%" in weight_col or (weights.sum() > 1.02 and not explicit.any() and weight_col != "holding percent"):
+        weights.loc[~explicit.loc[weights.index]] /= 100.0
+    if weights.sum() > 1.02:
+        raise ValueError("Holdings exceed portfolio weight")
+    out = pd.DataFrame({"symbol": symbols.loc[weights.index], "weight": weights})
     return out.groupby("symbol", as_index=False)["weight"].sum()
 
 
@@ -161,7 +147,8 @@ def fetch_stockanalysis_holdings(ticker: str) -> pd.DataFrame:
             best = parsed
     if best.empty:
         raise RuntimeError(f"No StockAnalysis holdings for {ticker}")
-    best["source"] = "stockanalysis_full_holdings"
+    best["source"] = ("stockanalysis_full_holdings" if best["weight"].sum() >= 0.98
+                      else "stockanalysis_partial_holdings")
     return best
 
 
@@ -202,7 +189,11 @@ def fetch_yfinance_top_holdings(ticker: str) -> pd.DataFrame:
 def fetch_best_holdings(ticker: str) -> pd.DataFrame:
     """Fetch the best available online holdings."""
     errors = []
-    for fetcher in (fetch_spdr_holdings, fetch_stockanalysis_holdings, fetch_yfinance_top_holdings):
+    spdr = {"SPY", "DIA", "MDY", "XBI", "XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"}
+    fetchers = [fetch_stockanalysis_holdings, fetch_yfinance_top_holdings]
+    if ticker in spdr:
+        fetchers.insert(0, fetch_spdr_holdings)
+    for fetcher in fetchers:
         try:
             h = fetcher(ticker)
             if not h.empty:
@@ -244,7 +235,8 @@ def build_etf_icc_panel(
             n_matched = int(matched.sum())
             if n_matched > 0:
                 icc = float(np.average(merged.loc[matched, "ICC"], weights=merged.loc[matched, "weight"]))
-                method = "Partial holdings estimate" if source == "yfinance_top_holdings" or coverage < 0.80 else "ICC calculation"
+                partial = source in {"yfinance_top_holdings", "stockanalysis_partial_holdings"} or coverage < 0.80
+                method = "Partial holdings estimate" if partial else "ICC calculation"
                 status = "partial_holdings_estimate" if method.startswith("Partial") else "icc_calculation"
             for _, m in merged.iterrows():
                 members.append({

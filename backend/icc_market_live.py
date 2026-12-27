@@ -70,7 +70,7 @@ def _legacy_get_us_tickers() -> List[str]:
     symbols: set[str] = set()
     for name, url in _DATAHUB.items():
         try:
-            df = pd.read_csv(url, dtype=str, usecols=[0])
+            df = pd.read_csv(io.StringIO(_get(url)), dtype=str, usecols=[0])
             col = df.columns[0]
             raw = df[col].astype(str).str.replace(r"\.", "-", regex=True).str.upper()
             symbols.update(s for s in raw if s and not BAD_SYM.search(s))
@@ -137,7 +137,7 @@ def _find_symbol_column(df: pd.DataFrame) -> str:
 def _fetch_index_tickers(url: str) -> list[str]:
     """Fetch index tickers from CSV or HTML tables."""
     if url.lower().endswith(".csv"):
-        df = pd.read_csv(url, dtype=str)
+        df = pd.read_csv(io.StringIO(_get(url)), dtype=str, keep_default_na=False)
         sym_col = _find_symbol_column(df)
         ytickers = (
             df[sym_col]
@@ -185,7 +185,15 @@ def _index_tickers(code: str) -> List[str]:
         # validated constituent-table parser and source URLs.
         from backend.run_extra_indices import FETCHERS
         return FETCHERS[code]()
-    return _fetch_index_tickers(_INDEX_URL[code])
+    from backend.run_extra_indices import fetch_constituents
+    try:
+        symbols = sorted(set(_fetch_index_tickers(_INDEX_URL[code])))
+        if not 490 <= len(symbols) <= 520:
+            raise RuntimeError(f"Implausible S&P 500 membership count: {len(symbols)}")
+        return symbols
+    except (OSError, ValueError, RuntimeError, IndexError) as exc:
+        logging.warning("Primary S&P 500 list unavailable (%s). Checking alternate membership.", exc)
+        return fetch_constituents("sp500", 490, 520)
 
 
 def _eps_path(fe1: float, g2: float, T: int = 15, g_long: float = 0.04) -> List[float]:
@@ -229,7 +237,7 @@ def _trailing_fallback_enabled() -> bool:
     return os.environ.get("ICC_ALLOW_TRAILING_EPS_FALLBACK", "1").strip() not in {"0", "false", "False"}
 
 
-def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+def _fetch(sym: str) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
     """Fetch one ticker and return both the ICC record and diagnostics."""
     diag: Dict[str, Any] = {
         "ticker": sym,
@@ -258,9 +266,21 @@ def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[s
         diag["mktcap"] = info.get("marketCap")
         diag["has_market_cap"] = diag["mktcap"] is not None and pd.notna(diag["mktcap"])
 
-        if price is None or not np.isfinite(price):
+        stamp = info.get("regularMarketTime")
+        session = os.environ.get("ICC_ASOF_DATE")
+        if session and stamp is not None:
+            quote_day = dt.datetime.fromtimestamp(float(stamp), ZoneInfo("America/New_York")).date()
+            if quote_day.isoformat() != session:
+                diag.update(fetch_status="failed", unavailable_reason="wrong_quote_date")
+                return None, diag
+
+        if price is None or not np.isfinite(price) or price <= 0:
             diag["fetch_status"] = "failed"
             diag["unavailable_reason"] = "missing_price"
+            return None, diag
+
+        if not diag["has_market_cap"] or not np.isfinite(diag["mktcap"]) or diag["mktcap"] <= 0:
+            diag.update(fetch_status="failed", unavailable_reason="missing_market_cap")
             return None, diag
 
         fe1, g2 = None, None
@@ -270,7 +290,7 @@ def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[s
             trend = tkr.get_eps_trend(as_dict=True) or {}
             curr = trend.get("current", {})
             fe_now, fe_next = curr.get("0y"), curr.get("+1y")
-            if fe_now and fe_next and fe_now > 0:
+            if fe_now and fe_next and fe_now > 0 and np.isfinite([fe_now, fe_next]).all():
                 fe1 = float(fe_now)
                 g2 = float(np.clip(fe_next / fe_now - 1, G_MIN, G_MAX))
                 diag["has_forward_eps"] = True
@@ -297,18 +317,20 @@ def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[s
             fe1 = float(trailing)
             icc_method = "trailing_eps_fallback_icc"
 
-        if fe1 is None or fe1 <= 0:
+        if fe1 is None or not np.isfinite(fe1) or fe1 <= 0:
             diag["fetch_status"] = "failed"
             diag["unavailable_reason"] = "missing_positive_eps"
             return None, diag
 
-        if g2 is None:
+        if g2 is None or not np.isfinite(g2):
             g2 = 0.04
+        dividend = info.get("dividendRate") or 0.0
 
         rec = dict(
             ticker=sym,
             price=price,
-            dividend=info.get("dividendRate") or 0.0,
+            dividend=dividend if np.isfinite(dividend) else 0.0,
+            country=info.get("country"),
             mktcap=info.get("marketCap"),
             shares=info.get("sharesOutstanding"),
             bvps=info.get("bookValue"),
@@ -332,9 +354,6 @@ def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[s
         return rec, diag
 
     except yfexc.YFRateLimitError:
-        if attempt < 2:
-            time.sleep(2 ** attempt)
-            return _fetch(sym, attempt + 1)
         diag["fetch_status"] = "failed"
         diag["unavailable_reason"] = "rate_limit"
         return None, diag
@@ -344,31 +363,58 @@ def _fetch(sym: str, attempt: int = 0) -> Tuple[Optional[Dict[str, Any]], Dict[s
         return None, diag
 
 
-def get_live_panel_with_diagnostics(symbols: List[str]) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Build the live ICC panel and a diagnostics table for all input symbols."""
-    rows: List[Dict[str, Any]] = []
-    diags: List[Dict[str, Any]] = []
-
-    consecutive_failed = 0
-    for i, sym in enumerate(symbols, 1):
-        rec, diag = _fetch(sym)
-        diags.append(diag)
-        if rec:
-            rows.append(rec)
-            consecutive_failed = 0
-        else:
-            consecutive_failed += 1
-        if consecutive_failed >= 100:
-            logging.error(
-                "Circuit breaker: 100 consecutive unusable Yahoo fundamentals "
-                "responses after %d tickers; stopping with diagnostics", i
-            )
+def get_live_panel_with_diagnostics(
+    symbols: List[str], *, retry_transient: bool = False, deadline: float | None = None
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Keep successes across one delayed retry, with one final diagnostic per symbol."""
+    symbols = list(dict.fromkeys(symbols))
+    rows, diags = {}, {}
+    transient = {"rate_limit", "missing_price", "missing_market_cap", "wrong_quote_date"}
+    pending = symbols
+    for attempt in range(2 if retry_transient else 1):
+        if not pending or (deadline is not None and time.monotonic() >= deadline):
             break
-        if i % PAUSE_EVERY == 0:
-            time.sleep(PAUSE_SEC)
+        if attempt:
+            logging.info("Cooling down before retrying %d unresolved symbols", len(pending))
+            time.sleep(30)
+        consecutive_failed = limited = 0
+        for i, sym in enumerate(pending, 1):
+            if deadline is not None and time.monotonic() >= deadline:
+                logging.warning("Live fetch budget reached with %d successes", len(rows))
+                break
+            rec, diag = _fetch(sym)
+            prior = diags.get(sym)
+            if prior:
+                diag["first_failure"] = prior.get("unavailable_reason")
+            diag["attempts"] = 2 if prior else 1
+            diags[sym] = diag
+            if rec:
+                rows[sym] = rec
+                consecutive_failed = 0
+            else:
+                consecutive_failed += 1
+            limited = limited + 1 if diag.get("unavailable_reason") == "rate_limit" else 0
+            # One persistent rate-limit window used to consume dozens of symbols.
+            # Back off across the whole session before probing the next symbol.
+            if limited in (2, 5, 10):
+                time.sleep({2: 10, 5: 30, 10: 60}[limited])
+            # Real quota windows have included 29 consecutive failures
+            # followed by valid data. Keep the breaker above those bursts.
+            if consecutive_failed >= 100 or limited >= 40:
+                logging.warning("Stopping pass after %d consecutive unusable responses", consecutive_failed)
+                break
+            if i % PAUSE_EVERY == 0:
+                time.sleep(PAUSE_SEC)
 
-    df = pd.DataFrame(rows)
-    diag_df = pd.DataFrame(diags)
+        # Never retry ineligible companies, and never refetch an accepted row.
+        pending = [
+            sym for sym in symbols if sym not in diags
+            or diags[sym].get("unavailable_reason") in transient
+            or str(diags[sym].get("unavailable_reason")).startswith("exception:")
+        ]
+
+    df = pd.DataFrame(rows.values())
+    diag_df = pd.DataFrame(diags.values())
 
     if df.empty:
         logging.warning("all fetches failed")
@@ -424,6 +470,10 @@ def _write_coverage(universe_name: str, symbols: List[str], panel: pd.DataFrame,
         "date": d_et.isoformat(),
         "universe": universe_name,
         "n_input_symbols": int(n_input),
+        "n_attempted": len(diag),
+        "n_unattempted": n_input - len(diag),
+        "n_retried": int(diag["attempts"].gt(1).sum()) if "attempts" in diag else 0,
+        "failure_counts": diag["unavailable_reason"].value_counts().to_dict() if "unavailable_reason" in diag else {},
         "n_icc_eligible": int(n_ok),
         "count_coverage": float(n_ok / n_input) if n_input else None,
         "n_forecast_icc": n_forecast,

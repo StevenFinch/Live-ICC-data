@@ -24,20 +24,32 @@ def main() -> None:
         print(f"[derived] all {asof} panels already archived")
         return
     require_live_session()
+    if "data_status" in raw[1] and raw[1]["data_status"].fillna("").ne("").any():
+        raise RuntimeError("Refusing to mix a historical backcast with live holdings")
+    errors = []
     for kind in pending:
-        prefix, group = DERIVED[kind]
-        if kind == "etf":
-            panel, members = build_etf_icc_panel(raw[1], asof, config_path=ROOT / "config" / "etfs.csv", repo_root=ROOT)
-        else:
-            panel, members = build_country_region_icc_panel(asof, repo_root=ROOT)
-        validate_derived(panel, members, asof, group)
-        folder = DATA / "derived" / kind / asof[:7].replace("-", "")
-        tag = asof.replace("-", "_")
-        panel_path = folder / f"{prefix}_icc_{tag}.csv"
-        member_path = folder / f"{prefix}_constituents_{tag}.csv"
-        atomic_csv(member_path, members)
-        atomic_csv(panel_path, panel)
-        print(f"[derived] archived {panel_path}: {len(panel)} rows")
+        try:
+            _archive(kind, raw[1], asof)
+        except Exception as exc:
+            errors.append(f"{kind}: {type(exc).__name__}: {exc}")
+    if errors:
+        raise RuntimeError("Derived panel refresh failed: " + " | ".join(errors))
+
+
+def _archive(kind, base, asof):
+    prefix, group = DERIVED[kind]
+    if kind == "etf":
+        panel, members = build_etf_icc_panel(base, asof, config_path=ROOT / "config" / "etfs.csv", repo_root=ROOT)
+    else:
+        panel, members = build_country_region_icc_panel(asof, repo_root=ROOT, base_usall=base)
+    validate_derived(panel, members, asof, group)
+    folder = DATA / "derived" / kind / asof[:7].replace("-", "")
+    tag = asof.replace("-", "_")
+    panel_path = folder / f"{prefix}_icc_{tag}.csv"
+    member_path = folder / f"{prefix}_constituents_{tag}.csv"
+    atomic_csv(member_path, members)
+    atomic_csv(panel_path, panel)
+    print(f"[derived] archived {panel_path}: {len(panel)} rows")
 
 
 if __name__ == "__main__":
