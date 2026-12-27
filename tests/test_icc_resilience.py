@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pandas as pd
 
 import run_daily_icc as daily
+from backend import build_docs_data as build
 from backend import country_adr_sources as countries
 from backend import ensure_daily_derived as derived
 from backend import holdings_sources as holdings
@@ -54,7 +55,25 @@ class CoreTests(unittest.TestCase):
         ):
             panel, _ = live.get_live_panel_with_diagnostics(MEMBERS, retry_transient=True)
         self.assertTrue(panel.empty)
-        self.assertLessEqual(fetch.call_count, 16)
+        self.assertLessEqual(fetch.call_count, 80)
+
+    def test_december_24_quota_bursts_do_not_truncate_sweep(self):
+        # The archived diagnostics contain repeated 29-symbol quota bursts.
+        names = MEMBERS[:150]
+        seen = set()
+        def fetch(ticker):
+            is_burst = int(ticker[1:]) % 50 < 29
+            if is_burst and ticker not in seen:
+                seen.add(ticker)
+                return None, {"ticker": ticker, "unavailable_reason": "rate_limit"}
+            return {"ticker": ticker, "ICC": .08, "mktcap": 100.}, {"ticker": ticker}
+        with patch.object(live, "_fetch", side_effect=fetch), patch.object(live.time, "sleep"), patch.object(
+            live, "_today_et", return_value=SESSION
+        ):
+            panel, diag = live.get_live_panel_with_diagnostics(names, retry_transient=True)
+        self.assertEqual(len(diag), len(names))
+        self.assertEqual(set(panel.ticker), set(names))
+        self.assertEqual(diag.attempts.eq(2).sum(), 87)
 
     def test_stale_quote_is_never_stamped_as_today(self):
         with patch.object(live.yf, "Ticker") as ticker, patch.dict(os.environ, {"ICC_ASOF_DATE": DAY}):
@@ -167,6 +186,22 @@ class RecoveryTests(unittest.TestCase):
 
 
 class DerivedTests(unittest.TestCase):
+    def test_incomplete_target_panel_cannot_displace_last_valid_pair(self):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"ICC_ASOF_DATE": DAY}):
+            root = Path(tmp)
+            folder = root / "data/derived/etf/202612"
+            folder.mkdir(parents=True)
+            previous = "2026-12-23"
+            for day in (previous, DAY):
+                pd.DataFrame([{"date": day, "ticker": "SPY", "icc": 0.09, "method": "ICC calculation",
+                               "status": "icc_calculation"}]).to_csv(
+                    folder / f"etf_icc_{day.replace('-', '_')}.csv", index=False)
+            pd.DataFrame([{"date": previous, "etf": "SPY", "symbol": "ABC"}]).to_csv(
+                folder / "etf_constituents_2026_12_23.csv", index=False)
+            with patch.multiple(build, REPO=root, DATA_DIR=root / "data"):
+                latest, _, _ = build.read_derived_family("etf")
+            self.assertEqual(latest.date.tolist(), [previous])
+
     def test_percentages_are_consistent_and_partial_weights_stay_partial(self):
         table = pd.DataFrame({"Symbol": ["ABC", "DEF"], "% Assets": ["2.00%", "0.75%"]})
         weights = holdings.parse_holdings_table(table).weight

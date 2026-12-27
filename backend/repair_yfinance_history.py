@@ -387,7 +387,7 @@ def run(
         minimum = required_rows(universe, len(seed_df), min_coverage)
         missing = [
             session for session in sessions
-            if find_raw(DATA_DIR, universe, session.isoformat()) is None
+            if find_raw(DATA_DIR, universe, session.isoformat(), minimum=minimum) is None
         ]
         if not missing:
             skipped.append({"universe": universe, "reason": "all target snapshots already valid", "seed_date": seed_date_text})
@@ -516,7 +516,7 @@ def run(
 
         for session in job["sessions"]:
             date_key = session.isoformat()
-            if find_raw(DATA_DIR, universe, date_key) is not None:
+            if find_raw(DATA_DIR, universe, date_key, minimum=minimum) is not None:
                 continue
 
             reconstructed = build_reconstructed_snapshot(

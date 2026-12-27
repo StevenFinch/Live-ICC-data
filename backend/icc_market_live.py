@@ -396,9 +396,11 @@ def get_live_panel_with_diagnostics(
             limited = limited + 1 if diag.get("unavailable_reason") == "rate_limit" else 0
             # One persistent rate-limit window used to consume dozens of symbols.
             # Back off across the whole session before probing the next symbol.
-            if limited in (1, 2, 3):
-                time.sleep({1: 15, 2: 30, 3: 60}[limited])
-            if consecutive_failed >= 100 or limited >= 8:
+            if limited in (2, 5, 10):
+                time.sleep({2: 10, 5: 30, 10: 60}[limited])
+            # Real quota windows have included 29 consecutive failures
+            # followed by valid data. Keep the breaker above those bursts.
+            if consecutive_failed >= 100 or limited >= 40:
                 logging.warning("Stopping pass after %d consecutive unusable responses", consecutive_failed)
                 break
             if i % PAUSE_EVERY == 0:
