@@ -46,7 +46,7 @@ on:
     # 22:30 UTC is 5:30pm EST / 6:30pm EDT; always after regular close.
     - cron: "30 22 * * 1-5"
     # Morning reconciliation: repair a missed prior close without pretending
-    # current quotes are historical. No-op when its core data already exists.
+    # current quotes are historical. Check recent gaps after the latest close.
     - cron: "15 12 * * 1-6"
 
 permissions:
@@ -117,8 +117,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install --retries 5 -r requirements.txt
-      - name: Choose collection or offline rebuild
+      - name: Choose collection or offline rebuild and reconcile recent scheduled gaps
         id: guard
+        timeout-minutes: 90
         env:
           REBUILD_ONLY: ${{ inputs.rebuild_only || 'false' }}
         run: |

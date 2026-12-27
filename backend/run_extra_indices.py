@@ -22,11 +22,7 @@ from backend.market_calendar import require_live_session, get_asof_date
 from backend.snapshot_store import find_raw, save_raw
 
 BAD_SYM = re.compile(r"[^A-Z\.\-]")
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/122.0.0.0 Safari/537.36"
-)
+USER_AGENT = "Live-ICC-data/1.0 (https://github.com/StevenFinch/Live-ICC-data)"
 # Wikipedia moved these constituent lists off the main index articles.
 # Use the dedicated current-membership pages, not the history articles.
 INDEX_URLS = {
@@ -39,6 +35,11 @@ INDEX_URLS = {
     "rut1000": "https://en.wikipedia.org/wiki/List_of_Russell_1000_companies",
 }
 RUN_ORDER = ["sp100", "dow30", "ndx100", "sp400", "sp600", "rut1000"]
+ALTERNATE_URLS = {
+    "dow30": "https://www.slickcharts.com/dowjones",
+    "ndx100": "https://www.slickcharts.com/nasdaq100",
+    "sp500": "https://www.slickcharts.com/sp500",
+}
 
 
 def today_et() -> datetime:
@@ -74,9 +75,13 @@ def get_text(url: str, timeout: int = 30, retries: int = 3) -> str:
             r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
             r.raise_for_status()
             return r.text
-        except Exception as exc:
+        except requests.RequestException as exc:
             last_error = exc
-            time.sleep(0.8 * attempt)
+            if exc.response is not None and 400 <= exc.response.status_code < 500:
+                # Allow the independent source to take over on refusal or quota.
+                break
+            if attempt < retries:
+                time.sleep(0.8 * attempt)
     raise RuntimeError(f"Failed to fetch {url}: {last_error}")
 
 
@@ -106,10 +111,10 @@ def find_table_by_columns(tables: list[pd.DataFrame], required_cols: list[str], 
     raise RuntimeError(f"Could not find table with columns {required_cols}")
 
 
-def fetch_constituents(universe: str, minimum: int, maximum: int) -> list[str]:
+def constituents_from_url(url: str, minimum: int, maximum: int) -> list[str]:
     """Find an actual constituent table using symbol aliases and plausible counts."""
     candidates = []
-    for table in read_html_tables(INDEX_URLS[universe]):
+    for table in read_html_tables(url):
         for col in table.columns:
             label = " ".join(str(x) for x in col) if isinstance(col, tuple) else str(col)
             label = re.sub(r"\[.*?\]", "", label).strip().lower()
@@ -119,9 +124,21 @@ def fetch_constituents(universe: str, minimum: int, maximum: int) -> list[str]:
             if minimum <= len(tickers) <= maximum:
                 candidates.append(tickers)
     if not candidates:
-        raise RuntimeError(f"No plausible constituent table for {universe} at {INDEX_URLS[universe]}")
-    selected = max(candidates, key=len)
-    print(f"[run_extra_indices] {universe}: {len(selected)} constituents from {INDEX_URLS[universe]}")
+        raise RuntimeError(f"No plausible constituent table at {url}")
+    return max(candidates, key=len)
+
+
+def fetch_constituents(universe: str, minimum: int, maximum: int) -> list[str]:
+    url = INDEX_URLS[universe]
+    try:
+        selected = constituents_from_url(url, minimum, maximum)
+    except (OSError, RuntimeError, ValueError, IndexError) as exc:
+        if universe not in ALTERNATE_URLS:
+            raise
+        print(f"[run_extra_indices] {universe} primary list unavailable ({exc}), checking alternate")
+        url = ALTERNATE_URLS[universe]
+        selected = constituents_from_url(url, minimum, maximum)
+    print(f"[run_extra_indices] {universe}: {len(selected)} constituents from {url}")
     return selected
 
 

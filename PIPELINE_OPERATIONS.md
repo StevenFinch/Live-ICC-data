@@ -93,3 +93,27 @@ archives or rewrite git history.
 - Production history repair and daily publication share a concurrency group.
   An older repair end date cannot move the website behind its published date.
   Use `--dry-run` for a read-only reconstruction preview.
+
+## Session continuity
+
+- A dated run rejects quotes without a regular market timestamp or with a
+  different New York session date. A second pass visits unattempted tickers
+  first, then temporary errors, then missing or stale prices. All backoff
+  sleeps respect the remaining collection budget.
+- Index list requests identify this project and stop retrying a refused
+  request. The Dow 30, Nasdaq-100 and S&P 500 can use a second constituent
+  table from Slickcharts. The same ticker normalization and count checks
+  apply to both sources.
+- Once the latest close has been published, scheduled reconciliation checks
+  the preceding ten NYSE sessions after the frozen cutoff. It checks both
+  core archives against the published manifest. A saved but unpublished
+  observation triggers a rebuild at the latest close. Missing observations
+  use only dated inputs from the gap or earlier. Each new backcast still
+  requires 80% coverage and an original seed at most ten sessions old.
+  A missing previously published file stops recovery for review.
+- Run **ICC read-only provider check** manually or add `[provider-check]` to
+  a same-repository PR description before pushing. It checks recent archives,
+  current ticker lists, matching alternate lists, dated quotes, historical
+  closes and reported weights for two ETFs. It has read-only permissions,
+  writes diagnostics outside the checkout and verifies that the archived
+  data and website remain unchanged. It never publishes a market session.
