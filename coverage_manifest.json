@@ -5,8 +5,8 @@
   "source_path": "data/coverage/",
   "archive_path": "data/coverage/YYYY-MM/",
   "hash_algorithm": "git_blob_sha1",
-  "file_count": 826,
-  "total_bytes": 260408516,
+  "file_count": 832,
+  "total_bytes": 262351238,
   "files": [
     {
       "source_path": "data/coverage/sp500_coverage_summary_2026_0513.json",
@@ -6333,6 +6333,24 @@
       "source_commit": "903248a9d33f567dd0ce829f5f64ad64fe0d7df0"
     },
     {
+      "source_path": "data/coverage/sp500_missing_coverage_summary_2026_1228.json",
+      "archive_path": "data/coverage/2026-12/sp500_missing_coverage_summary_2026_1228.json",
+      "git_blob_sha": "2e625f92a486b6e1e617c89288523ef174d2fbf6",
+      "sha256": "dda51b3a6e41e9820bf78a57cb3438f16017692b05f5cdbbe56e8a751122f1ca",
+      "bytes": 533,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
+    },
+    {
+      "source_path": "data/coverage/sp500_missing_diagnostics_2026_1228.csv",
+      "archive_path": "data/coverage/2026-12/sp500_missing_diagnostics_2026_1228.csv",
+      "git_blob_sha": "a0d07c685c2a956048cfc66b6bc5f9d62cf84c07",
+      "sha256": "dac58f8f416d3b7eb373004f91824c9d5f70c6b2e4d085ebdc57fd44905777e8",
+      "bytes": 388,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
+    },
+    {
       "source_path": "data/coverage/us_universe_candidates_20261205_030205.csv",
       "archive_path": "data/coverage/2026-12/us_universe_candidates_20261205_030205.csv",
       "git_blob_sha": "2c3769cd8ad26fffbaae8c09f27e1579f3955242",
@@ -6411,6 +6429,15 @@
       "bytes": 1470964,
       "month": "2026-12",
       "source_commit": "fa60ae2d367edd6968215836b194d6f9a79a1ca8"
+    },
+    {
+      "source_path": "data/coverage/us_universe_candidates_20261228_222622.csv",
+      "archive_path": "data/coverage/2026-12/us_universe_candidates_20261228_222622.csv",
+      "git_blob_sha": "2c4f98850a03832c2234f1ed73726b70d4e597a4",
+      "sha256": "cbf1ce2b7c92c04f9601d3b24371034b10b95cf3c88702e93df6223b699aefb8",
+      "bytes": 1466247,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
     },
     {
       "source_path": "data/coverage/us_universe_summary_20261205_030205.json",
@@ -6493,6 +6520,15 @@
       "source_commit": "fa60ae2d367edd6968215836b194d6f9a79a1ca8"
     },
     {
+      "source_path": "data/coverage/us_universe_summary_20261228_222622.json",
+      "archive_path": "data/coverage/2026-12/us_universe_summary_20261228_222622.json",
+      "git_blob_sha": "476a43d49757adaa17076d6446db959b71e93f52",
+      "sha256": "41060bacc63bb450a5e46c21df4fe176652a7d57b7467ca2d8d6f448317088a2",
+      "bytes": 275,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
+    },
+    {
       "source_path": "data/coverage/usall_coverage_summary_2026_1204.json",
       "archive_path": "data/coverage/2026-12/usall_coverage_summary_2026_1204.json",
       "git_blob_sha": "c28dad22e52629b1e9253626ea6a0b09f5e25770",
@@ -6573,6 +6609,15 @@
       "source_commit": "fa60ae2d367edd6968215836b194d6f9a79a1ca8"
     },
     {
+      "source_path": "data/coverage/usall_coverage_summary_2026_1228.json",
+      "archive_path": "data/coverage/2026-12/usall_coverage_summary_2026_1228.json",
+      "git_blob_sha": "69adfe4b43476480b680d70feb7b3d1fd8a1815c",
+      "sha256": "68a298d17c3ba6e79bcf3c849d3c74e73eb90f37e9fdc114d07278cdd4b55384",
+      "bytes": 626,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
+    },
+    {
       "source_path": "data/coverage/usall_diagnostics_2026_1204.csv",
       "archive_path": "data/coverage/2026-12/usall_diagnostics_2026_1204.csv",
       "git_blob_sha": "14df5328b506e53ca91ffd24a8940a6dd82348ec",
@@ -6651,8 +6696,17 @@
       "bytes": 383136,
       "month": "2026-12",
       "source_commit": "fa60ae2d367edd6968215836b194d6f9a79a1ca8"
+    },
+    {
+      "source_path": "data/coverage/usall_diagnostics_2026_1228.csv",
+      "archive_path": "data/coverage/2026-12/usall_diagnostics_2026_1228.csv",
+      "git_blob_sha": "1008934a2c0f328e9e883a02b55f71bc3981f94f",
+      "sha256": "98306698a29e18964ce63bc140e94067dd5a6d233643d779c732c88f30393cef",
+      "bytes": 474653,
+      "month": "2026-12",
+      "source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c"
     }
   ],
-  "last_source_commit": "fa60ae2d367edd6968215836b194d6f9a79a1ca8",
-  "updated_at_utc": "2026-12-24T19:33:06+00:00"
+  "last_source_commit": "10d288de92d07386c1ddbc3927c923676cf2b67c",
+  "updated_at_utc": "2026-12-28T23:12:55+00:00"
 }

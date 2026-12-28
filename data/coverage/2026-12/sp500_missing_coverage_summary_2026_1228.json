@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-28",
+  "universe": "sp500_missing",
+  "n_input_symbols": 3,
+  "n_attempted": 3,
+  "n_unattempted": 0,
+  "n_retried": 0,
+  "failure_counts": {
+    "missing_positive_eps": 2
+  },
+  "n_icc_eligible": 1,
+  "count_coverage": 0.3333333333333333,
+  "n_forecast_icc": 1,
+  "n_trailing_eps_fallback_icc": 0,
+  "fetched_mktcap_total": 143041049600.0,
+  "icc_mktcap_total": 16255937536.0,
+  "mktcap_coverage_among_fetched": 0.11364526184237396,
+  "diagnostics_csv": "data/coverage/sp500_missing_diagnostics_2026_1228.csv"
+}
