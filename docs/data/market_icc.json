@@ -1,22 +1,22 @@
 {
   "latest": [
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "family": "all_market",
-      "daily_icc": 0.08750705733579002,
-      "ew_icc": 0.11821350049319024,
-      "n_firms": 3504,
+      "daily_icc": 0.08603046996260659,
+      "ew_icc": 0.11934852223789047,
+      "n_firms": 3790,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_usall_2026_1224.csv"
+      "source_file": "data/202612/icc_live_usall_2026_1228.csv"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "family": "sp500",
-      "daily_icc": 0.0838638258108354,
-      "ew_icc": 0.0803701930291642,
-      "n_firms": 445,
+      "daily_icc": 0.08137080074418039,
+      "ew_icc": 0.07989633452483973,
+      "n_firms": 501,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_sp500_2026_1224.csv"
+      "source_file": "data/202612/icc_live_sp500_2026_1228.csv"
     }
   ],
   "daily": [
@@ -2557,6 +2557,15 @@
       "n_firms": 3504,
       "method": "ICC calculation",
       "source_file": "data/202612/icc_live_usall_2026_1224.csv"
+    },
+    {
+      "date": "2026-12-28",
+      "family": "all_market",
+      "daily_icc": 0.08603046996260659,
+      "ew_icc": 0.11934852223789047,
+      "n_firms": 3790,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_usall_2026_1228.csv"
     },
     {
       "date": "2025-10-28",
@@ -5113,6 +5122,15 @@
       "n_firms": 445,
       "method": "ICC calculation",
       "source_file": "data/202612/icc_live_sp500_2026_1224.csv"
+    },
+    {
+      "date": "2026-12-28",
+      "family": "sp500",
+      "daily_icc": 0.08137080074418039,
+      "ew_icc": 0.07989633452483973,
+      "n_firms": 501,
+      "method": "ICC calculation",
+      "source_file": "data/202612/icc_live_sp500_2026_1228.csv"
     }
   ],
   "monthly": [
@@ -5259,12 +5277,12 @@
     {
       "family": "all_market",
       "month": "2026-12",
-      "month_end_date": "2026-12-24",
-      "daily_icc": 0.08750705733579002,
-      "ew_icc": 0.11821350049319024,
-      "n_firms": 3504,
+      "month_end_date": "2026-12-28",
+      "daily_icc": 0.08603046996260659,
+      "ew_icc": 0.11934852223789047,
+      "n_firms": 3790,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_usall_2026_1224.csv"
+      "source_file": "data/202612/icc_live_usall_2026_1228.csv"
     },
     {
       "family": "sp500",
@@ -5409,12 +5427,12 @@
     {
       "family": "sp500",
       "month": "2026-12",
-      "month_end_date": "2026-12-24",
-      "daily_icc": 0.0838638258108354,
-      "ew_icc": 0.0803701930291642,
-      "n_firms": 445,
+      "month_end_date": "2026-12-28",
+      "daily_icc": 0.08137080074418039,
+      "ew_icc": 0.07989633452483973,
+      "n_firms": 501,
       "method": "ICC calculation",
-      "source_file": "data/202612/icc_live_sp500_2026_1224.csv"
+      "source_file": "data/202612/icc_live_sp500_2026_1228.csv"
     }
   ],
   "downloads": {
