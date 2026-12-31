@@ -1,0 +1,4 @@
+ticker,fetch_status,has_price,has_market_cap,has_forward_eps,has_trailing_eps,has_icc,icc_method,unavailable_reason,mktcap,quote_date,attempts
+MRNA,failed,True,True,False,False,False,,missing_positive_eps,105152897024,2026-12-30,1
+NWS,ok,True,True,True,True,True,forecast_icc,,16070140928,2026-12-30,1
+ROIV,failed,True,True,False,False,False,,missing_positive_eps,30888056832,2026-12-30,1
