@@ -4,14 +4,14 @@
     {
       "dataset": "All market",
       "page_url": "./marketwide.html",
-      "latest_date": "2026-12-29",
-      "latest_value": 0.08631040663587253,
+      "latest_date": "2026-12-30",
+      "latest_value": 0.08667105179021517,
       "metric_label": "ICC",
       "series_count": 1,
       "series_label": "Aggregate series",
       "method": "ICC calculation",
-      "month_1_date": "2026-12-29",
-      "month_1_value": 0.08631040663587253,
+      "month_1_date": "2026-12-30",
+      "month_1_value": 0.08667105179021517,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.08695676718956387,
       "month_3_date": "2026-10-30",
@@ -20,14 +20,14 @@
     {
       "dataset": "S&P 500",
       "page_url": "./marketwide.html",
-      "latest_date": "2026-12-29",
-      "latest_value": 0.0817084484590939,
+      "latest_date": "2026-12-30",
+      "latest_value": 0.0820296948527345,
       "metric_label": "ICC",
       "series_count": 1,
       "series_label": "Aggregate series",
       "method": "ICC calculation",
-      "month_1_date": "2026-12-29",
-      "month_1_value": 0.0817084484590939,
+      "month_1_date": "2026-12-30",
+      "month_1_value": 0.0820296948527345,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.08149818318383388,
       "month_3_date": "2026-10-30",
@@ -36,14 +36,14 @@
     {
       "dataset": "Value premium ICC",
       "page_url": "./value.html",
-      "latest_date": "2026-12-29",
-      "latest_value": 0.03522509811861883,
+      "latest_date": "2026-12-30",
+      "latest_value": 0.032977588362092136,
       "metric_label": "IVP",
       "series_count": 1,
       "series_label": "Aggregate spread",
       "method": "ICC calculation",
-      "month_1_date": "2026-12-29",
-      "month_1_value": 0.03522509811861883,
+      "month_1_date": "2026-12-30",
+      "month_1_value": 0.032977588362092136,
       "month_2_date": "2026-11-27",
       "month_2_value": 0.03427737074905063,
       "month_3_date": "2026-10-30",
@@ -52,7 +52,7 @@
     {
       "dataset": "Industry ICC",
       "page_url": "./industry.html",
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "latest_value": null,
       "metric_label": "Multiple series",
       "series_count": 12,
@@ -68,7 +68,7 @@
     {
       "dataset": "Index ICC",
       "page_url": "./indices.html",
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "latest_value": null,
       "metric_label": "Multiple series",
       "series_count": 7,
@@ -84,7 +84,7 @@
     {
       "dataset": "ETF ICC",
       "page_url": "./etf.html",
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "latest_value": null,
       "metric_label": "Multiple series",
       "series_count": 26,
@@ -100,11 +100,11 @@
     {
       "dataset": "Country / Region Level ICC",
       "page_url": "./country.html",
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "latest_value": null,
       "metric_label": "Multiple series",
-      "series_count": 49,
-      "series_label": "49 regions",
+      "series_count": 50,
+      "series_label": "50 regions",
       "method": "Per-series methodology; see dataset detail",
       "month_1_date": null,
       "month_1_value": null,
@@ -4109,12 +4109,26 @@
         0.0817084484590939,
         "ICC calculation",
         "ICC"
+      ],
+      [
+        "2026-12-30",
+        "all_market",
+        0.08667105179021517,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-30",
+        "sp500",
+        0.0820296948527345,
+        "ICC calculation",
+        "ICC"
       ]
     ],
     "metric_label": "ICC",
     "date_start": "2025-10-28",
-    "date_end": "2026-12-29",
-    "observation_count": 570
+    "date_end": "2026-12-30",
+    "observation_count": 572
   },
   "families": {
     "marketwide": {
@@ -4128,14 +4142,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 241,
+          "n_files": 242,
           "download_all_zip": "./data/downloads/families/marketwide/archive/marketwide_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 17,
+              "n_files": 18,
               "download_all_zip": "./data/downloads/families/marketwide/archive/2026/marketwide_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 2,
+                  "csv": "./data/downloads/families/marketwide/archive/2026/12/marketwide_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 2,
@@ -5688,14 +5707,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 239,
+          "n_files": 240,
           "download_all_zip": "./data/downloads/families/value/archive/value_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 17,
+              "n_files": 18,
               "download_all_zip": "./data/downloads/families/value/archive/2026/value_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 1,
+                  "csv": "./data/downloads/families/value/archive/2026/12/value_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 1,
@@ -7238,14 +7262,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 239,
+          "n_files": 240,
           "download_all_zip": "./data/downloads/families/industry/archive/industry_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 17,
+              "n_files": 18,
               "download_all_zip": "./data/downloads/families/industry/archive/2026/industry_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 12,
+                  "csv": "./data/downloads/families/industry/archive/2026/12/industry_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 12,
@@ -8788,14 +8817,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 257,
+          "n_files": 258,
           "download_all_zip": "./data/downloads/families/indices/archive/indices_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 20,
+              "n_files": 21,
               "download_all_zip": "./data/downloads/families/indices/archive/2026/indices_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 7,
+                  "csv": "./data/downloads/families/indices/archive/2026/12/indices_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 7,
@@ -10428,14 +10462,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 138,
+          "n_files": 139,
           "download_all_zip": "./data/downloads/families/etf/archive/etf_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 8,
+              "n_files": 9,
               "download_all_zip": "./data/downloads/families/etf/archive/2026/etf_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 26,
+                  "csv": "./data/downloads/families/etf/archive/2026/12/etf_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 26,
@@ -11192,14 +11231,19 @@
       "tree": [
         {
           "year": "2026",
-          "n_files": 138,
+          "n_files": 139,
           "download_all_zip": "./data/downloads/families/country/archive/country_2026_all.zip",
           "months": [
             {
               "month": "2026-12",
-              "n_files": 8,
+              "n_files": 9,
               "download_all_zip": "./data/downloads/families/country/archive/2026/country_2026_12_all.zip",
               "days": [
+                {
+                  "date": "2026-12-30",
+                  "n_rows": 50,
+                  "csv": "./data/downloads/families/country/archive/2026/12/country_2026-12-30.csv"
+                },
                 {
                   "date": "2026-12-29",
                   "n_rows": 49,
