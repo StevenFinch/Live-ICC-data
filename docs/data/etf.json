@@ -4,385 +4,385 @@
   "note": "ETF ICC from online ETF holdings matched to firm-level ICC snapshots. History starts when archiving begins.",
   "latest": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "DIA",
       "label": "SPDR Dow Jones Industrial Average ETF",
       "category": "Index",
-      "icc": 0.06987714179598456,
-      "coverage_weight": 0.99970013,
+      "icc": 0.07029444215173408,
+      "coverage_weight": 0.99970051,
       "n_holdings": 30,
       "n_matched": 30,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "IJR",
       "label": "iShares Core S&P Small-Cap ETF",
       "category": "Small Cap",
-      "icc": 0.06538010589284708,
+      "icc": 0.06573084577542229,
       "coverage_weight": 0.0426610006,
       "n_holdings": 10,
       "n_matched": 8,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "IVV",
       "label": "iShares Core S&P 500 ETF",
       "category": "Broad Market",
-      "icc": 0.09691042765194575,
+      "icc": 0.09742316646007311,
       "coverage_weight": 0.36845648999999997,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "IWD",
       "label": "iShares Russell 1000 Value ETF",
       "category": "Style",
-      "icc": 0.05510386750987331,
+      "icc": 0.05534464694714157,
       "coverage_weight": 0.295742696,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "IWF",
       "label": "iShares Russell 1000 Growth ETF",
       "category": "Style",
-      "icc": 0.11738590196155317,
+      "icc": 0.11810929099131831,
       "coverage_weight": 0.561850691,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "IWM",
       "label": "iShares Russell 2000 ETF",
       "category": "Small Cap",
-      "icc": 0.06498357196591809,
+      "icc": 0.065216834288625,
       "coverage_weight": 0.027391000399999997,
       "n_holdings": 10,
       "n_matched": 7,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "MDY",
       "label": "SPDR S&P MidCap 400 ETF Trust",
       "category": "Mid Cap",
-      "icc": 0.08859731901927445,
-      "coverage_weight": 0.98669888,
+      "icc": 0.08854770379178831,
+      "coverage_weight": 0.9865695399999999,
       "n_holdings": 400,
       "n_matched": 398,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "QQQ",
       "label": "Invesco QQQ Trust",
       "category": "Growth / Nasdaq",
-      "icc": 0.0942694690886257,
+      "icc": 0.09494966327941141,
       "coverage_weight": 0.457830205,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "SMH",
       "label": "VanEck Semiconductor ETF",
       "category": "Theme",
-      "icc": 0.155304225715493,
-      "coverage_weight": 0.6884360869999999,
+      "icc": 0.15666334676309146,
+      "coverage_weight": 0.685180191,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "SPY",
       "label": "SPDR S&P 500 ETF Trust",
       "category": "Broad Market",
-      "icc": 0.08408737786892326,
-      "coverage_weight": 0.9981156899999999,
+      "icc": 0.08435740883972954,
+      "coverage_weight": 0.99795606,
       "n_holdings": 503,
       "n_matched": 500,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "VOO",
       "label": "Vanguard S&P 500 ETF",
       "category": "Broad Market",
-      "icc": 0.0969074164336555,
+      "icc": 0.09742015326851226,
       "coverage_weight": 0.36878798600000007,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "VTI",
       "label": "Vanguard Total Stock Market ETF",
       "category": "Broad Market",
-      "icc": 0.09570630246530311,
+      "icc": 0.09621204720182934,
       "coverage_weight": 0.327828803,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "VTV",
       "label": "Vanguard Value ETF",
       "category": "Style",
-      "icc": 0.0744741587803844,
+      "icc": 0.07499339003052931,
       "coverage_weight": 0.2245621,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "VUG",
       "label": "Vanguard Growth ETF",
       "category": "Style",
-      "icc": 0.0981448481660858,
+      "icc": 0.09866474819297753,
       "coverage_weight": 0.636406795,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XBI",
       "label": "SPDR S&P Biotech ETF",
       "category": "Theme",
-      "icc": 0.07693739649576833,
-      "coverage_weight": 0.42372377,
+      "icc": 0.07712016427230504,
+      "coverage_weight": 0.42490882,
       "n_holdings": 150,
       "n_matched": 47,
       "method": "Partial holdings estimate",
       "holding_source": "spdr_full_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLB",
       "label": "Materials Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0915307855986892,
-      "coverage_weight": 0.9985716600000002,
+      "icc": 0.09153984914841919,
+      "coverage_weight": 0.99834765,
       "n_holdings": 24,
       "n_matched": 23,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLC",
       "label": "Communication Services Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.08623668961261134,
-      "coverage_weight": 0.9948055099999998,
+      "icc": 0.0865553004557054,
+      "coverage_weight": 0.9947876700000002,
       "n_holdings": 23,
       "n_matched": 21,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLE",
       "label": "Energy Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07049163663572522,
-      "coverage_weight": 0.99689537,
+      "icc": 0.07034060664264684,
+      "coverage_weight": 0.9968852199999999,
       "n_holdings": 23,
       "n_matched": 22,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLF",
       "label": "Financial Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07695189993961751,
-      "coverage_weight": 0.99830058,
+      "icc": 0.07733741231741031,
+      "coverage_weight": 0.9981361900000002,
       "n_holdings": 78,
       "n_matched": 77,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLI",
       "label": "Industrial Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0702965077253796,
-      "coverage_weight": 0.99894469,
+      "icc": 0.071038883658072,
+      "coverage_weight": 0.9987639300000001,
       "n_holdings": 84,
       "n_matched": 83,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLK",
       "label": "Technology Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.10960752607799194,
-      "coverage_weight": 0.9994171299999999,
+      "icc": 0.10984465944231574,
+      "coverage_weight": 0.99941016,
       "n_holdings": 77,
       "n_matched": 76,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLP",
       "label": "Consumer Staples Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.059441721483361264,
-      "coverage_weight": 0.99670451,
-      "n_holdings": 34,
+      "icc": 0.059505572598220396,
+      "coverage_weight": 0.9963220800000001,
+      "n_holdings": 33,
       "n_matched": 33,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLRE",
       "label": "Real Estate Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.04253026801239905,
-      "coverage_weight": 0.9946787399999999,
+      "icc": 0.042886004943279994,
+      "coverage_weight": 0.99384524,
       "n_holdings": 30,
       "n_matched": 29,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLU",
       "label": "Utilities Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07009783516539284,
-      "coverage_weight": 0.9940300900000001,
+      "icc": 0.0705886842131853,
+      "coverage_weight": 0.9938905900000001,
       "n_holdings": 31,
       "n_matched": 30,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLV",
       "label": "Health Care Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0788458764433847,
-      "coverage_weight": 0.97976298,
+      "icc": 0.07908930993513101,
+      "coverage_weight": 0.97891786,
       "n_holdings": 61,
       "n_matched": 58,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ticker": "XLY",
       "label": "Consumer Discretionary Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.05155342092202248,
-      "coverage_weight": 0.99862716,
+      "icc": 0.051772589600343,
+      "coverage_weight": 0.9986191,
       "n_holdings": 49,
       "n_matched": 48,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     }
   ],
   "monthly": [
     {
       "ticker": "DIA",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "SPDR Dow Jones Industrial Average ETF",
       "category": "Index",
-      "icc": 0.06987714179598456,
-      "coverage_weight": 0.99970013,
+      "icc": 0.07029444215173408,
+      "coverage_weight": 0.99970051,
       "n_holdings": 30,
       "n_matched": 30,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "DIA",
@@ -417,17 +417,17 @@
     {
       "ticker": "IJR",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "iShares Core S&P Small-Cap ETF",
       "category": "Small Cap",
-      "icc": 0.06538010589284708,
+      "icc": 0.06573084577542229,
       "coverage_weight": 0.0426610006,
       "n_holdings": 10,
       "n_matched": 8,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "IJR",
@@ -462,17 +462,17 @@
     {
       "ticker": "IVV",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "iShares Core S&P 500 ETF",
       "category": "Broad Market",
-      "icc": 0.09691042765194575,
+      "icc": 0.09742316646007311,
       "coverage_weight": 0.36845648999999997,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "IVV",
@@ -507,17 +507,17 @@
     {
       "ticker": "IWD",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "iShares Russell 1000 Value ETF",
       "category": "Style",
-      "icc": 0.05510386750987331,
+      "icc": 0.05534464694714157,
       "coverage_weight": 0.295742696,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "IWD",
@@ -552,17 +552,17 @@
     {
       "ticker": "IWF",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "iShares Russell 1000 Growth ETF",
       "category": "Style",
-      "icc": 0.11738590196155317,
+      "icc": 0.11810929099131831,
       "coverage_weight": 0.561850691,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "IWF",
@@ -597,17 +597,17 @@
     {
       "ticker": "IWM",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "iShares Russell 2000 ETF",
       "category": "Small Cap",
-      "icc": 0.06498357196591809,
+      "icc": 0.065216834288625,
       "coverage_weight": 0.027391000399999997,
       "n_holdings": 10,
       "n_matched": 7,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "IWM",
@@ -642,17 +642,17 @@
     {
       "ticker": "MDY",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "SPDR S&P MidCap 400 ETF Trust",
       "category": "Mid Cap",
-      "icc": 0.08859731901927445,
-      "coverage_weight": 0.98669888,
+      "icc": 0.08854770379178831,
+      "coverage_weight": 0.9865695399999999,
       "n_holdings": 400,
       "n_matched": 398,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "MDY",
@@ -687,17 +687,17 @@
     {
       "ticker": "QQQ",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Invesco QQQ Trust",
       "category": "Growth / Nasdaq",
-      "icc": 0.0942694690886257,
+      "icc": 0.09494966327941141,
       "coverage_weight": 0.457830205,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "QQQ",
@@ -732,17 +732,17 @@
     {
       "ticker": "SMH",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "VanEck Semiconductor ETF",
       "category": "Theme",
-      "icc": 0.155304225715493,
-      "coverage_weight": 0.6884360869999999,
+      "icc": 0.15666334676309146,
+      "coverage_weight": 0.685180191,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "SMH",
@@ -777,17 +777,17 @@
     {
       "ticker": "SPY",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "SPDR S&P 500 ETF Trust",
       "category": "Broad Market",
-      "icc": 0.08408737786892326,
-      "coverage_weight": 0.9981156899999999,
+      "icc": 0.08435740883972954,
+      "coverage_weight": 0.99795606,
       "n_holdings": 503,
       "n_matched": 500,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "SPY",
@@ -822,17 +822,17 @@
     {
       "ticker": "VOO",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Vanguard S&P 500 ETF",
       "category": "Broad Market",
-      "icc": 0.0969074164336555,
+      "icc": 0.09742015326851226,
       "coverage_weight": 0.36878798600000007,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "VOO",
@@ -867,17 +867,17 @@
     {
       "ticker": "VTI",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Vanguard Total Stock Market ETF",
       "category": "Broad Market",
-      "icc": 0.09570630246530311,
+      "icc": 0.09621204720182934,
       "coverage_weight": 0.327828803,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "VTI",
@@ -912,17 +912,17 @@
     {
       "ticker": "VTV",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Vanguard Value ETF",
       "category": "Style",
-      "icc": 0.0744741587803844,
+      "icc": 0.07499339003052931,
       "coverage_weight": 0.2245621,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "VTV",
@@ -957,17 +957,17 @@
     {
       "ticker": "VUG",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Vanguard Growth ETF",
       "category": "Style",
-      "icc": 0.0981448481660858,
+      "icc": 0.09866474819297753,
       "coverage_weight": 0.636406795,
       "n_holdings": 10,
       "n_matched": 10,
       "method": "Partial holdings estimate",
       "holding_source": "yfinance_top_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "VUG",
@@ -1002,17 +1002,17 @@
     {
       "ticker": "XBI",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "SPDR S&P Biotech ETF",
       "category": "Theme",
-      "icc": 0.07693739649576833,
-      "coverage_weight": 0.42372377,
+      "icc": 0.07712016427230504,
+      "coverage_weight": 0.42490882,
       "n_holdings": 150,
       "n_matched": 47,
       "method": "Partial holdings estimate",
       "holding_source": "spdr_full_holdings",
       "status": "partial_holdings_estimate",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XBI",
@@ -1047,17 +1047,17 @@
     {
       "ticker": "XLB",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Materials Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0915307855986892,
-      "coverage_weight": 0.9985716600000002,
+      "icc": 0.09153984914841919,
+      "coverage_weight": 0.99834765,
       "n_holdings": 24,
       "n_matched": 23,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLB",
@@ -1092,17 +1092,17 @@
     {
       "ticker": "XLC",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Communication Services Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.08623668961261134,
-      "coverage_weight": 0.9948055099999998,
+      "icc": 0.0865553004557054,
+      "coverage_weight": 0.9947876700000002,
       "n_holdings": 23,
       "n_matched": 21,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLC",
@@ -1137,17 +1137,17 @@
     {
       "ticker": "XLE",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Energy Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07049163663572522,
-      "coverage_weight": 0.99689537,
+      "icc": 0.07034060664264684,
+      "coverage_weight": 0.9968852199999999,
       "n_holdings": 23,
       "n_matched": 22,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLE",
@@ -1182,17 +1182,17 @@
     {
       "ticker": "XLF",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Financial Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07695189993961751,
-      "coverage_weight": 0.99830058,
+      "icc": 0.07733741231741031,
+      "coverage_weight": 0.9981361900000002,
       "n_holdings": 78,
       "n_matched": 77,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLF",
@@ -1227,17 +1227,17 @@
     {
       "ticker": "XLI",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Industrial Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0702965077253796,
-      "coverage_weight": 0.99894469,
+      "icc": 0.071038883658072,
+      "coverage_weight": 0.9987639300000001,
       "n_holdings": 84,
       "n_matched": 83,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLI",
@@ -1272,17 +1272,17 @@
     {
       "ticker": "XLK",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Technology Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.10960752607799194,
-      "coverage_weight": 0.9994171299999999,
+      "icc": 0.10984465944231574,
+      "coverage_weight": 0.99941016,
       "n_holdings": 77,
       "n_matched": 76,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLK",
@@ -1317,17 +1317,17 @@
     {
       "ticker": "XLP",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Consumer Staples Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.059441721483361264,
-      "coverage_weight": 0.99670451,
-      "n_holdings": 34,
+      "icc": 0.059505572598220396,
+      "coverage_weight": 0.9963220800000001,
+      "n_holdings": 33,
       "n_matched": 33,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLP",
@@ -1362,17 +1362,17 @@
     {
       "ticker": "XLRE",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Real Estate Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.04253026801239905,
-      "coverage_weight": 0.9946787399999999,
+      "icc": 0.042886004943279994,
+      "coverage_weight": 0.99384524,
       "n_holdings": 30,
       "n_matched": 29,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLRE",
@@ -1407,17 +1407,17 @@
     {
       "ticker": "XLU",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Utilities Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.07009783516539284,
-      "coverage_weight": 0.9940300900000001,
+      "icc": 0.0705886842131853,
+      "coverage_weight": 0.9938905900000001,
       "n_holdings": 31,
       "n_matched": 30,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLU",
@@ -1452,17 +1452,17 @@
     {
       "ticker": "XLV",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Health Care Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.0788458764433847,
-      "coverage_weight": 0.97976298,
+      "icc": 0.07908930993513101,
+      "coverage_weight": 0.97891786,
       "n_holdings": 61,
       "n_matched": 58,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLV",
@@ -1497,17 +1497,17 @@
     {
       "ticker": "XLY",
       "month": "2026-12",
-      "month_end_date": "2026-12-30",
+      "month_end_date": "2026-12-31",
       "label": "Consumer Discretionary Select Sector SPDR Fund",
       "category": "Sector",
-      "icc": 0.05155342092202248,
-      "coverage_weight": 0.99862716,
+      "icc": 0.051772589600343,
+      "coverage_weight": 0.9986191,
       "n_holdings": 49,
       "n_matched": 48,
       "method": "ICC calculation",
       "holding_source": "spdr_full_holdings",
       "status": "icc_calculation",
-      "source_file": "data/derived/etf/202612/etf_icc_2026_12_30.csv"
+      "source_file": "data/derived/etf/202612/etf_icc_2026_12_31.csv"
     },
     {
       "ticker": "XLY",
@@ -26853,12 +26853,194 @@
         0.05155342092202248,
         "ICC calculation",
         "ICC"
+      ],
+      [
+        "2026-12-31",
+        "DIA",
+        0.07029444215173408,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "IJR",
+        0.06573084577542229,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "IVV",
+        0.09742316646007311,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "IWD",
+        0.05534464694714157,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "IWF",
+        0.11810929099131831,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "IWM",
+        0.065216834288625,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "MDY",
+        0.08854770379178831,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "QQQ",
+        0.09494966327941141,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "SMH",
+        0.15666334676309146,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "SPY",
+        0.08435740883972954,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "VOO",
+        0.09742015326851226,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "VTI",
+        0.09621204720182934,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "VTV",
+        0.07499339003052931,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "VUG",
+        0.09866474819297753,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XBI",
+        0.07712016427230504,
+        "Partial holdings estimate",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLB",
+        0.09153984914841919,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLC",
+        0.0865553004557054,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLE",
+        0.07034060664264684,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLF",
+        0.07733741231741031,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLI",
+        0.071038883658072,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLK",
+        0.10984465944231574,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLP",
+        0.059505572598220396,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLRE",
+        0.042886004943279994,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLU",
+        0.0705886842131853,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLV",
+        0.07908930993513101,
+        "ICC calculation",
+        "ICC"
+      ],
+      [
+        "2026-12-31",
+        "XLY",
+        0.051772589600343,
+        "ICC calculation",
+        "ICC"
       ]
     ],
     "metric_label": "ICC",
     "date_start": "2026-05-14",
-    "date_end": "2026-12-30",
-    "observation_count": 3612
+    "date_end": "2026-12-31",
+    "observation_count": 3638
   },
   "downloads": {
     "family": "etf",
@@ -26871,14 +27053,19 @@
     "tree": [
       {
         "year": "2026",
-        "n_files": 139,
+        "n_files": 140,
         "download_all_zip": "./data/downloads/families/etf/archive/etf_2026_all.zip",
         "months": [
           {
             "month": "2026-12",
-            "n_files": 9,
+            "n_files": 10,
             "download_all_zip": "./data/downloads/families/etf/archive/2026/etf_2026_12_all.zip",
             "days": [
+              {
+                "date": "2026-12-31",
+                "n_rows": 26,
+                "csv": "./data/downloads/families/etf/archive/2026/12/etf_2026-12-31.csv"
+              },
               {
                 "date": "2026-12-30",
                 "n_rows": 26,

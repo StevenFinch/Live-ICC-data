@@ -138,6 +138,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,DIA,SPDR Dow Jones Industrial Average ETF,Index,0.06938110972984801,0.9996915900000001,30,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,DIA,SPDR Dow Jones Industrial Average ETF,Index,0.06943297594707824,0.99969619,30,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,DIA,SPDR Dow Jones Industrial Average ETF,Index,0.06987714179598456,0.99970013,30,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,DIA,SPDR Dow Jones Industrial Average ETF,Index,0.07029444215173408,0.99970051,30,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06473099814916179,0.8378186968838527,25,22,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.0651048420413449,0.8378186968838527,25,22,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06551345870843216,0.8029661016949153,25,21,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -277,6 +278,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06528919766147029,0.0426610006,10,8,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06525374100701169,0.0426610006,10,8,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06538010589284708,0.0426610006,10,8,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,IJR,iShares Core S&P Small-Cap ETF,Small Cap,0.06573084577542229,0.0426610006,10,8,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,IVV,iShares Core S&P 500 ETF,Broad Market,0.08182853626328303,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,IVV,iShares Core S&P 500 ETF,Broad Market,0.08350132674420527,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,IVV,iShares Core S&P 500 ETF,Broad Market,0.08545003017457797,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -416,6 +418,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,IVV,iShares Core S&P 500 ETF,Broad Market,0.09547335312110401,0.36845648999999997,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,IVV,iShares Core S&P 500 ETF,Broad Market,0.09618591115853932,0.36845648999999997,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,IVV,iShares Core S&P 500 ETF,Broad Market,0.09691042765194575,0.36845648999999997,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,IVV,iShares Core S&P 500 ETF,Broad Market,0.09742316646007311,0.36845648999999997,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,IWD,iShares Russell 1000 Value ETF,Style,0.08182668608924634,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,IWD,iShares Russell 1000 Value ETF,Style,0.08196779509364832,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,IWD,iShares Russell 1000 Value ETF,Style,0.08148842976847365,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -555,6 +558,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,IWD,iShares Russell 1000 Value ETF,Style,0.054877314188004386,0.295742696,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,IWD,iShares Russell 1000 Value ETF,Style,0.05486204801354944,0.295742696,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,IWD,iShares Russell 1000 Value ETF,Style,0.05510386750987331,0.295742696,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,IWD,iShares Russell 1000 Value ETF,Style,0.05534464694714157,0.295742696,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,IWF,iShares Russell 1000 Growth ETF,Style,0.0643007838554582,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,IWF,iShares Russell 1000 Growth ETF,Style,0.06570994601031813,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,IWF,iShares Russell 1000 Growth ETF,Style,0.06583896838774551,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -694,6 +698,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,IWF,iShares Russell 1000 Growth ETF,Style,0.11510818365125464,0.561850691,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,IWF,iShares Russell 1000 Growth ETF,Style,0.11641746481649723,0.561850691,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,IWF,iShares Russell 1000 Growth ETF,Style,0.11738590196155317,0.561850691,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,IWF,iShares Russell 1000 Growth ETF,Style,0.11810929099131831,0.561850691,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,IWM,iShares Russell 2000 ETF,Small Cap,0.06055723265742165,0.8121575789199061,25,20,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,IWM,iShares Russell 2000 ETF,Small Cap,0.0620295332657164,0.8121575789199061,25,20,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,IWM,iShares Russell 2000 ETF,Small Cap,0.06759524051585517,0.7831705667054069,25,19,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -833,6 +838,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,IWM,iShares Russell 2000 ETF,Small Cap,0.06454350476893685,0.027391000399999997,10,7,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,IWM,iShares Russell 2000 ETF,Small Cap,0.06460394277655512,0.027391000399999997,10,7,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,IWM,iShares Russell 2000 ETF,Small Cap,0.06498357196591809,0.027391000399999997,10,7,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,IWM,iShares Russell 2000 ETF,Small Cap,0.065216834288625,0.027391000399999997,10,7,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.05827880307436161,0.957708408671615,25,24,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.059442115080930016,0.957708408671615,25,24,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.06743039495977368,0.9591605218377766,25,24,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -972,6 +978,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.08771630150504942,0.98674336,400,398,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.08801125464579725,0.9867484900000001,400,398,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.08859731901927445,0.98669888,400,398,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,MDY,SPDR S&P MidCap 400 ETF Trust,Mid Cap,0.08854770379178831,0.9865695399999999,400,398,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.08219323905358476,0.9999999999999998,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.08330143576889633,0.9999999999999998,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.06563129654186127,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1111,6 +1118,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.0925065597483958,0.457830205,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.09352640083063925,0.457830205,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.0942694690886257,0.457830205,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,QQQ,Invesco QQQ Trust,Growth / Nasdaq,0.09494966327941141,0.457830205,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,SMH,VanEck Semiconductor ETF,Theme,0.08216322434820819,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,SMH,VanEck Semiconductor ETF,Theme,0.08418951431504643,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,SMH,VanEck Semiconductor ETF,Theme,0.08552341892603495,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1250,6 +1258,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,SMH,VanEck Semiconductor ETF,Theme,0.1525559746245358,0.6884360869999999,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,SMH,VanEck Semiconductor ETF,Theme,0.15403549347435477,0.6884360869999999,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,SMH,VanEck Semiconductor ETF,Theme,0.155304225715493,0.6884360869999999,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,SMH,VanEck Semiconductor ETF,Theme,0.15666334676309146,0.685180191,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08182853626328303,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08491804960384484,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08282569732073732,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1389,6 +1398,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.083300218278386,0.99812974,503,500,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08379115989508597,0.9982064399999999,503,500,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08408737786892326,0.9981156899999999,503,500,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,SPY,SPDR S&P 500 ETF Trust,Broad Market,0.08435740883972954,0.99795606,503,500,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,VOO,Vanguard S&P 500 ETF,Broad Market,0.07520732779293496,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,VOO,Vanguard S&P 500 ETF,Broad Market,0.0757561023043017,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,VOO,Vanguard S&P 500 ETF,Broad Market,0.07827645613074305,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1528,6 +1538,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,VOO,Vanguard S&P 500 ETF,Broad Market,0.09547074213918576,0.36878798600000007,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,VOO,Vanguard S&P 500 ETF,Broad Market,0.0961829182450174,0.36878798600000007,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,VOO,Vanguard S&P 500 ETF,Broad Market,0.0969074164336555,0.36878798600000007,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,VOO,Vanguard S&P 500 ETF,Broad Market,0.09742015326851226,0.36878798600000007,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,VTI,Vanguard Total Stock Market ETF,Broad Market,0.07207252854689224,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,VTI,Vanguard Total Stock Market ETF,Broad Market,0.07280036413037741,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,VTI,Vanguard Total Stock Market ETF,Broad Market,0.07861119856311212,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1667,6 +1678,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,VTI,Vanguard Total Stock Market ETF,Broad Market,0.09429599368072802,0.327828803,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,VTI,Vanguard Total Stock Market ETF,Broad Market,0.0949981087471917,0.327828803,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,VTI,Vanguard Total Stock Market ETF,Broad Market,0.09570630246530311,0.327828803,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,VTI,Vanguard Total Stock Market ETF,Broad Market,0.09621204720182934,0.327828803,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,VTV,Vanguard Value ETF,Style,0.08170365715027804,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,VTV,Vanguard Value ETF,Style,0.08144140144712601,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,VTV,Vanguard Value ETF,Style,0.07797907068081346,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1806,6 +1818,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,VTV,Vanguard Value ETF,Style,0.07301505916887788,0.2245621,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,VTV,Vanguard Value ETF,Style,0.07393346742498239,0.2245621,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,VTV,Vanguard Value ETF,Style,0.0744741587803844,0.2245621,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,VTV,Vanguard Value ETF,Style,0.07499339003052931,0.2245621,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,VUG,Vanguard Growth ETF,Style,0.05966611563168524,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,VUG,Vanguard Growth ETF,Style,0.06010073918160231,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,VUG,Vanguard Growth ETF,Style,0.05473623329531617,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -1945,6 +1958,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,VUG,Vanguard Growth ETF,Style,0.09668514529099528,0.636406795,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,VUG,Vanguard Growth ETF,Style,0.09741533645276378,0.636406795,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,VUG,Vanguard Growth ETF,Style,0.0981448481660858,0.636406795,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,VUG,Vanguard Growth ETF,Style,0.09866474819297753,0.636406795,10,10,Partial holdings estimate,yfinance_top_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XBI,SPDR S&P Biotech ETF,Theme,0.085335268455991,0.4256107133249559,25,12,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XBI,SPDR S&P Biotech ETF,Theme,0.08687275305403373,0.4256107133249559,25,12,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XBI,SPDR S&P Biotech ETF,Theme,0.07874679714523922,0.50933373222717,25,13,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2084,6 +2098,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XBI,SPDR S&P Biotech ETF,Theme,0.076604231404723,0.41990071,150,47,Partial holdings estimate,spdr_full_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XBI,SPDR S&P Biotech ETF,Theme,0.07661790996987661,0.4220397900000001,150,47,Partial holdings estimate,spdr_full_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XBI,SPDR S&P Biotech ETF,Theme,0.07693739649576833,0.42372377,150,47,Partial holdings estimate,spdr_full_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XBI,SPDR S&P Biotech ETF,Theme,0.07712016427230504,0.42490882,150,47,Partial holdings estimate,spdr_full_holdings,partial_holdings_estimate,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLB,Materials Select Sector SPDR Fund,Sector,0.08440542869561031,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLB,Materials Select Sector SPDR Fund,Sector,0.08581026227633408,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLB,Materials Select Sector SPDR Fund,Sector,0.08581383489388722,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2223,6 +2238,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLB,Materials Select Sector SPDR Fund,Sector,0.0904457187833477,0.99829398,24,23,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLB,Materials Select Sector SPDR Fund,Sector,0.09037039283811873,0.99829706,24,23,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLB,Materials Select Sector SPDR Fund,Sector,0.0915307855986892,0.9985716600000002,24,23,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLB,Materials Select Sector SPDR Fund,Sector,0.09153984914841919,0.99834765,24,23,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLC,Communication Services Select Sector SPDR Fund,Sector,0.10596299246653873,0.5762537395052595,24,21,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLC,Communication Services Select Sector SPDR Fund,Sector,0.10962104381888066,0.5762537395052595,24,21,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLC,Communication Services Select Sector SPDR Fund,Sector,0.10860836613062305,0.5304878048780487,24,21,Partial holdings estimate,stockanalysis_full_holdings,partial_holdings_estimate,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2362,6 +2378,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLC,Communication Services Select Sector SPDR Fund,Sector,0.08453318721398463,0.9948077499999999,23,21,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLC,Communication Services Select Sector SPDR Fund,Sector,0.08543998507679731,0.9947976700000001,23,21,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLC,Communication Services Select Sector SPDR Fund,Sector,0.08623668961261134,0.9948055099999998,23,21,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLC,Communication Services Select Sector SPDR Fund,Sector,0.0865553004557054,0.9947876700000002,23,21,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLE,Energy Select Sector SPDR Fund,Sector,0.07510684125923715,0.988358827501106,22,21,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLE,Energy Select Sector SPDR Fund,Sector,0.07337031095763882,0.9659330925938544,22,21,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLE,Energy Select Sector SPDR Fund,Sector,0.07294864439830634,0.9654688183429637,23,21,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2501,6 +2518,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLE,Energy Select Sector SPDR Fund,Sector,0.07075860780778982,0.9969057000000001,23,22,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLE,Energy Select Sector SPDR Fund,Sector,0.0700516176293843,0.99691165,23,22,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLE,Energy Select Sector SPDR Fund,Sector,0.07049163663572522,0.99689537,23,22,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLE,Energy Select Sector SPDR Fund,Sector,0.07034060664264684,0.9968852199999999,23,22,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLF,Financial Select Sector SPDR Fund,Sector,0.08732027400493404,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLF,Financial Select Sector SPDR Fund,Sector,0.08710691794746356,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLF,Financial Select Sector SPDR Fund,Sector,0.08848281626559754,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2640,6 +2658,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLF,Financial Select Sector SPDR Fund,Sector,0.07645454603156719,0.99829669,78,77,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLF,Financial Select Sector SPDR Fund,Sector,0.07647932617797991,0.9983015500000001,78,77,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLF,Financial Select Sector SPDR Fund,Sector,0.07695189993961751,0.99830058,78,77,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLF,Financial Select Sector SPDR Fund,Sector,0.07733741231741031,0.9981361900000002,78,77,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLI,Industrial Select Sector SPDR Fund,Sector,0.06988538046315151,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLI,Industrial Select Sector SPDR Fund,Sector,0.07002201077240018,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLI,Industrial Select Sector SPDR Fund,Sector,0.0685799426092852,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2779,6 +2798,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLI,Industrial Select Sector SPDR Fund,Sector,0.06993495216849609,0.9989433800000002,84,83,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLI,Industrial Select Sector SPDR Fund,Sector,0.0700772141740255,0.99894499,84,83,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLI,Industrial Select Sector SPDR Fund,Sector,0.0702965077253796,0.99894469,84,83,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLI,Industrial Select Sector SPDR Fund,Sector,0.071038883658072,0.9987639300000001,84,83,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLK,Technology Select Sector SPDR Fund,Sector,0.09302769313732784,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLK,Technology Select Sector SPDR Fund,Sector,0.08779105981706956,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLK,Technology Select Sector SPDR Fund,Sector,0.08713403456489024,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -2918,6 +2938,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLK,Technology Select Sector SPDR Fund,Sector,0.10865000444051331,0.9994130099999999,77,76,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLK,Technology Select Sector SPDR Fund,Sector,0.1095557157455066,0.99941487,77,76,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLK,Technology Select Sector SPDR Fund,Sector,0.10960752607799194,0.9994171299999999,77,76,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLK,Technology Select Sector SPDR Fund,Sector,0.10984465944231574,0.99941016,77,76,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.081478888754116,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.08202472795473398,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.08072016818416258,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -3057,6 +3078,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.05873274720228944,0.99667626,34,33,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.05883437919478506,0.9966653600000001,34,33,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.059441721483361264,0.99670451,34,33,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLP,Consumer Staples Select Sector SPDR Fund,Sector,0.059505572598220396,0.9963220800000001,33,33,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.053906529942162974,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.05396809421121601,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.05416494496213883,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -3196,6 +3218,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.04177721850575834,0.9954115600000001,30,29,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.04204831823169496,0.99468844,30,29,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.04253026801239905,0.9946787399999999,30,29,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLRE,Real Estate Select Sector SPDR Fund,Sector,0.042886004943279994,0.99384524,30,29,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLU,Utilities Select Sector SPDR Fund,Sector,0.07362909707650005,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLU,Utilities Select Sector SPDR Fund,Sector,0.07480682383399889,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLU,Utilities Select Sector SPDR Fund,Sector,0.07462209708114644,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -3335,6 +3358,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLU,Utilities Select Sector SPDR Fund,Sector,0.06930548177239775,0.9939888800000001,31,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLU,Utilities Select Sector SPDR Fund,Sector,0.0693840224993218,0.9940106400000002,31,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLU,Utilities Select Sector SPDR Fund,Sector,0.07009783516539284,0.9940300900000001,31,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLU,Utilities Select Sector SPDR Fund,Sector,0.0705886842131853,0.9938905900000001,31,30,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLV,Health Care Select Sector SPDR Fund,Sector,0.07956408684547797,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLV,Health Care Select Sector SPDR Fund,Sector,0.0805494970809937,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLV,Health Care Select Sector SPDR Fund,Sector,0.08031077748891914,1.0,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -3474,6 +3498,7 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLV,Health Care Select Sector SPDR Fund,Sector,0.07856995998167887,0.9796848,61,58,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLV,Health Care Select Sector SPDR Fund,Sector,0.07848649794414644,0.9805625699999999,61,58,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLV,Health Care Select Sector SPDR Fund,Sector,0.0788458764433847,0.97976298,61,58,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLV,Health Care Select Sector SPDR Fund,Sector,0.07908930993513101,0.97891786,61,58,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
 2026-05-14,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.08473384111506138,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_14.csv
 2026-05-15,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.0846933903692848,1.0000000000000002,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_15.csv
 2026-05-18,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.0845876140648802,0.9999999999999999,25,25,ICC calculation,stockanalysis_full_holdings,icc_calculation,data/derived/etf/202605/etf_icc_2026_05_18.csv
@@ -3613,3 +3638,4 @@ date,ticker,label,category,icc,coverage_weight,n_holdings,n_matched,method,holdi
 2026-12-28,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.05122719676994422,0.9986243300000001,49,48,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_28.csv
 2026-12-29,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.05127517317052099,0.99862348,49,48,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_29.csv
 2026-12-30,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.05155342092202248,0.99862716,49,48,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_30.csv
+2026-12-31,XLY,Consumer Discretionary Select Sector SPDR Fund,Sector,0.051772589600343,0.9986191,49,48,ICC calculation,spdr_full_holdings,icc_calculation,data/derived/etf/202612/etf_icc_2026_12_31.csv
