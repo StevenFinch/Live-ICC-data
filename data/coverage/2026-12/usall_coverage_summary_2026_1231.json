@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-31",
+  "universe": "usall",
+  "n_input_symbols": 5951,
+  "n_attempted": 5951,
+  "n_unattempted": 0,
+  "n_retried": 337,
+  "failure_counts": {
+    "missing_positive_eps": 1772,
+    "wrong_quote_date": 156,
+    "missing_market_cap": 124,
+    "missing_price": 115,
+    "rate_limit": 5
+  },
+  "n_icc_eligible": 3779,
+  "count_coverage": 0.6350193244832801,
+  "n_forecast_icc": 3203,
+  "n_trailing_eps_fallback_icc": 576,
+  "fetched_mktcap_total": 100484604499837.0,
+  "icc_mktcap_total": 99104634609292.0,
+  "mktcap_coverage_among_fetched": 0.9862668525450857,
+  "diagnostics_csv": "data/coverage/usall_diagnostics_2026_1231.csv"
+}
